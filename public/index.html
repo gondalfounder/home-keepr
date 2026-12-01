@@ -33,7 +33,12 @@
                     <a href="#faqs" class="mobile-nav-link block text-lg font-semibold text-[#111827] hover:text-[#D52A63]">FAQs</a>
                 </div>
             </div>
-            <div class="pt-6 border-t border-[#e5e7eb]">
+            <div class="pt-6 border-t border-[#e5e7eb] space-y-3">
+                <div id="mobileAuthSlot">
+                    <a href="/api/auth/google?returnTo=/" class="w-full btn-outline py-2.5 text-sm font-semibold flex items-center justify-center gap-2">
+                        <span>Sign in with Google</span>
+                    </a>
+                </div>
                 <button type="button" class="w-full btn-primary py-3 font-bold" onclick="window.openBookingWithService()">
                     Book Service Now
                 </button>
@@ -169,6 +174,12 @@
                 <a class="text-[15px] font-medium text-[#1f2937] hover:text-[#D52A63] transition-colors" href="#faqs">
                     FAQs
                 </a>
+                <div id="authHeaderSlot" class="flex items-center gap-2 pl-2 border-l border-[#e5e7eb]">
+                    <a href="/api/auth/google?returnTo=/" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#e5e7eb] bg-white hover:border-[#D52A63] text-[13px] font-semibold text-[#111827] transition-colors">
+                        <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.08.73-2.46 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.13H1.03v3.14C3.04 21.14 7.21 24 12 24Z"/><path fill="#FBBC05" d="M5.03 14.02c-.25-.73-.39-1.52-.39-2.32s.14-1.59.39-2.32V6.24H1.03C.37 7.55 0 9.03 0 11.7s.37 4.15 1.03 5.46l4-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.79 0 3.4.62 4.67 1.83l3.5-3.5C18.07 1.19 15.3 0 12 0 7.21 0 3.04 2.86 1.03 7.04l4 3.14c.98-2.94 3.73-5.43 6.97-5.43Z"/></svg>
+                        <span>Sign in</span>
+                    </a>
+                </div>
             </nav>
 
             <!-- Mobile Hamburger Toggle (hidden on desktop) -->
@@ -204,9 +215,9 @@
                         Your home, professionally cleaned - exactly when you need it.
                     </p>
 
-                    <!-- Request locality link (Directly below subtext, NO Book buttons or Services Available chips) -->
+                    <!-- Request locality link -->
                     <div class="mt-5">
-                        <a href="javascript:void(0)" onclick="window.openBookingWithService()" class="group inline-flex items-center gap-1.5 font-semibold text-sm text-[#D52A63] underline-offset-4 hover:underline">
+                        <a href="javascript:void(0)" onclick="window.openLocalityModal()" class="group inline-flex items-center gap-1.5 font-semibold text-sm text-[#D52A63] underline-offset-4 hover:underline">
                             Request Home Keepr in your locality
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="transition-transform duration-150 ease-out group-hover:translate-x-0.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                         </a>
@@ -838,18 +849,18 @@
         </div>
     </footer>
 
-    <!-- Interactive Booking Engine Modal -->
+    <!-- Interactive Pronto-Style Booking Cart Modal -->
     <div id="bookingModal" class="modal-overlay">
         <div class="modal-card">
             <!-- Modal Header -->
-            <div class="p-5 border-b border-[#e5e7eb] flex items-center justify-between bg-[#f9fafb]">
+            <div class="p-4 sm:p-5 border-b border-[#e5e7eb] flex items-center justify-between bg-[#f9fafb]">
                 <div class="flex items-center gap-3">
                     <div class="w-9 h-9 rounded-full bg-[#D52A63]/10 flex items-center justify-center text-[#D52A63] font-bold text-lg">
                         ⚡
                     </div>
                     <div>
-                        <h3 class="text-lg font-bold text-[#111827] leading-tight">Instant House Help</h3>
-                        <p class="text-xs text-[#6b7280]">Trained &amp; Verified Pro arrives in 15 mins</p>
+                        <h3 class="text-lg font-bold text-[#111827] leading-tight">Book House Help</h3>
+                        <p class="text-xs text-[#6b7280]">Verified Pro · Instant 15m, Scheduled, or Recurring</p>
                     </div>
                 </div>
                 <button id="closeBookingModal" class="p-2 text-gray-400 hover:text-gray-700 rounded-full transition-colors" aria-label="Close modal">
@@ -858,136 +869,219 @@
             </div>
 
             <!-- Modal Body (Form View) -->
-            <form id="bookingForm" class="p-5 sm:p-6 overflow-y-auto space-y-5">
-                <!-- 1. Select Duration -->
+            <form id="bookingForm" class="p-4 sm:p-6 overflow-y-auto space-y-5">
+                <!-- Auth Bar inside Cart -->
+                <div id="modalAuthBar" class="p-3 rounded-xl bg-[#f9fafb] border border-[#e5e7eb] flex items-center justify-between gap-3 text-xs">
+                    <span class="text-gray-600">Sign in with Google to save bookings &amp; track in <b>/account</b></span>
+                    <a href="/api/auth/google?returnTo=/" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#e5e7eb] hover:border-[#D52A63] font-semibold text-[#111827]">
+                        Continue with Google
+                    </a>
+                </div>
+
+                <!-- 1. Booking Mode Switcher (Instant / Scheduled / Recurring) -->
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-[#111827] mb-2">
-                        1. Select Service Duration
-                    </label>
-                    <div class="duration-grid">
-                        <button type="button" class="duration-pill" data-duration="30m">
-                            <span class="text-sm font-bold text-[#111827]">30m</span>
-                            <span class="pill-price text-[11px] text-gray-500">₹249</span>
+                    <div class="grid grid-cols-3 gap-1.5 p-1 rounded-full bg-[#f3f4f6] border border-[#e5e7eb]">
+                        <button type="button" id="modeInstant" class="py-2 rounded-full text-xs font-bold transition-all bg-[#111827] text-white shadow-sm">
+                            Instant (15m)
                         </button>
-                        <button type="button" class="duration-pill active-pill" data-duration="1h">
-                            <span class="text-sm font-bold text-[#D52A63]">1 hr</span>
-                            <span class="pill-price text-[11px] text-[#D52A63] font-semibold">₹399</span>
+                        <button type="button" id="modeSchedule" class="py-2 rounded-full text-xs font-bold transition-all text-gray-600 hover:text-[#111827]">
+                            Scheduled
                         </button>
-                        <button type="button" class="duration-pill" data-duration="1.5h">
-                            <span class="text-sm font-bold text-[#111827]">1.5 hr</span>
-                            <span class="pill-price text-[11px] text-gray-500">₹549</span>
+                        <button type="button" id="modeRecurring" class="py-2 rounded-full text-xs font-bold transition-all text-gray-600 hover:text-[#111827]">
+                            Recurring
                         </button>
-                        <button type="button" class="duration-pill" data-duration="2h">
-                            <span class="text-sm font-bold text-[#111827]">2 hr</span>
-                            <span class="pill-price text-[11px] text-gray-500">₹699</span>
+                    </div>
+
+                    <!-- Scheduled Slot Controls -->
+                    <div id="scheduleTimeWrapper" class="hidden mt-3 p-3 rounded-xl bg-[#f9fafb] border border-[#e5e7eb] grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-gray-600 mb-1">Arrival Date</label>
+                            <input type="date" id="scheduledDateInput" class="w-full text-xs p-2 rounded-lg border border-[#e5e7eb] bg-white focus:border-[#D52A63] focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-gray-600 mb-1">Time Slot</label>
+                            <select id="scheduledTimeInput" class="w-full text-xs p-2 rounded-lg border border-[#e5e7eb] bg-white focus:border-[#D52A63] focus:outline-none">
+                                <option value="09:00">09:00 AM</option>
+                                <option value="10:30">10:30 AM</option>
+                                <option value="12:00" selected>12:00 PM</option>
+                                <option value="14:00">02:00 PM</option>
+                                <option value="16:00">04:00 PM</option>
+                                <option value="18:00">06:00 PM</option>
+                                <option value="20:00">08:00 PM</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Recurring Plan Controls -->
+                    <div id="recurringWrapper" class="hidden mt-3 p-3.5 rounded-xl bg-[#f9fafb] border border-[#e5e7eb] space-y-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-gray-600 mb-1.5">Select Visit Days</label>
+                            <div id="recurringDaysWrap" class="flex flex-wrap gap-1.5">
+                                <button type="button" data-day="MON" class="rec-day-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#D52A63] bg-[#D52A63] text-white">Mon</button>
+                                <button type="button" data-day="TUE" class="rec-day-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#D52A63] bg-[#D52A63] text-white">Tue</button>
+                                <button type="button" data-day="WED" class="rec-day-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#D52A63] bg-[#D52A63] text-white">Wed</button>
+                                <button type="button" data-day="THU" class="rec-day-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#D52A63] bg-[#D52A63] text-white">Thu</button>
+                                <button type="button" data-day="FRI" class="rec-day-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#D52A63] bg-[#D52A63] text-white">Fri</button>
+                                <button type="button" data-day="SAT" class="rec-day-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#D52A63] bg-[#D52A63] text-white">Sat</button>
+                                <button type="button" data-day="SUN" class="rec-day-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#D52A63] bg-[#D52A63] text-white">Sun</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Start Date</label>
+                                <input type="date" id="recStartDate" class="w-full text-[11px] p-2 rounded-lg border border-[#e5e7eb] bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-gray-600 mb-1">End Date</label>
+                                <input type="date" id="recEndDate" class="w-full text-[11px] p-2 rounded-lg border border-[#e5e7eb] bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Starts At</label>
+                                <select id="recStartTime" class="w-full text-[11px] p-2 rounded-lg border border-[#e5e7eb] bg-white">
+                                    <option value="09:00">09:00 AM</option>
+                                    <option value="10:30" selected>10:30 AM</option>
+                                    <option value="12:00">12:00 PM</option>
+                                    <option value="15:00">03:00 PM</option>
+                                    <option value="17:30">05:30 PM</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-gray-600 pt-1 border-t border-gray-200">
+                            <span>Best available verified Pro assigned per visit</span>
+                            <span class="font-bold text-[#D52A63]"><span id="recVisitsCount">30</span> visits</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Duration Plans (Loaded from Neon DB with Strikethrough Savings) -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-xs font-bold uppercase tracking-wider text-[#111827]">
+                            1. Select Duration (PKR)
+                        </label>
+                        <span id="estTimeHint" class="text-[11px] text-[#2AB9D5] font-semibold">Est. tasks: ~45 mins</span>
+                    </div>
+                    <div id="durationGrid" class="duration-grid">
+                        <button type="button" class="duration-pill" data-duration="30m" data-price="450" data-orig="650" data-label="0.5 hr">
+                            <span class="text-xs font-bold text-[#111827]">0.5 hr</span>
+                            <span class="pill-price text-[11px] text-[#111827] font-bold">Rs. 450</span>
+                            <span class="text-[9px] text-gray-400 line-through">Rs. 650</span>
                         </button>
-                        <button type="button" class="duration-pill" data-duration="3h">
-                            <span class="text-sm font-bold text-[#111827]">3 hr</span>
-                            <span class="pill-price text-[11px] text-gray-500">₹999</span>
+                        <button type="button" class="duration-pill active-pill" data-duration="1h" data-price="750" data-orig="1100" data-label="1 hr">
+                            <span class="text-xs font-bold text-[#D52A63]">1 hr</span>
+                            <span class="pill-price text-[11px] text-[#D52A63] font-bold">Rs. 750</span>
+                            <span class="text-[9px] text-gray-400 line-through">Rs. 1,100</span>
+                        </button>
+                        <button type="button" class="duration-pill" data-duration="1.5h" data-price="1050" data-orig="1500" data-label="1.5 hrs">
+                            <span class="text-xs font-bold text-[#111827]">1.5 hrs</span>
+                            <span class="pill-price text-[11px] text-[#111827] font-bold">Rs. 1,050</span>
+                            <span class="text-[9px] text-gray-400 line-through">Rs. 1,500</span>
+                        </button>
+                        <button type="button" class="duration-pill" data-duration="2h" data-price="1350" data-orig="1950" data-label="2 hrs">
+                            <span class="text-xs font-bold text-[#111827]">2 hrs</span>
+                            <span class="pill-price text-[11px] text-[#111827] font-bold">Rs. 1,350</span>
+                            <span class="text-[9px] text-gray-400 line-through">Rs. 1,950</span>
+                        </button>
+                        <button type="button" class="duration-pill" data-duration="3h" data-price="1950" data-orig="2800" data-label="3 hrs">
+                            <span class="text-xs font-bold text-[#111827]">3 hrs</span>
+                            <span class="pill-price text-[11px] text-[#111827] font-bold">Rs. 1,950</span>
+                            <span class="text-[9px] text-gray-400 line-through">Rs. 2,800</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- 2. Stack Chores -->
+                <!-- 3. Stack Any of the 20 Chores (with Time Estimates) -->
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <label class="text-xs font-bold uppercase tracking-wider text-[#111827]">
-                            2. Stack Your Chores (Select any)
+                            2. Stack Chores (How long does it take?)
                         </label>
                         <span class="text-[11px] font-semibold text-[#2AB9D5] bg-[#2AB9D5]/10 px-2 py-0.5 rounded-full">
                             Included in slot
                         </span>
                     </div>
-                    <div class="grid grid-cols-2 gap-2 text-xs">
-                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-[#e5e7eb] hover:bg-[#f9fafb] cursor-pointer">
-                            <input type="checkbox" name="tasks" value="Utensils" class="rounded accent-[#D52A63] w-4 h-4" checked>
-                            <span class="font-medium text-[#111827]">Utensils (Dishes)</span>
-                        </label>
-                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-[#e5e7eb] hover:bg-[#f9fafb] cursor-pointer">
-                            <input type="checkbox" name="tasks" value="Sweeping & Mopping" class="rounded accent-[#D52A63] w-4 h-4" checked>
-                            <span class="font-medium text-[#111827]">Sweeping &amp; Mopping</span>
-                        </label>
-                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-[#e5e7eb] hover:bg-[#f9fafb] cursor-pointer">
-                            <input type="checkbox" name="tasks" value="Kitchen Prep" class="rounded accent-[#D52A63] w-4 h-4">
-                            <span class="font-medium text-[#111827]">Kitchen Prep (Chopping)</span>
-                        </label>
-                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-[#e5e7eb] hover:bg-[#f9fafb] cursor-pointer">
-                            <input type="checkbox" name="tasks" value="Bathroom Cleaning" class="rounded accent-[#D52A63] w-4 h-4">
-                            <span class="font-medium text-[#111827]">Bathroom Surface Wipe</span>
-                        </label>
-                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-[#e5e7eb] hover:bg-[#f9fafb] cursor-pointer">
-                            <input type="checkbox" name="tasks" value="Dusting & Wiping" class="rounded accent-[#D52A63] w-4 h-4">
-                            <span class="font-medium text-[#111827]">Dusting &amp; Wiping</span>
-                        </label>
-                        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-[#e5e7eb] hover:bg-[#f9fafb] cursor-pointer">
-                            <input type="checkbox" name="tasks" value="Ironing & Folding" class="rounded accent-[#D52A63] w-4 h-4">
-                            <span class="font-medium text-[#111827]">Ironing &amp; Folding</span>
-                        </label>
+                    <div id="modalServicesGrid" class="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto pr-1 text-xs">
+                        <!-- Dynamically hydrated from /api/catalog -->
                     </div>
                 </div>
 
-                <!-- 3. Address & Details -->
-                <div class="space-y-3">
+                <!-- 4. Lahore Society, Address & Contact -->
+                <div class="space-y-2.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-[#111827]">
-                        3. Service Address &amp; Contact
+                        3. Lahore Society, Address &amp; Contact
                     </label>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <input type="text" id="customerNameInput" placeholder="Your Name" value="Ayesha Khan" required class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
-                        </div>
-                        <div>
-                            <input type="tel" id="phoneInput" placeholder="Phone Number" value="+92 300 1234567" required class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
-                        </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <select id="localitySelect" required class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] bg-white focus:border-[#D52A63] focus:outline-none">
+                            <option value="">Select Lahore Society...</option>
+                        </select>
+                        <input type="text" id="addressInput" placeholder="House #, Street / Sector / Block" required class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
                     </div>
-                    <div>
-                        <input type="text" id="addressInput" placeholder="Address (Bahria Town / Canal Garden / DHA Phase 6)" value="House 42, Sector C, Bahria Town" required class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <input type="text" id="customerNameInput" placeholder="Your Full Name" required class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
+                        <input type="tel" id="phoneInput" placeholder="+92 300 1234567" required class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
                     </div>
                 </div>
 
-                <!-- Pricing Summary Card -->
-                <div class="p-3.5 rounded-2xl bg-[#f9fafb] border border-[#e5e7eb] space-y-2">
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="text-gray-600">Duration (<span id="modalSelectedDuration" class="font-medium text-gray-900">1 Hour</span>):</span>
-                        <span id="modalTotalPrice" class="font-bold text-base text-[#111827]">₹399</span>
+                <!-- 5. Coupons -->
+                <div class="space-y-2">
+                    <div class="flex gap-2">
+                        <input type="text" id="couponCodeInput" placeholder="Promo code (e.g. WELCOME20)" class="flex-1 text-xs p-2.5 rounded-xl border border-[#e5e7eb] uppercase focus:border-[#D52A63] focus:outline-none">
+                        <button type="button" id="applyCouponBtn" class="px-4 py-2 rounded-xl text-xs font-bold border border-[#111827] text-[#111827] hover:bg-[#111827] hover:text-white transition-colors">
+                            Apply
+                        </button>
                     </div>
-                    <div class="flex items-center justify-between text-[11px] text-gray-500 pt-1 border-t border-gray-200">
-                        <span>Payment:</span>
-                        <span class="font-semibold text-gray-700">Cash on Delivery / Digital</span>
+                    <div id="couponQuickChips" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+                    <p id="couponFeedback" class="text-[11px] hidden"></p>
+                </div>
+
+                <!-- 6. Pricing Summary (COD) -->
+                <div class="p-3.5 rounded-2xl bg-[#f9fafb] border border-[#e5e7eb] space-y-1.5">
+                    <div class="flex items-center justify-between text-xs text-gray-600">
+                        <span>Duration (<span id="modalSelectedDuration" class="font-medium text-gray-900">1 hr</span>):</span>
+                        <span id="modalSubtotalPrice" class="font-semibold text-gray-900">Rs. 750</span>
+                    </div>
+                    <div id="modalDiscountRow" class="hidden flex items-center justify-between text-xs text-emerald-700 font-medium">
+                        <span>Coupon Savings:</span>
+                        <span id="modalDiscountPrice">- Rs. 0</span>
+                    </div>
+                    <div class="flex items-center justify-between text-sm pt-1.5 border-t border-gray-200">
+                        <span class="font-bold text-[#111827]">Total Due (Cash on Delivery):</span>
+                        <span id="modalTotalPrice" class="font-extrabold text-base text-[#D52A63]">Rs. 750</span>
                     </div>
                 </div>
+
+                <p id="bookingError" class="hidden text-xs text-red-600 font-medium"></p>
 
                 <!-- Submit Button -->
                 <button type="submit" id="confirmBookingBtn" class="w-full btn-primary py-3.5 text-sm font-bold shadow-lg">
-                    Confirm &amp; Request Pro (15-min ETA)
+                    Confirm Booking · Rs. 750 (COD)
                 </button>
             </form>
 
-            <!-- Modal View 2: Live Dispatch Simulation Screen -->
-            <div id="dispatchView" class="p-6 hidden text-center space-y-5">
-                <div class="w-16 h-16 mx-auto rounded-full bg-[#2AB9D5]/10 text-[#2AB9D5] flex items-center justify-center text-3xl animate-bounce">
+            <!-- Modal View 2: Live Dispatch & Safety PIN Tracker -->
+            <div id="dispatchView" class="p-6 hidden text-center space-y-5 overflow-y-auto">
+                <div class="w-16 h-16 mx-auto rounded-full bg-[#2AB9D5]/10 text-[#2AB9D5] flex items-center justify-center text-3xl">
                     ✓
                 </div>
                 <div>
-                    <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#2AB9D5]/10 text-[#2AB9D5] mb-2">
-                        Pro Dispatched
+                    <span id="dispatchStatusBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#2AB9D5]/10 text-[#2AB9D5] mb-2">
+                        ASSIGNED
                     </span>
-                    <h3 class="text-2xl font-bold text-[#111827]">Your Pro is On the Way!</h3>
-                    <p class="text-xs text-gray-500 mt-1">Order ID: <span id="dispatchOrderId" class="font-mono font-bold text-gray-800">HK-893120</span></p>
+                    <h3 class="text-2xl font-bold text-[#111827]">Your Pro is Confirmed!</h3>
+                    <p class="text-xs text-gray-500 mt-1">Order ID: <span id="dispatchOrderId" class="font-mono font-bold text-gray-800">HK-000000</span></p>
                 </div>
 
                 <!-- Pro Profile Card -->
                 <div class="p-4 rounded-2xl border border-[#e5e7eb] bg-[#f9fafb] text-left flex items-center gap-4">
-                    <div class="w-14 h-14 rounded-full bg-[#D52A63]/15 flex items-center justify-center text-2xl shrink-0">
-                        👩‍💼
-                    </div>
+                    <img id="dispatchProPhoto" src="/brand/Character.png" alt="Verified Pro" class="w-14 h-14 rounded-full object-cover bg-[#D52A63]/10 shrink-0">
                     <div class="min-w-0 flex-1">
-                        <div class="flex items-center justify-between">
-                            <h4 id="dispatchProName" class="font-bold text-base text-[#111827]">Sunita Devi</h4>
-                            <span class="text-xs font-bold text-[#2AB9D5]">11 mins away</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 id="dispatchProName" class="font-bold text-base text-[#111827] truncate">Sadia Bibi</h4>
+                            <span id="dispatchEtaBadge" class="text-xs font-bold text-[#2AB9D5] shrink-0">~15 mins ETA</span>
                         </div>
-                        <p id="dispatchProRating" class="text-xs text-gray-600">4.95 ★ (520+ chores completed)</p>
+                        <p id="dispatchProRating" class="text-xs text-gray-600">4.96 ★ (540+ jobs completed)</p>
                         <span id="dispatchProBadge" class="inline-block mt-1 text-[10px] font-semibold text-[#D52A63] bg-[#D52A63]/10 px-2 py-0.5 rounded-full">
-                            Identity &amp; Police Background Verified
+                            CNIC &amp; Police Background Verified
                         </span>
                     </div>
                 </div>
@@ -996,20 +1090,46 @@
                 <div class="grid grid-cols-2 gap-3 text-left">
                     <div class="p-3 rounded-xl bg-white border border-[#e5e7eb]">
                         <p class="text-[11px] text-gray-500">Doorstep Safety PIN</p>
-                        <p id="dispatchSafetyPin" class="text-xl font-mono font-extrabold text-[#D52A63]">5821</p>
+                        <p id="dispatchSafetyPin" class="text-xl font-mono font-extrabold text-[#D52A63]">0000</p>
                     </div>
                     <div class="p-3 rounded-xl bg-white border border-[#e5e7eb]">
-                        <p class="text-[11px] text-gray-500">Amount Due (<span id="dispatchDuration">1 Hour</span>)</p>
-                        <p id="dispatchTotal" class="text-xl font-extrabold text-[#111827]">₹399</p>
+                        <p class="text-[11px] text-gray-500">COD Due (<span id="dispatchDuration">1 hr</span>)</p>
+                        <p id="dispatchTotal" class="text-xl font-extrabold text-[#111827]">Rs. 750</p>
                     </div>
                 </div>
 
-                <div class="pt-2">
-                    <button type="button" id="closeDispatchBtn" class="w-full btn-outline py-2.5 text-xs font-bold">
-                        Back to Home Keepr
+                <div class="grid grid-cols-2 gap-2.5 pt-2">
+                    <a href="/account" class="btn-primary py-2.5 text-xs font-bold">
+                        Track in My Bookings
+                    </a>
+                    <button type="button" id="closeDispatchBtn" class="btn-outline py-2.5 text-xs font-bold">
+                        Done
                     </button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Locality Request Modal -->
+    <div id="localityModal" class="modal-overlay">
+        <div class="modal-card max-w-md">
+            <div class="p-5 border-b border-[#e5e7eb] flex items-center justify-between bg-[#f9fafb]">
+                <div>
+                    <h3 class="text-lg font-bold text-[#111827]">Request Home Keepr</h3>
+                    <p class="text-xs text-gray-500">Tell us your Lahore area &amp; we'll launch there next</p>
+                </div>
+                <button id="closeLocalityModal" type="button" class="p-2 text-gray-400 hover:text-gray-700 rounded-full" aria-label="Close locality modal">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <form id="localityForm" class="p-5 space-y-3.5">
+                <input type="text" id="locAreaInput" placeholder="Area / Society Name (e.g. Lake City, Valencia)" required class="w-full text-xs p-3 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
+                <input type="text" id="locNameInput" placeholder="Your Name" required class="w-full text-xs p-3 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
+                <input type="tel" id="locPhoneInput" placeholder="Phone Number (+92 3XX XXXXXXX)" required class="w-full text-xs p-3 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
+                <input type="email" id="locEmailInput" placeholder="Email (optional)" class="w-full text-xs p-3 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
+                <p id="localityFeedback" class="hidden text-xs font-medium"></p>
+                <button type="submit" class="w-full btn-primary py-3 text-sm font-bold">Submit Locality Request</button>
+            </form>
         </div>
     </div>
 

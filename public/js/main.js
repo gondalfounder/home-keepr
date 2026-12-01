@@ -346,203 +346,487 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 4. Booking Modal & Interactive Flow
+  // 4. Auth Hydration + Live Catalog + Pronto 3-Mode Booking Cart + Locality Request
+  let currentUser = null;
+  let catalogData = { services: [], durationPlans: [], societies: [], coupons: [] };
+  let selectedDuration = '1h';
+  let selectedMode = 'INSTANT';
+  let appliedCoupon = null;
+  let appliedDiscountPkr = 0;
+  let dispatchPollTimer = null;
+
+  const FALLBACK_PLANS = [
+    { code: '30m',  label: '0.5 hr',  minutes: 30,  originalPricePkr: 650,  pricePkr: 450 },
+    { code: '1h',   label: '1 hr',    minutes: 60,  originalPricePkr: 1100, pricePkr: 750 },
+    { code: '1.5h', label: '1.5 hrs', minutes: 90,  originalPricePkr: 1500, pricePkr: 1050 },
+    { code: '2h',   label: '2 hrs',   minutes: 120, originalPricePkr: 1950, pricePkr: 1350 },
+    { code: '3h',   label: '3 hrs',   minutes: 180, originalPricePkr: 2800, pricePkr: 1950 }
+  ];
+
   const bookingModal = document.getElementById('bookingModal');
   const openBookingBtns = document.querySelectorAll('.open-booking-modal');
   const closeBookingModal = document.getElementById('closeBookingModal');
   const bookingForm = document.getElementById('bookingForm');
   const dispatchView = document.getElementById('dispatchView');
+  const localityModal = document.getElementById('localityModal');
+  const closeLocalityModal = document.getElementById('closeLocalityModal');
+  const localityForm = document.getElementById('localityForm');
 
-  // Duration prices
-  const pricingMatrix = {
-    '30m': { duration: '30 Minutes', price: '₹249', eta: '12 mins' },
-    '1h': { duration: '1 Hour', price: '₹399', eta: '15 mins' },
-    '1.5h': { duration: '1.5 Hours', price: '₹549', eta: '15 mins' },
-    '2h': { duration: '2 Hours', price: '₹699', eta: '15 mins' },
-    '3h': { duration: '3 Hours', price: '₹999', eta: '20 mins' }
-  };
+  function fmtRs(n) {
+    return 'Rs. ' + Number(n || 0).toLocaleString('en-PK');
+  }
 
-  let selectedDuration = '1h';
-  let selectedMode = 'instant';
+  function stopDispatchPolling() {
+    if (dispatchPollTimer) {
+      clearInterval(dispatchPollTimer);
+      dispatchPollTimer = null;
+    }
+  }
 
-  window.openBookingWithService = function(serviceName) {
-    if (bookingModal) {
-      bookingModal.classList.add('active');
-      document.body.style.overflow = 'hidden';
-      // Reset view to form
-      if (bookingForm) bookingForm.classList.remove('hidden');
-      if (dispatchView) dispatchView.classList.add('hidden');
-      
-      // Auto-check task if matched
-      if (serviceName) {
-        document.querySelectorAll('input[name="tasks"]').forEach(cb => {
-          if (cb.value.toLowerCase().includes(serviceName.toLowerCase())) {
-            cb.checked = true;
-          }
-        });
+  async function hydrateAuth() {
+    try {
+      const resp = await fetch('/api/auth/me', { credentials: 'include' });
+      const data = await resp.json();
+      if (data && data.authenticated && data.user) {
+        currentUser = data.user;
+        renderAuthUI(data.user, data.isAdmin);
+        const nameEl = document.getElementById('customerNameInput');
+        const phoneEl = document.getElementById('phoneInput');
+        if (nameEl && !nameEl.value) nameEl.value = data.user.name || '';
+        if (phoneEl && !phoneEl.value && data.user.phone) phoneEl.value = data.user.phone;
+        hydrateDefaultAddress();
+      }
+    } catch (err) {
+      console.warn('Auth check skipped:', err.message);
+    }
+  }
+
+  async function hydrateDefaultAddress() {
+    try {
+      const r = await fetch('/api/account/addresses', { credentials: 'include' });
+      if (!r.ok) return;
+      const d = await r.json();
+      const def = (d.addresses || []).find((a) => a.isDefault) || (d.addresses || [])[0];
+      if (def) {
+        const sel = document.getElementById('localitySelect');
+        const addr = document.getElementById('addressInput');
+        if (sel && def.societyId) sel.value = def.societyId;
+        if (addr && !addr.value) addr.value = def.houseStreet;
+      }
+    } catch {}
+  }
+
+  function renderAuthUI(user, isAdmin) {
+    const slot = document.getElementById('authHeaderSlot');
+    const mobileSlot = document.getElementById('mobileAuthSlot');
+    const modalBar = document.getElementById('modalAuthBar');
+    const firstName = (user.name || 'Account').split(' ')[0];
+
+    if (slot) {
+      slot.innerHTML = `
+        <a href="/account" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#e5e7eb] hover:border-[#D52A63] text-[13px] font-semibold text-[#111827] bg-white transition-colors">
+          ${user.avatarUrl ? `<img src="${user.avatarUrl}" alt="${firstName}" class="w-5 h-5 rounded-full object-cover">` : ''}
+          <span>${firstName}</span>
+        </a>
+        ${isAdmin ? `<a href="/admin" class="px-3 py-1.5 rounded-full bg-[#111827] text-white text-[12px] font-bold hover:bg-[#D52A63] transition-colors">Admin</a>` : ''}
+      `;
+    }
+
+    if (mobileSlot) {
+      mobileSlot.innerHTML = `
+        <div class="flex flex-col gap-2">
+          <a href="/account" class="w-full btn-outline py-2.5 text-sm font-semibold">My Bookings (${firstName})</a>
+          ${isAdmin ? `<a href="/admin" class="w-full py-2.5 rounded-full bg-[#111827] text-white text-center text-sm font-bold">Open Admin Panel</a>` : ''}
+        </div>
+      `;
+    }
+
+    if (modalBar) {
+      modalBar.innerHTML = `
+        <div class="flex items-center gap-2">
+          ${user.avatarUrl ? `<img src="${user.avatarUrl}" alt="" class="w-6 h-6 rounded-full">` : ''}
+          <span class="text-[#111827] font-semibold">Signed in as ${user.name}</span>
+        </div>
+        <a href="/account" class="text-[#D52A63] font-semibold hover:underline">My Bookings →</a>
+      `;
+    }
+  }
+
+  async function hydrateCatalog() {
+    try {
+      const resp = await fetch('/api/catalog');
+      if (!resp.ok) throw new Error('Catalog fetch failed');
+      const data = await resp.json();
+      catalogData = data;
+      renderDurationPlans(data.durationPlans?.length ? data.durationPlans : FALLBACK_PLANS);
+      renderModalServices(data.services || []);
+      renderSocietiesSelect(data.societies || []);
+      renderCouponChips(data.coupons || []);
+      updatePriceDisplay();
+    } catch (err) {
+      console.warn('Catalog fallback mode:', err.message);
+      renderDurationPlans(FALLBACK_PLANS);
+    }
+  }
+
+  function renderDurationPlans(plans) {
+    const grid = document.getElementById('durationGrid');
+    if (!grid || !plans.length) return;
+    grid.innerHTML = plans.map((p) => {
+      const active = p.code === selectedDuration;
+      const save = Math.max(0, (p.originalPricePkr || 0) - p.pricePkr);
+      return `
+        <button type="button" class="duration-pill ${active ? 'active-pill' : ''}" data-duration="${p.code}" data-price="${p.pricePkr}" data-orig="${p.originalPricePkr || p.pricePkr}" data-label="${p.label}">
+          <span class="text-xs font-bold ${active ? 'text-[#D52A63]' : 'text-[#111827]'}">${p.label}</span>
+          <span class="pill-price text-[11px] font-bold ${active ? 'text-[#D52A63]' : 'text-[#111827]'}">${fmtRs(p.pricePkr)}</span>
+          ${save > 0 ? `<span class="text-[9px] text-emerald-700 font-semibold">Save ${fmtRs(save)}</span>` : ''}
+        </button>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('.duration-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        selectedDuration = pill.getAttribute('data-duration') || '1h';
+        appliedCoupon = null;
+        appliedDiscountPkr = 0;
+        const fb = document.getElementById('couponFeedback');
+        if (fb) fb.classList.add('hidden');
+        renderDurationPlans(plans);
+        updatePriceDisplay();
+      });
+    });
+  }
+
+  function renderModalServices(services) {
+    const wrap = document.getElementById('modalServicesGrid');
+    if (!wrap || !services.length) return;
+    wrap.innerHTML = services.map((s, idx) => `
+      <label class="flex items-center justify-between gap-2 p-2 rounded-xl border border-[#e5e7eb] hover:bg-[#f9fafb] cursor-pointer">
+        <span class="flex items-center gap-2 min-w-0">
+          <input type="checkbox" name="tasks" value="${s.name}" data-mins="${s.estimatedMinutes || 25}" class="rounded accent-[#D52A63] w-4 h-4 shrink-0" ${idx === 4 || idx === 7 ? 'checked' : ''}>
+          <span class="font-medium text-[#111827] truncate">${s.name}</span>
+        </span>
+        <span class="text-[10px] text-gray-400 shrink-0">~${s.estimatedMinutes || 25}m</span>
+      </label>
+    `).join('');
+
+    wrap.querySelectorAll('input[name="tasks"]').forEach((cb) => {
+      cb.addEventListener('change', updateEstimatedTime);
+    });
+    updateEstimatedTime();
+  }
+
+  function renderSocietiesSelect(societies) {
+    const sel = document.getElementById('localitySelect');
+    if (!sel) return;
+    const current = sel.value;
+    sel.innerHTML = '<option value="">Select Lahore Society...</option>' +
+      societies.map((s) => `<option value="${s.id}">${s.name}${s.isLive ? ' (15m ETA)' : ' (Scheduled)'}</option>`).join('');
+    if (current) sel.value = current;
+  }
+
+  function renderCouponChips(coupons) {
+    const wrap = document.getElementById('couponQuickChips');
+    if (!wrap) return;
+    if (!coupons.length) {
+      wrap.innerHTML = '';
+      return;
+    }
+    wrap.innerHTML = '<span class="text-gray-500">Available:</span>' + coupons.map((c) => `
+      <button type="button" data-code="${c.code}" class="coupon-chip px-2 py-0.5 rounded-full bg-[#D52A63]/10 text-[#D52A63] font-bold hover:bg-[#D52A63] hover:text-white transition-colors">${c.code}</button>
+    `).join('');
+    wrap.querySelectorAll('.coupon-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const inp = document.getElementById('couponCodeInput');
+        if (inp) inp.value = btn.getAttribute('data-code') || '';
+        validateCoupon();
+      });
+    });
+  }
+
+  function updateEstimatedTime() {
+    let mins = 0;
+    document.querySelectorAll('#modalServicesGrid input[name="tasks"]:checked').forEach((cb) => {
+      mins += Number(cb.getAttribute('data-mins') || 25);
+    });
+    const el = document.getElementById('estTimeHint');
+    if (el) el.textContent = mins > 0 ? `Est. tasks: ~${mins} mins` : 'Select tasks below';
+  }
+
+  function getSelectedRecurringDays() {
+    const days = [];
+    document.querySelectorAll('.rec-day-btn[data-active="true"]').forEach((b) => {
+      days.push(b.getAttribute('data-day'));
+    });
+    return days.length ? days : ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+  }
+
+  function countRecurringVisitsClient() {
+    if (selectedMode !== 'RECURRING') return 1;
+    const sVal = document.getElementById('recStartDate')?.value;
+    const eVal = document.getElementById('recEndDate')?.value;
+    if (!sVal || !eVal) return 30;
+    const start = new Date(sVal);
+    const end = new Date(eVal);
+    if (end < start) return 1;
+    const dayNames = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    const active = new Set(getSelectedRecurringDays());
+    let visits = 0;
+    const cur = new Date(start);
+    let guard = 0;
+    while (cur <= end && guard < 180) {
+      if (active.has(dayNames[cur.getDay()])) visits++;
+      cur.setDate(cur.getDate() + 1);
+      guard++;
+    }
+    const visitsEl = document.getElementById('recVisitsCount');
+    if (visitsEl) visitsEl.textContent = String(Math.max(1, visits));
+    return Math.max(1, visits);
+  }
+
+  function getActivePlan() {
+    const plans = catalogData.durationPlans?.length ? catalogData.durationPlans : FALLBACK_PLANS;
+    return plans.find((p) => p.code === selectedDuration) || plans[1] || FALLBACK_PLANS[1];
+  }
+
+  function updatePriceDisplay() {
+    const plan = getActivePlan();
+    const visits = countRecurringVisitsClient();
+    const subtotal = plan.pricePkr * visits;
+    const discount = Math.min(appliedDiscountPkr || 0, subtotal);
+    const total = Math.max(0, subtotal - discount);
+
+    const durEl = document.getElementById('modalSelectedDuration');
+    const subEl = document.getElementById('modalSubtotalPrice');
+    const discRow = document.getElementById('modalDiscountRow');
+    const discEl = document.getElementById('modalDiscountPrice');
+    const totEl = document.getElementById('modalTotalPrice');
+    const btnEl = document.getElementById('confirmBookingBtn');
+
+    if (durEl) durEl.textContent = visits > 1 ? `${plan.label} × ${visits} visits` : plan.label;
+    if (subEl) subEl.textContent = fmtRs(subtotal);
+    if (discRow && discEl) {
+      if (discount > 0) {
+        discRow.classList.remove('hidden');
+        discEl.textContent = `- ${fmtRs(discount)}`;
+      } else {
+        discRow.classList.add('hidden');
+      }
+    }
+    if (totEl) totEl.textContent = fmtRs(total);
+    if (btnEl) btnEl.textContent = `Confirm Booking · ${fmtRs(total)} (COD)`;
+  }
+
+  async function validateCoupon() {
+    const code = document.getElementById('couponCodeInput')?.value.trim();
+    const fb = document.getElementById('couponFeedback');
+    if (!code) return;
+    const plan = getActivePlan();
+    const subtotalPkr = plan.pricePkr * countRecurringVisitsClient();
+    try {
+      const r = await fetch('/api/coupons/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, subtotalPkr }),
+      });
+      const d = await r.json();
+      if (r.ok && d.valid) {
+        appliedCoupon = d.coupon.code;
+        appliedDiscountPkr = d.discountPkr;
+        if (fb) {
+          fb.textContent = `${d.coupon.code} applied! Saving ${fmtRs(d.discountPkr)}.`;
+          fb.className = 'text-[11px] font-semibold text-emerald-700';
+        }
+      } else {
+        appliedCoupon = null;
+        appliedDiscountPkr = 0;
+        if (fb) {
+          fb.textContent = d.error || 'Invalid coupon.';
+          fb.className = 'text-[11px] font-semibold text-red-600';
+        }
       }
       updatePriceDisplay();
+    } catch {
+      if (fb) {
+        fb.textContent = 'Could not validate coupon right now.';
+        fb.className = 'text-[11px] text-red-600';
+      }
     }
+  }
+
+  const applyCouponBtn = document.getElementById('applyCouponBtn');
+  if (applyCouponBtn) applyCouponBtn.addEventListener('click', validateCoupon);
+
+  // Mode Tabs (Instant / Scheduled / Recurring)
+  const modeInstant = document.getElementById('modeInstant');
+  const modeSchedule = document.getElementById('modeSchedule');
+  const modeRecurring = document.getElementById('modeRecurring');
+  const scheduleTimeWrapper = document.getElementById('scheduleTimeWrapper');
+  const recurringWrapper = document.getElementById('recurringWrapper');
+
+  function setBookingMode(mode) {
+    selectedMode = mode;
+    [
+      [modeInstant, mode === 'INSTANT'],
+      [modeSchedule, mode === 'SCHEDULED'],
+      [modeRecurring, mode === 'RECURRING'],
+    ].forEach(([btn, active]) => {
+      if (!btn) return;
+      if (active) {
+        btn.classList.add('bg-[#111827]', 'text-white', 'shadow-sm');
+        btn.classList.remove('text-gray-600');
+      } else {
+        btn.classList.remove('bg-[#111827]', 'text-white', 'shadow-sm');
+        btn.classList.add('text-gray-600');
+      }
+    });
+    if (scheduleTimeWrapper) scheduleTimeWrapper.classList.toggle('hidden', mode !== 'SCHEDULED');
+    if (recurringWrapper) recurringWrapper.classList.toggle('hidden', mode !== 'RECURRING');
+    updatePriceDisplay();
+  }
+
+  if (modeInstant) modeInstant.addEventListener('click', () => setBookingMode('INSTANT'));
+  if (modeSchedule) modeSchedule.addEventListener('click', () => setBookingMode('SCHEDULED'));
+  if (modeRecurring) modeRecurring.addEventListener('click', () => setBookingMode('RECURRING'));
+
+  // Init default dates for Scheduled & Recurring
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const plus30Iso = new Date(Date.now() + 29 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const schDateEl = document.getElementById('scheduledDateInput');
+  const recStartEl = document.getElementById('recStartDate');
+  const recEndEl = document.getElementById('recEndDate');
+  if (schDateEl) schDateEl.value = todayIso;
+  if (recStartEl) { recStartEl.value = todayIso; recStartEl.addEventListener('change', updatePriceDisplay); }
+  if (recEndEl) { recEndEl.value = plus30Iso; recEndEl.addEventListener('change', updatePriceDisplay); }
+
+  document.querySelectorAll('.rec-day-btn').forEach((btn) => {
+    btn.setAttribute('data-active', 'true');
+    btn.addEventListener('click', () => {
+      const isOn = btn.getAttribute('data-active') === 'true';
+      btn.setAttribute('data-active', isOn ? 'false' : 'true');
+      btn.classList.toggle('bg-[#D52A63]', !isOn);
+      btn.classList.toggle('text-white', !isOn);
+      btn.classList.toggle('border-[#D52A63]', !isOn);
+      btn.classList.toggle('bg-white', isOn);
+      btn.classList.toggle('text-gray-600', isOn);
+      btn.classList.toggle('border-[#e5e7eb]', isOn);
+      updatePriceDisplay();
+    });
+  });
+
+  window.openBookingWithService = function (serviceName) {
+    if (!bookingModal) return;
+    stopDispatchPolling();
+    bookingModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    if (bookingForm) bookingForm.classList.remove('hidden');
+    if (dispatchView) dispatchView.classList.add('hidden');
+    if (serviceName) {
+      document.querySelectorAll('#modalServicesGrid input[name="tasks"]').forEach((cb) => {
+        if (cb.value.toLowerCase().includes(serviceName.toLowerCase())) {
+          cb.checked = true;
+        }
+      });
+      updateEstimatedTime();
+    }
+    updatePriceDisplay();
   };
 
-  openBookingBtns.forEach(btn => {
+  window.openLocalityModal = function () {
+    if (!localityModal) return;
+    localityModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  };
+
+  openBookingBtns.forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       window.openBookingWithService();
     });
   });
 
-  if (closeBookingModal && bookingModal) {
-    closeBookingModal.addEventListener('click', () => {
-      bookingModal.classList.remove('active');
-      document.body.style.overflow = '';
-    });
+  function closeAllModals() {
+    stopDispatchPolling();
+    if (bookingModal) bookingModal.classList.remove('active');
+    if (localityModal) localityModal.classList.remove('active');
+    document.body.style.overflow = '';
   }
 
-  // Click outside modal card to close
-  if (bookingModal) {
-    bookingModal.addEventListener('click', (e) => {
-      if (e.target === bookingModal) {
-        bookingModal.classList.remove('active');
-        document.body.style.overflow = '';
-      }
-    });
-  }
+  if (closeBookingModal) closeBookingModal.addEventListener('click', closeAllModals);
+  if (closeLocalityModal) closeLocalityModal.addEventListener('click', closeAllModals);
+  if (bookingModal) bookingModal.addEventListener('click', (e) => { if (e.target === bookingModal) closeAllModals(); });
+  if (localityModal) localityModal.addEventListener('click', (e) => { if (e.target === localityModal) closeAllModals(); });
 
-  // Duration selection pills
-  const durationPills = document.querySelectorAll('.duration-pill');
-  durationPills.forEach(pill => {
-    pill.addEventListener('click', () => {
-      durationPills.forEach(p => {
-        p.classList.remove('active-pill');
-        const s1 = p.querySelector('span:first-child');
-        const s2 = p.querySelector('.pill-price');
-        if (s1) {
-          s1.classList.remove('text-[#D52A63]');
-          s1.classList.add('text-[#111827]');
-        }
-        if (s2) {
-          s2.classList.remove('text-[#D52A63]', 'font-semibold');
-          s2.classList.add('text-gray-500');
-        }
-      });
-
-      pill.classList.add('active-pill');
-      const activeS1 = pill.querySelector('span:first-child');
-      const activeS2 = pill.querySelector('.pill-price');
-      if (activeS1) {
-        activeS1.classList.remove('text-[#111827]');
-        activeS1.classList.add('text-[#D52A63]');
-      }
-      if (activeS2) {
-        activeS2.classList.remove('text-gray-500');
-        activeS2.classList.add('text-[#D52A63]', 'font-semibold');
-      }
-
-      selectedDuration = pill.getAttribute('data-duration') || '1h';
-      updatePriceDisplay();
-    });
-  });
-
-  // Arrival mode selection
-  const modeInstant = document.getElementById('modeInstant');
-  const modeSchedule = document.getElementById('modeSchedule');
-  const scheduleTimeWrapper = document.getElementById('scheduleTimeWrapper');
-
-  if (modeInstant && modeSchedule) {
-    modeInstant.addEventListener('click', () => {
-      selectedMode = 'instant';
-      modeInstant.classList.add('border-[#D52A63]', 'bg-[#D52A63]/5');
-      modeSchedule.classList.remove('border-[#D52A63]', 'bg-[#D52A63]/5');
-      if (scheduleTimeWrapper) scheduleTimeWrapper.classList.add('hidden');
-    });
-
-    modeSchedule.addEventListener('click', () => {
-      selectedMode = 'scheduled';
-      modeSchedule.classList.add('border-[#D52A63]', 'bg-[#D52A63]/5');
-      modeInstant.classList.remove('border-[#D52A63]', 'bg-[#D52A63]/5');
-      if (scheduleTimeWrapper) scheduleTimeWrapper.classList.remove('hidden');
-    });
-  }
-
-  function updatePriceDisplay() {
-    const slot = pricingMatrix[selectedDuration] || pricingMatrix['1h'];
-    const priceDisplay = document.getElementById('modalTotalPrice');
-    const durationDisplay = document.getElementById('modalSelectedDuration');
-    if (priceDisplay) priceDisplay.textContent = slot.price;
-    if (durationDisplay) durationDisplay.textContent = slot.duration;
-  }
-
-  // Handle Booking Form Submit
+  // Handle Booking Form Submit -> Neon DB
   if (bookingForm) {
     bookingForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      
+      const errEl = document.getElementById('bookingError');
+      if (errEl) errEl.classList.add('hidden');
+
       const submitBtn = document.getElementById('confirmBookingBtn');
+      const prevBtnText = submitBtn ? submitBtn.textContent : '';
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerHTML = `<span class="inline-block animate-spin mr-2">⟳</span> Connecting to Nearest Hub...`;
+        submitBtn.textContent = 'Confirming & Matching Nearest Pro...';
       }
 
-      // Collect tasks
       const checkedTasks = [];
-      document.querySelectorAll('input[name="tasks"]:checked').forEach(cb => {
+      document.querySelectorAll('#modalServicesGrid input[name="tasks"]:checked').forEach((cb) => {
         checkedTasks.push(cb.value);
       });
 
+      let scheduledFor = null;
+      if (selectedMode === 'SCHEDULED') {
+        const d = document.getElementById('scheduledDateInput')?.value || todayIso;
+        const t = document.getElementById('scheduledTimeInput')?.value || '12:00';
+        scheduledFor = `${d}T${t}:00`;
+      }
+
       const payload = {
-        duration: selectedDuration,
-        tasks: checkedTasks.length > 0 ? checkedTasks : ['General Upkeep / Sweeping'],
+        durationCode: selectedDuration,
+        tasks: checkedTasks.length ? checkedTasks : ['Hourly bookings'],
         mode: selectedMode,
-        scheduledTime: selectedMode === 'scheduled' ? document.getElementById('scheduledInput')?.value : 'Instant 15-Minute Dispatch',
-        locality: document.getElementById('localitySelect')?.value || 'DHA Phase 5, Lahore',
-        address: document.getElementById('addressInput')?.value || 'Sector J, Street 4, House 12',
-        customerName: document.getElementById('customerNameInput')?.value || 'Home Owner',
-        phone: document.getElementById('phoneInput')?.value || '0300-1234567',
-        paymentMethod: document.querySelector('input[name="paymentMethod"]:checked')?.value || 'Cash on Delivery (COD)'
+        scheduledFor,
+        societyId: document.getElementById('localitySelect')?.value || undefined,
+        addressSnapshot: document.getElementById('addressInput')?.value || '',
+        customerName: document.getElementById('customerNameInput')?.value || '',
+        customerPhone: document.getElementById('phoneInput')?.value || '',
+        couponCode: appliedCoupon,
+        recurring: selectedMode === 'RECURRING'
+          ? {
+              daysOfWeek: getSelectedRecurringDays(),
+              startDate: document.getElementById('recStartDate')?.value,
+              endDate: document.getElementById('recEndDate')?.value,
+              startTime: document.getElementById('recStartTime')?.value,
+            }
+          : undefined,
       };
 
       try {
-        const resp = await fetch('/api/book', {
+        const resp = await fetch('/api/bookings', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          credentials: 'include',
+          body: JSON.stringify(payload),
         });
-
         const data = await resp.json();
-
-        if (data && data.success && data.order) {
-          showDispatchScreen(data.order);
-        } else {
-          showDispatchScreen(createFallbackOrder());
+        if (!resp.ok || !data.success) {
+          throw new Error(data.error || 'Booking failed');
         }
+        showDispatchScreen(data.booking);
       } catch (err) {
-        console.error('Network notice, showing simulated confirmation:', err);
-        showDispatchScreen(createFallbackOrder());
+        if (errEl) {
+          errEl.textContent = err.message;
+          errEl.classList.remove('hidden');
+        }
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.innerHTML = `Confirm &amp; Request Pro (15-min ETA)`;
+          if (prevBtnText) submitBtn.textContent = prevBtnText;
         }
       }
     });
-  }
-
-  function createFallbackOrder() {
-    return {
-      id: 'HK-' + Math.floor(100000 + Math.random() * 900000),
-      duration: pricingMatrix[selectedDuration]?.duration || '1 Hour',
-      totalPrice: pricingMatrix[selectedDuration]?.price || '₹399',
-      assignedPro: {
-        name: 'Sunita Devi',
-        rating: '4.95',
-        jobs: '520',
-        distance: '1.2 km away',
-        badge: 'Identity & Police Verified'
-      },
-      safetyPin: Math.floor(1000 + Math.random() * 9000),
-      status: 'Pro Dispatched from Local Hub'
-    };
   }
 
   function safeSetText(id, text) {
@@ -550,31 +834,83 @@ document.addEventListener('DOMContentLoaded', () => {
     if (el) el.textContent = text;
   }
 
-  function showDispatchScreen(order) {
-    if (bookingForm && dispatchView) {
-      bookingForm.classList.add('hidden');
-      dispatchView.classList.remove('hidden');
+  function renderDispatchData(b) {
+    safeSetText('dispatchOrderId', b.orderCode || 'HK-000000');
+    safeSetText('dispatchStatusBadge', b.status || 'ASSIGNED');
+    safeSetText('dispatchSafetyPin', b.safetyPin || '0000');
+    safeSetText('dispatchTotal', fmtRs(b.totalPkr));
+    safeSetText('dispatchDuration', b.durationCode || '1h');
 
-      safeSetText('dispatchOrderId', order.id || 'HK-893120');
-      safeSetText('dispatchProName', order.assignedPro?.name || 'Sunita Devi');
-      safeSetText('dispatchProRating', `${order.assignedPro?.rating || '4.95'} ★ (${order.assignedPro?.jobs || '520'}+ orders)`);
-      safeSetText('dispatchProBadge', order.assignedPro?.badge || 'Identity & Police Background Verified');
-      safeSetText('dispatchSafetyPin', order.safetyPin || '5821');
-      safeSetText('dispatchTotal', order.totalPrice || '₹399');
-      safeSetText('dispatchDuration', order.duration || '1 Hour');
+    if (b.pro) {
+      safeSetText('dispatchProName', b.pro.fullName);
+      safeSetText('dispatchProRating', `${Number(b.pro.ratingAvg || 4.9).toFixed(2)} ★ (${b.pro.jobsCompleted || 0}+ jobs completed)`);
+      safeSetText('dispatchEtaBadge', b.mode === 'INSTANT' ? '~15 mins ETA' : b.mode);
+      const photoEl = document.getElementById('dispatchProPhoto');
+      if (photoEl && b.pro.photoUrl) photoEl.src = b.pro.photoUrl;
+    } else {
+      safeSetText('dispatchProName', 'Assigning Nearest Pro...');
+      safeSetText('dispatchProRating', 'Matching verified partner in your society');
+      safeSetText('dispatchEtaBadge', 'Pending');
     }
   }
 
-  // Close dispatch and return
+  function showDispatchScreen(booking) {
+    if (bookingForm && dispatchView) {
+      bookingForm.classList.add('hidden');
+      dispatchView.classList.remove('hidden');
+      renderDispatchData(booking);
+
+      stopDispatchPolling();
+      if (booking.orderCode) {
+        dispatchPollTimer = setInterval(async () => {
+          try {
+            const r = await fetch(`/api/bookings/${encodeURIComponent(booking.orderCode)}`);
+            if (!r.ok) return;
+            const d = await r.json();
+            if (d.booking) renderDispatchData(d.booking);
+          } catch {}
+        }, 5000);
+      }
+    }
+  }
+
   const closeDispatchBtn = document.getElementById('closeDispatchBtn');
-  if (closeDispatchBtn) {
-    closeDispatchBtn.addEventListener('click', () => {
-      if (bookingModal) {
-        bookingModal.classList.remove('active');
-        document.body.style.overflow = '';
+  if (closeDispatchBtn) closeDispatchBtn.addEventListener('click', closeAllModals);
+
+  // Handle Locality Request Form Submit
+  if (localityForm) {
+    localityForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fb = document.getElementById('localityFeedback');
+      try {
+        const resp = await fetch('/api/locality-request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            city: 'Lahore',
+            areaName: document.getElementById('locAreaInput')?.value,
+            customerName: document.getElementById('locNameInput')?.value,
+            phone: document.getElementById('locPhoneInput')?.value,
+            email: document.getElementById('locEmailInput')?.value,
+          }),
+        });
+        const data = await resp.json();
+        if (fb) {
+          fb.textContent = resp.ok ? data.message : (data.error || 'Submission failed');
+          fb.className = `text-xs font-semibold ${resp.ok ? 'text-emerald-700' : 'text-red-600'}`;
+        }
+        if (resp.ok) localityForm.reset();
+      } catch {
+        if (fb) {
+          fb.textContent = 'Network error. Please try again.';
+          fb.className = 'text-xs font-semibold text-red-600';
+        }
       }
     });
   }
+
+  hydrateAuth();
+  hydrateCatalog();
 
   // 5. Horizontal Side-Swipe Testimonials Slider
   initReviewsSlider();

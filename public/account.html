@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Bookings &amp; Account — Home Keepr</title>
+  <link rel="icon" type="image/png" href="/brand/Logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Urbanist:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-[#f9fafb] text-[#333333] antialiased min-h-screen">
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#e5e7eb]">
+    <div class="mx-auto max-w-7xl px-5 md:px-8 h-16 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2 shrink-0">
+        <img src="/brand/Logo.png" alt="Home Keepr" class="h-8 w-auto object-contain">
+      </a>
+      <div class="flex items-center gap-3">
+        <a href="/" class="text-sm font-medium text-gray-600 hover:text-[#D52A63]">← Back to Home</a>
+        <div id="accountHeaderActions" class="flex items-center gap-2"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-5 md:px-8 py-10">
+    <!-- Signed Out Gate -->
+    <div id="signedOutView" class="hidden max-w-md mx-auto bg-white border border-[#e5e7eb] rounded-3xl p-8 text-center shadow-sm mt-8">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-[#D52A63]/10 text-[#D52A63] flex items-center justify-center text-2xl mb-4">🏠</div>
+      <h1 class="text-2xl font-extrabold text-[#111827]">Sign in to Home Keepr</h1>
+      <p class="mt-2 text-sm text-gray-600">Track active dispatches, manage recurring plans, saved Lahore addresses, and submit verified reviews.</p>
+      <a href="/api/auth/google?returnTo=/account" class="mt-6 w-full btn-primary py-3 text-sm font-bold inline-flex items-center justify-center gap-2">
+        Continue with Google
+      </a>
+    </div>
+
+    <!-- Signed In Portal -->
+    <div id="accountDashboard" class="hidden space-y-8">
+      <!-- Profile Banner -->
+      <section class="bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <img id="acctAvatar" src="/brand/Character.png" alt="User" class="w-14 h-14 rounded-full object-cover border border-[#e5e7eb]">
+          <div>
+            <h1 id="acctName" class="text-xl font-extrabold text-[#111827]">Loading...</h1>
+            <p id="acctEmail" class="text-xs text-gray-500"></p>
+          </div>
+        </div>
+        <form id="acctPhoneForm" class="flex items-center gap-2">
+          <input type="tel" id="acctPhoneInput" placeholder="+92 3XX XXXXXXX" class="text-xs px-3 py-2 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#111827] text-white text-xs font-bold hover:bg-[#D52A63] transition-colors">Save Phone</button>
+        </form>
+      </section>
+
+      <!-- Tabs -->
+      <div class="flex flex-wrap gap-2 border-b border-[#e5e7eb] pb-3">
+        <button type="button" data-tab="bookings" class="acct-tab px-4 py-2 rounded-full text-xs font-bold bg-[#D52A63] text-white">My Bookings</button>
+        <button type="button" data-tab="recurring" class="acct-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700">Recurring Plans</button>
+        <button type="button" data-tab="addresses" class="acct-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700">Saved Addresses</button>
+      </div>
+
+      <!-- Tab: Bookings -->
+      <section id="tabBookings" class="space-y-4"></section>
+
+      <!-- Tab: Recurring -->
+      <section id="tabRecurring" class="hidden space-y-4"></section>
+
+      <!-- Tab: Addresses -->
+      <section id="tabAddresses" class="hidden grid md:grid-cols-2 gap-6">
+        <div class="bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm">
+          <h2 class="text-lg font-bold text-[#111827] mb-4">Add Lahore Address</h2>
+          <form id="addAddressForm" class="space-y-3">
+            <input type="text" id="addrLabel" placeholder="Label (e.g. Home, Office)" value="Home" class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb]">
+            <select id="addrSociety" required class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] bg-white">
+              <option value="">Select Lahore Society...</option>
+            </select>
+            <input type="text" id="addrStreet" placeholder="House #, Street / Sector / Block" required class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb]">
+            <label class="flex items-center gap-2 text-xs text-gray-600">
+              <input type="checkbox" id="addrDefault" checked class="accent-[#D52A63]"> Set as default address
+            </label>
+            <button type="submit" class="w-full btn-primary py-2.5 text-xs font-bold">Save Address</button>
+          </form>
+        </div>
+        <div id="addressList" class="space-y-3"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/js/account.js"></script>
+</body>
+</html>

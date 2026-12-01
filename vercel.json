@@ -16,7 +16,15 @@
       "dest": "/api/index.js"
     },
     {
-      "src": "/(.*\\.(css|js|png|jpg|jpeg|webp|svg|ico|woff2?))",
+      "src": "/account",
+      "dest": "/public/account.html"
+    },
+    {
+      "src": "/admin",
+      "dest": "/public/admin.html"
+    },
+    {
+      "src": "/(.*\\.(css|js|png|jpg|jpeg|webp|svg|ico|woff2?|html))",
       "dest": "/public/$1"
     },
     {

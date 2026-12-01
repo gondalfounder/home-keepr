@@ -6,10 +6,20 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "build": "tailwindcss -i ./src/input.css -o ./public/css/style.css --minify"
+    "build": "tailwindcss -i ./src/input.css -o ./public/css/style.css --minify",
+    "postinstall": "prisma generate",
+    "db:push": "prisma db push",
+    "db:seed": "node prisma/seed.js"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "@prisma/client": "^6.19.3",
+    "@vercel/blob": "^2.9.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
+    "express": "^4.21.2",
+    "google-auth-library": "^11.3.4",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0"
   },
   "keywords": [
     "home-services",
@@ -21,6 +31,7 @@
   "license": "ISC",
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",
+    "prisma": "^6.19.3",
     "tailwindcss": "^4.3.5"
   }
 }

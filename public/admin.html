@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operations Admin Console — Home Keepr</title>
+  <link rel="icon" type="image/png" href="/brand/Logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Urbanist:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-[#f9fafb] text-[#333333] antialiased min-h-screen">
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#e5e7eb]">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="/" class="flex items-center gap-2 shrink-0">
+          <img src="/brand/Logo.png" alt="Home Keepr" class="h-8 w-auto object-contain">
+        </a>
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111827] text-white text-[11px] font-bold tracking-wide uppercase">
+          Admin Ops
+        </span>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="/" class="text-xs sm:text-sm font-medium text-gray-600 hover:text-[#D52A63]">Landing</a>
+        <a href="/account" class="text-xs sm:text-sm font-medium text-gray-600 hover:text-[#D52A63]">My Account</a>
+        <div id="adminHeaderUser" class="flex items-center gap-2"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Loading State -->
+    <div id="adminLoadingGate" class="max-w-md mx-auto bg-white border border-[#e5e7eb] rounded-3xl p-8 text-center shadow-sm mt-10">
+      <div class="w-10 h-10 mx-auto rounded-full border-4 border-[#D52A63]/20 border-t-[#D52A63] animate-spin mb-4"></div>
+      <p class="text-sm font-semibold text-[#111827]">Verifying Admin Session...</p>
+    </div>
+
+    <!-- Signed Out Gate -->
+    <div id="adminLoginGate" class="hidden max-w-md mx-auto bg-white border border-[#e5e7eb] rounded-3xl p-8 text-center shadow-sm mt-10">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-[#D52A63]/10 text-[#D52A63] flex items-center justify-center text-2xl mb-4">🛡️</div>
+      <h1 class="text-2xl font-extrabold text-[#111827]">Home Keepr Admin Ops</h1>
+      <p class="mt-2 text-sm text-gray-600">Sign in with your authorized Google account to manage live dispatches, COD collections, verified professionals, and Lahore societies.</p>
+      <a href="/api/auth/google?returnTo=/admin" class="mt-6 w-full btn-primary py-3 text-sm font-bold inline-flex items-center justify-center gap-2">
+        Continue with Google
+      </a>
+    </div>
+
+    <!-- Non-Admin Denied Gate -->
+    <div id="adminDeniedGate" class="hidden max-w-md mx-auto bg-white border border-red-200 rounded-3xl p-8 text-center shadow-sm mt-10">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-2xl mb-4">⛔</div>
+      <h1 class="text-xl font-extrabold text-[#111827]">Admin Access Required</h1>
+      <p class="mt-2 text-sm text-gray-600">
+        Signed in as <strong id="deniedUserEmail" class="text-[#111827]"></strong>, which is not listed in <code class="text-xs bg-gray-100 px-1.5 py-0.5 rounded">ADMIN_EMAILS</code>.
+      </p>
+      <div class="mt-6 flex flex-col sm:flex-row gap-2.5">
+        <a href="/account" class="flex-1 px-4 py-2.5 rounded-full border border-[#e5e7eb] text-xs font-bold text-[#111827] hover:border-[#D52A63]">Go to My Bookings</a>
+        <button type="button" id="deniedLogoutBtn" class="flex-1 px-4 py-2.5 rounded-full bg-[#111827] text-white text-xs font-bold hover:bg-[#D52A63] transition-colors">Sign Out</button>
+      </div>
+    </div>
+
+    <!-- Admin Operations Console -->
+    <div id="adminDashboard" class="hidden space-y-6">
+      <!-- Top Bar & Refresh -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-[#111827]">Operations Command Center</h1>
+          <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Live Neon PostgreSQL dispatch board, COD ledger, Vercel Blob verification docs &amp; catalog CMS.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="adminToast" class="hidden text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"></span>
+          <button type="button" id="refreshAllBtn" class="px-4 py-2 rounded-full bg-[#111827] text-white text-xs font-bold hover:bg-[#D52A63] transition-colors">
+            ↻ Refresh Data
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <section id="kpiGrid" class="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
+        <div class="bg-white border border-[#e5e7eb] rounded-2xl p-4 shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Active Dispatches</p>
+          <p id="kpiActiveDispatches" class="text-2xl font-extrabold text-[#D52A63] mt-1">—</p>
+          <p id="kpiTotalBookingsSub" class="text-[11px] text-gray-500 mt-1">Total: — • Today: —</p>
+        </div>
+        <div class="bg-white border border-[#e5e7eb] rounded-2xl p-4 shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400">COD Pending</p>
+          <p id="kpiCodPending" class="text-2xl font-extrabold text-amber-600 mt-1">—</p>
+          <p id="kpiCodPendingCount" class="text-[11px] text-gray-500 mt-1">— bookings unpaid</p>
+        </div>
+        <div class="bg-white border border-[#e5e7eb] rounded-2xl p-4 shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Revenue Collected</p>
+          <p id="kpiRevenueCollected" class="text-2xl font-extrabold text-emerald-600 mt-1">—</p>
+          <p class="text-[11px] text-gray-500 mt-1">Verified COD Paid</p>
+        </div>
+        <div class="bg-white border border-[#e5e7eb] rounded-2xl p-4 shadow-sm">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Verified Pros</p>
+          <p id="kpiProsOnline" class="text-2xl font-extrabold text-[#2AB9D5] mt-1">—</p>
+          <p id="kpiProsTotal" class="text-[11px] text-gray-500 mt-1">Total roster: —</p>
+        </div>
+        <div class="bg-white border border-[#e5e7eb] rounded-2xl p-4 shadow-sm col-span-2 md:col-span-1">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Inbox &amp; Leads</p>
+          <p id="kpiInboxCount" class="text-2xl font-extrabold text-[#111827] mt-1">—</p>
+          <p id="kpiInboxSub" class="text-[11px] text-gray-500 mt-1">Leads &amp; pending reviews</p>
+        </div>
+      </section>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex flex-wrap gap-2 border-b border-[#e5e7eb] pb-3" aria-label="Admin sections">
+        <button type="button" data-admin-tab="bookings" class="admin-tab px-4 py-2 rounded-full text-xs font-bold bg-[#D52A63] text-white">Bookings &amp; Dispatch</button>
+        <button type="button" data-admin-tab="professionals" class="admin-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700 hover:border-[#D52A63]">Professionals &amp; Blob Docs</button>
+        <button type="button" data-admin-tab="catalog" class="admin-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700 hover:border-[#D52A63]">Services &amp; Pricing</button>
+        <button type="button" data-admin-tab="coupons" class="admin-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700 hover:border-[#D52A63]">Coupons</button>
+        <button type="button" data-admin-tab="societies" class="admin-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700 hover:border-[#D52A63]">Societies &amp; Leads</button>
+        <button type="button" data-admin-tab="reviews" class="admin-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700 hover:border-[#D52A63]">Reviews</button>
+      </nav>
+
+      <!-- TAB 1: BOOKINGS & DISPATCH -->
+      <section id="panel-bookings" class="admin-panel space-y-4">
+        <div class="bg-white border border-[#e5e7eb] rounded-2xl p-4 flex flex-col md:flex-row gap-3 md:items-center justify-between shadow-sm">
+          <div class="flex flex-wrap gap-2">
+            <select id="filterBookingStatus" class="text-xs font-semibold px-3 py-2 rounded-xl border border-[#e5e7eb] bg-white focus:border-[#D52A63] focus:outline-none">
+              <option value="ALL">All Statuses</option>
+              <option value="PENDING">PENDING</option>
+              <option value="ASSIGNED">ASSIGNED</option>
+              <option value="EN_ROUTE">EN_ROUTE</option>
+              <option value="IN_PROGRESS">IN_PROGRESS</option>
+              <option value="COMPLETED">COMPLETED</option>
+              <option value="CANCELLED">CANCELLED</option>
+            </select>
+            <select id="filterBookingMode" class="text-xs font-semibold px-3 py-2 rounded-xl border border-[#e5e7eb] bg-white focus:border-[#D52A63] focus:outline-none">
+              <option value="ALL">All Modes</option>
+              <option value="INSTANT">Instant (15m)</option>
+              <option value="SCHEDULED">Scheduled</option>
+              <option value="RECURRING">Recurring</option>
+            </select>
+          </div>
+          <div class="flex gap-2 w-full md:w-80">
+            <input type="search" id="filterBookingQuery" placeholder="Search order code, phone, name..." class="w-full text-xs px-3 py-2 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
+            <button type="button" id="applyBookingFilterBtn" class="px-4 py-2 rounded-xl bg-[#111827] text-white text-xs font-bold hover:bg-[#D52A63] transition-colors shrink-0">Filter</button>
+          </div>
+        </div>
+        <div id="adminBookingsList" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB 2: PROFESSIONALS & BLOB DOCS -->
+      <section id="panel-professionals" class="admin-panel hidden space-y-6">
+        <div class="bg-white border border-[#e5e7eb] rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-extrabold text-[#111827]">Onboard Verified Professional</h2>
+          <p class="text-xs text-gray-500 mt-0.5">Upload avatar, CNIC scan, or Police clearance directly to Vercel Blob storage.</p>
+          <form id="createProForm" class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Full Name *</label>
+              <input type="text" id="proFullName" required placeholder="e.g. Shazia Bibi" class="w-full text-xs px-3 py-2 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Phone *</label>
+              <input type="text" id="proPhone" required placeholder="+92 300 1234567" class="w-full text-xs px-3 py-2 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">CNIC Number *</label>
+              <input type="text" id="proCnic" required placeholder="35202-1234567-8" class="w-full text-xs px-3 py-2 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Primary Society</label>
+              <select id="proSocietyId" class="w-full text-xs px-3 py-2 rounded-xl border border-[#e5e7eb] bg-white focus:border-[#D52A63] focus:outline-none">
+                <option value="">All Lahore</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Verification Status</label>
+              <select id="proVerifStatus" class="w-full text-xs px-3 py-2 rounded-xl border border-[#e5e7eb] bg-white focus:border-[#D52A63] focus:outline-none">
+                <option value="VERIFIED">VERIFIED</option>
+                <option value="PENDING">PENDING</option>
+                <option value="SUSPENDED">SUSPENDED</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button type="submit" id="createProBtn" class="w-full py-2.5 rounded-xl bg-[#D52A63] text-white text-xs font-bold hover:opacity-95 transition-opacity">
+                + Add Professional
+              </button>
+            </div>
+            <!-- Blob Upload Fields -->
+            <div class="md:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#e5e7eb]">
+              <div class="p-3 rounded-xl bg-[#f9fafb] border border-[#e5e7eb]">
+                <label class="block text-[11px] font-bold text-gray-700 mb-1">Photo (Vercel Blob)</label>
+                <input type="file" accept="image/*" data-blob-target="proPhotoUrl" data-blob-folder="professionals" class="blob-upload-input block w-full text-[11px] text-gray-500">
+                <input type="url" id="proPhotoUrl" placeholder="Or paste URL..." class="mt-1.5 w-full text-[11px] px-2.5 py-1.5 rounded-lg border border-[#e5e7eb] bg-white">
+              </div>
+              <div class="p-3 rounded-xl bg-[#f9fafb] border border-[#e5e7eb]">
+                <label class="block text-[11px] font-bold text-gray-700 mb-1">CNIC Scan (Vercel Blob)</label>
+                <input type="file" accept="image/*,.pdf" data-blob-target="proCnicDocUrl" data-blob-folder="professionals" class="blob-upload-input block w-full text-[11px] text-gray-500">
+                <input type="url" id="proCnicDocUrl" placeholder="Uploaded doc URL..." class="mt-1.5 w-full text-[11px] px-2.5 py-1.5 rounded-lg border border-[#e5e7eb] bg-white">
+              </div>
+              <div class="p-3 rounded-xl bg-[#f9fafb] border border-[#e5e7eb]">
+                <label class="block text-[11px] font-bold text-gray-700 mb-1">Police Clearance (Vercel Blob)</label>
+                <input type="file" accept="image/*,.pdf" data-blob-target="proPoliceDocUrl" data-blob-folder="professionals" class="blob-upload-input block w-full text-[11px] text-gray-500">
+                <input type="url" id="proPoliceDocUrl" placeholder="Uploaded doc URL..." class="mt-1.5 w-full text-[11px] px-2.5 py-1.5 rounded-lg border border-[#e5e7eb] bg-white">
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div id="adminProsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- TAB 3: SERVICES & PRICING -->
+      <section id="panel-catalog" class="admin-panel hidden space-y-6">
+        <div class="bg-white border border-[#e5e7eb] rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-extrabold text-[#111827]">PKR Duration Plans</h2>
+          <p class="text-xs text-gray-500 mt-0.5">Live prices shown on the landing page booking modal and calculated server-side.</p>
+          <div id="adminPlansList" class="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <div class="bg-white border border-[#e5e7eb] rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-extrabold text-[#111827]">20-Chore Service Catalog</h2>
+          <p class="text-xs text-gray-500 mt-0.5">Adjust estimated chore minutes or toggle active services across Home Keepr.</p>
+          <div id="adminServicesList" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: COUPONS -->
+      <section id="panel-coupons" class="admin-panel hidden space-y-6">
+        <div class="bg-white border border-[#e5e7eb] rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-extrabold text-[#111827]">Create Promo Coupon</h2>
+          <form id="createCouponForm" class="mt-4 grid grid-cols-1 sm:grid-cols-3 md:grid-cols-6 gap-3 items-end">
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Code *</label>
+              <input type="text" id="cpnCode" required placeholder="EID25" class="w-full text-xs uppercase px-3 py-2 rounded-xl border border-[#e5e7eb]">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Title *</label>
+              <input type="text" id="cpnTitle" required placeholder="25% Festive Off" class="w-full text-xs px-3 py-2 rounded-xl border border-[#e5e7eb]">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Type</label>
+              <select id="cpnType" class="w-full text-xs px-3 py-2 rounded-xl border border-[#e5e7eb] bg-white">
+                <option value="PERCENT">PERCENT (%)</option>
+                <option value="FLAT">FLAT (PKR)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Value *</label>
+              <input type="number" id="cpnValue" required min="1" placeholder="20" class="w-full text-xs px-3 py-2 rounded-xl border border-[#e5e7eb]">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Min Order (PKR)</label>
+              <input type="number" id="cpnMinOrder" value="450" min="0" class="w-full text-xs px-3 py-2 rounded-xl border border-[#e5e7eb]">
+            </div>
+            <button type="submit" class="py-2.5 px-4 rounded-xl bg-[#D52A63] text-white text-xs font-bold hover:opacity-95">
+              + Create
+            </button>
+          </form>
+        </div>
+        <div id="adminCouponsList" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- TAB 5: SOCIETIES & LEADS -->
+      <section id="panel-societies" class="admin-panel hidden space-y-6">
+        <div class="bg-white border border-[#e5e7eb] rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-extrabold text-[#111827]">New Locality Expansion Leads</h2>
+          <p class="text-xs text-gray-500 mt-0.5">Submitted by Lahore residents when their society isn't live yet.</p>
+          <div id="adminLeadsList" class="mt-4 space-y-2.5"></div>
+        </div>
+        <div class="bg-white border border-[#e5e7eb] rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-extrabold text-[#111827]">Lahore Societies Coverage</h2>
+          <div id="adminSocietiesList" class="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: REVIEWS -->
+      <section id="panel-reviews" class="admin-panel hidden space-y-4">
+        <div class="bg-white border border-[#e5e7eb] rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-extrabold text-[#111827]">Customer Reviews Moderation</h2>
+          <p class="text-xs text-gray-500 mt-0.5">Approve reviews and toggle featured badges shown on the public landing page.</p>
+          <div id="adminReviewsList" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>
