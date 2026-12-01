@@ -1,7 +1,40 @@
 const express = require('express');
 const prisma = require('../lib/prisma');
+const { fetchBlobAsset } = require('../lib/blob');
+const { isAdminEmail } = require('../lib/auth');
 
 const router = express.Router();
+
+// Serve Private Vercel Blob Assets (Pro Photos, Avatars, Society Logos, Admin-only Pro Docs)
+router.get('/blob', async (req, res) => {
+  try {
+    const blobPath = String(req.query.path || '').trim();
+    if (!blobPath || blobPath.includes('..') || blobPath.startsWith('/')) {
+      return res.status(400).json({ error: 'Invalid asset path.' });
+    }
+
+    if (blobPath.startsWith('pro-docs/')) {
+      const allowed =
+        req.user &&
+        (req.user.role === 'ADMIN' || req.user.role === 'DISPATCHER' || isAdminEmail(req.user.email));
+      if (!allowed) {
+        return res.status(403).json({ error: 'Admin access required to view verification documents.' });
+      }
+    }
+
+    const asset = await fetchBlobAsset(blobPath);
+    if (!asset) {
+      return res.status(404).json({ error: 'File not found.' });
+    }
+
+    res.setHeader('Content-Type', asset.contentType);
+    res.setHeader('Cache-Control', blobPath.startsWith('pro-docs/') ? 'private, max-age=300' : 'public, max-age=3600');
+    res.send(asset.buffer);
+  } catch (err) {
+    console.error('GET /api/blob error:', err);
+    res.status(500).json({ error: 'Failed to load file.' });
+  }
+});
 
 // Health check (verifies Neon DB + Blob env)
 router.get('/health', async (req, res) => {

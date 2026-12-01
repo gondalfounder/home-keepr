@@ -889,7 +889,8 @@
           const file = e.target.files?.[0];
           if (!file) return;
           try {
-            const url = await uploadToBlob(file, 'professionals');
+            const folder = inp.dataset.editProUpload === 'photoUrl' ? 'pro-photos' : 'pro-docs';
+            const url = await uploadToBlob(file, folder);
             const field = body.querySelector(`[name="${inp.dataset.editProUpload}"]`);
             if (field) field.value = url;
             showToast('Document uploaded');
