@@ -643,14 +643,10 @@
     container.innerHTML = societies.map((s) => `
       <div class="border border-[#e5e7eb] rounded-xl p-3 bg-[#f9fafb] flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <p class="text-xs font-extrabold text-[#111827] truncate">${esc(s.name)}</p>
-          <p class="text-[11px] text-gray-500">${esc(s.zone)} • ${esc(s.city)}</p>
+          <p class="text-xs font-bold text-[#111827] truncate">${esc(s.name)}</p>
+          <p class="text-[11px] text-gray-500">${esc(s.zone || 'Lahore')} • ${esc(s.city)}</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <label class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--outline cursor-pointer" title="Upload society logo">
-            <span>Logo</span> ${SVG_UPLOAD}
-            <input type="file" accept="image/*" class="hidden soc-logo-upload" data-id="${esc(s.id)}">
-          </label>
           <button type="button" data-id="${esc(s.id)}" data-live="${!s.isLive}" class="soc-live-toggle hk-portal-pill hk-portal-pill-sm ${s.isLive ? 'hk-portal-pill--emerald' : 'hk-portal-pill--outline'}">
             ${s.isLive ? 'Live' : 'Paused'}
           </button>
@@ -666,24 +662,6 @@
             body: JSON.stringify({ isLive: btn.dataset.live === 'true' }),
           });
           showToast('Society status updated');
-          await loadSocieties();
-        } catch (err) {
-          showToast(err.message, true);
-        }
-      });
-    });
-
-    container.querySelectorAll('.soc-logo-upload').forEach((inp) => {
-      inp.addEventListener('change', async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        try {
-          const url = await uploadToBlob(file, 'societies');
-          await api(`/api/admin/societies/${inp.dataset.id}`, {
-            method: 'PATCH',
-            body: JSON.stringify({ logoUrl: url }),
-          });
-          showToast('Society logo uploaded');
           await loadSocieties();
         } catch (err) {
           showToast(err.message, true);
