@@ -30,7 +30,6 @@ html = """<!DOCTYPE html>
                 <div class="py-6 space-y-4">
                     <a href="#why-us" class="mobile-nav-link block text-lg font-semibold text-[#111827] hover:text-[#D52A63]">Our Promise</a>
                     <a href="#services" class="mobile-nav-link block text-lg font-semibold text-[#111827] hover:text-[#D52A63]">Services (20 Services)</a>
-                    <a href="#societies-list" class="mobile-nav-link block text-lg font-semibold text-[#111827] hover:text-[#D52A63]">Societies</a>
                     <a href="#how-it-works" class="mobile-nav-link block text-lg font-semibold text-[#111827] hover:text-[#D52A63]">Book a Service</a>
                     <a href="#faqs" class="mobile-nav-link block text-lg font-semibold text-[#111827] hover:text-[#D52A63]">FAQs</a>
                 </div>
@@ -132,42 +131,6 @@ html = """<!DOCTYPE html>
                             <div class="mt-3 pt-3 border-t border-[#e5e7eb] flex items-center justify-between text-xs">
                                 <span class="text-gray-500">20 household services available</span>
                                 <a href="#services" class="font-semibold text-[#D52A63] hover:underline">View all 20 services →</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Societies Dropdown -->
-                <div class="relative group py-3" id="societies">
-                    <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#e5e7eb] bg-white hover:border-[#D52A63] hover:text-[#D52A63] text-[13px] font-semibold text-[#111827] shadow-[0_1px_2px_rgba(17,24,39,0.03)] transition-all whitespace-nowrap">
-                        Societies
-                        <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                    </button>
-                    <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-opacity duration-150 absolute right-0 top-full pt-1 pointer-events-none group-hover:pointer-events-auto z-50">
-                        <div class="w-[460px] bg-white rounded-2xl shadow-2xl border border-[#e5e7eb] p-4 text-left">
-                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1 text-sm font-normal text-gray-700 max-h-[340px] overflow-y-auto">
-                                <a href="#societies-list" class="px-3 py-2 rounded-lg hover:bg-[#f9fafb] hover:text-[#D52A63] transition-colors">DHA Lahore</a>
-                                <a href="#societies-list" class="px-3 py-2 rounded-lg hover:bg-[#f9fafb] hover:text-[#D52A63] transition-colors">Bahria Town</a>
-                                <a href="#societies-list" class="px-3 py-2 rounded-lg hover:bg-[#f9fafb] hover:text-[#D52A63] transition-colors">Canal Garden</a>
-                                <a href="#societies-list" class="px-3 py-2 rounded-lg hover:bg-[#f9fafb] hover:text-[#D52A63] transition-colors">Gulberg</a>
-                                <a href="#societies-list" class="px-3 py-2 rounded-lg hover:bg-[#f9fafb] hover:text-[#D52A63] transition-colors">Model Town</a>
-                                <a href="#societies-list" class="px-3 py-2 rounded-lg hover:bg-[#f9fafb] hover:text-[#D52A63] transition-colors">Johar Town</a>
-                                <a href="#societies-list" class="px-3 py-2 rounded-lg hover:bg-[#f9fafb] hover:text-[#D52A63] transition-colors">Wapda Town</a>
-                                <a href="#societies-list" class="px-3 py-2 rounded-lg hover:bg-[#f9fafb] hover:text-[#D52A63] transition-colors">Valencia Town</a>
-                                <a href="#societies-list" class="px-3 py-2 rounded-lg hover:bg-[#f9fafb] hover:text-[#D52A63] transition-colors">Lake City</a>
-                                <a href="#societies-list" class="px-3 py-2 rounded-lg hover:bg-[#f9fafb] hover:text-[#D52A63] transition-colors">Askari 10 &amp; 11</a>
-                                <a href="#societies-list" class="px-3 py-2 rounded-lg hover:bg-[#f9fafb] hover:text-[#D52A63] transition-colors">Cavalry Ground</a>
-                                <a href="#societies-list" class="px-3 py-2 rounded-lg hover:bg-[#f9fafb] hover:text-[#D52A63] transition-colors">Garden Town</a>
-                                <a href="#societies-list" class="px-3 py-2 rounded-lg hover:bg-[#f9fafb] hover:text-[#D52A63] transition-colors">Faisal Town</a>
-                                <a href="#societies-list" class="px-3 py-2 rounded-lg hover:bg-[#f9fafb] hover:text-[#D52A63] transition-colors">EME Society</a>
-                                <a href="#societies-list" class="px-3 py-2 rounded-lg hover:bg-[#f9fafb] hover:text-[#D52A63] transition-colors">Paragon City</a>
-                                <a href="#societies-list" class="px-3 py-2 rounded-lg hover:bg-[#f9fafb] hover:text-[#D52A63] transition-colors">State Life</a>
-                                <a href="#societies-list" class="px-3 py-2 rounded-lg hover:bg-[#f9fafb] hover:text-[#D52A63] transition-colors">LDA Avenue</a>
-                                <a href="#societies-list" class="px-3 py-2 rounded-lg hover:bg-[#f9fafb] hover:text-[#D52A63] transition-colors">Pak Arab</a>
-                            </div>
-                            <div class="mt-3 pt-3 border-t border-[#e5e7eb] flex items-center justify-between text-xs">
-                                <span class="font-medium text-[#D52A63]">Serving major societies in Lahore</span>
-                                <a href="#societies-list" class="text-gray-500 hover:text-[#111827]">View all →</a>
                             </div>
                         </div>
                     </div>
@@ -477,12 +440,7 @@ html = """<!DOCTYPE html>
 
                 <div class="text-center max-w-xl mx-auto mb-6 relative z-10">
                     <span class="inline-flex items-center px-4 py-1 text-xs font-bold text-white bg-[#D52A63] border border-[#a8194a] rounded-full shadow-[0_3px_0_0_#9a1442,0_4px_8px_rgba(213,42,99,0.28)] tracking-wide mb-3">Our Testimonials</span>
-                    <h2 class="text-3xl md:text-4xl font-extrabold text-[#111827]">What our Clients say!</h2>
-                    <div class="mt-3 flex items-center justify-center gap-1.5" aria-hidden="true">
-                        <span class="h-1 w-20 rounded-full bg-[#D52A63]"></span>
-                        <span class="h-1 w-3 rounded-full bg-[#2AB9D5]"></span>
-                    </div>
-                    <p class="mt-3 text-sm md:text-base text-gray-500">Trusted by 500+ Lahore households across DHA, Bahria Town &amp; Gulberg.</p>
+                    <p class="mt-2 text-sm md:text-base text-gray-500">Trusted by 500+ households across Lahore.</p>
                 </div>
 
                 <div id="reviewsViewport" class="reviews-marquee-viewport">
@@ -491,8 +449,7 @@ html = """<!DOCTYPE html>
                         <article class="ref-review-card">
                             <div class="ref-review-avatar bg-[#D52A63]/10 text-[#D52A63]">A</div>
                             <p class="text-sm font-extrabold text-[#111827]">Ayesha Khan</p>
-                            <p class="text-[11px] font-semibold text-[#D52A63]">DHA Lahore</p>
-                            <div class="text-[#D52A63] text-xs mt-1 tracking-wider">★★★★★</div>
+                            <p class="text-[11px] font-semibold text-[#D52A63]">Lahore</p>
                             <div class="ref-quote-box">
                                 <span class="ref-quote-mark-open" aria-hidden="true">“</span>
                                 <p class="text-xs sm:text-[13px] text-gray-600 leading-relaxed relative z-10">Great value for money. The urgency was handled well without compromising quality. Spotless every time.</p>
@@ -502,8 +459,7 @@ html = """<!DOCTYPE html>
                         <article class="ref-review-card">
                             <div class="ref-review-avatar bg-[#2AB9D5]/15 text-[#0f7488]">F</div>
                             <p class="text-sm font-extrabold text-[#111827]">Fatima Tariq</p>
-                            <p class="text-[11px] font-semibold text-[#2AB9D5]">Bahria Town</p>
-                            <div class="text-[#D52A63] text-xs mt-1 tracking-wider">★★★★★</div>
+                            <p class="text-[11px] font-semibold text-[#2AB9D5]">Lahore</p>
                             <div class="ref-quote-box">
                                 <span class="ref-quote-mark-open" aria-hidden="true">“</span>
                                 <p class="text-xs sm:text-[13px] text-gray-600 leading-relaxed relative z-10">The service was simple and effective. Reached within 15 minutes and met every expectation without hassle.</p>
@@ -513,8 +469,7 @@ html = """<!DOCTYPE html>
                         <article class="ref-review-card">
                             <div class="ref-review-avatar bg-[#D52A63]/10 text-[#D52A63]">B</div>
                             <p class="text-sm font-extrabold text-[#111827]">Bilal Ahmed</p>
-                            <p class="text-[11px] font-semibold text-[#D52A63]">Gulberg</p>
-                            <div class="text-[#D52A63] text-xs mt-1 tracking-wider">★★★★★</div>
+                            <p class="text-[11px] font-semibold text-[#D52A63]">Lahore</p>
                             <div class="ref-quote-box">
                                 <span class="ref-quote-mark-open" aria-hidden="true">“</span>
                                 <p class="text-xs sm:text-[13px] text-gray-600 leading-relaxed relative z-10">My home was left spotless and fresh. Thorough attention to detail and verified polite staff.</p>
@@ -524,8 +479,7 @@ html = """<!DOCTYPE html>
                         <article class="ref-review-card">
                             <div class="ref-review-avatar bg-[#2AB9D5]/15 text-[#0f7488]">Z</div>
                             <p class="text-sm font-extrabold text-[#111827]">Zainab Malik</p>
-                            <p class="text-[11px] font-semibold text-[#2AB9D5]">Model Town</p>
-                            <div class="text-[#D52A63] text-xs mt-1 tracking-wider">★★★★★</div>
+                            <p class="text-[11px] font-semibold text-[#2AB9D5]">Lahore</p>
                             <div class="ref-quote-box">
                                 <span class="ref-quote-mark-open" aria-hidden="true">“</span>
                                 <p class="text-xs sm:text-[13px] text-gray-600 leading-relaxed relative z-10">Preferences are kept as top priority. Task stacking saved our weekend completely. Highly recommended!</p>

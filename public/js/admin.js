@@ -81,6 +81,22 @@
     window.location.href = '/';
   }
 
+  function renderHeaderUser(user, isAdminFlag) {
+    const hdr = document.getElementById('adminHeaderUser');
+    if (!hdr || !user) return;
+    hdr.innerHTML = `
+      <button type="button" id="headerAdminProfileBtn" class="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#e5e7eb] hover:border-[#D52A63] text-xs font-semibold text-gray-700 bg-white">
+        <img src="${esc(user.avatarUrl || '/brand/Character.png')}" alt="" class="w-5 h-5 rounded-full object-cover">
+        <span>${esc(user.name)}</span>
+      </button>
+      <button type="button" id="adminLogoutBtn" class="px-3 py-1.5 rounded-full border border-[#e5e7eb] text-xs font-bold text-gray-700 hover:border-[#D52A63] hover:text-[#D52A63]">Sign out</button>
+    `;
+    document.getElementById('adminLogoutBtn')?.addEventListener('click', logout);
+    document.getElementById('headerAdminProfileBtn')?.addEventListener('click', () => {
+      if (isAdminFlag) switchTab('admins');
+    });
+  }
+
   async function init() {
     try {
       const me = await api('/api/auth/me');
@@ -91,20 +107,7 @@
         return;
       }
 
-      const hdr = document.getElementById('adminHeaderUser');
-      if (hdr) {
-        hdr.innerHTML = `
-          <button type="button" id="headerAdminProfileBtn" class="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#e5e7eb] hover:border-[#D52A63] text-xs font-semibold text-gray-700 bg-white">
-            <img src="${esc(me.user.avatarUrl || '/brand/Character.png')}" alt="" class="w-5 h-5 rounded-full object-cover">
-            <span>${esc(me.user.name)}</span>
-          </button>
-          <button type="button" id="adminLogoutBtn" class="px-3 py-1.5 rounded-full border border-[#e5e7eb] text-xs font-bold text-gray-700 hover:border-[#D52A63] hover:text-[#D52A63]">Sign out</button>
-        `;
-        document.getElementById('adminLogoutBtn')?.addEventListener('click', logout);
-        document.getElementById('headerAdminProfileBtn')?.addEventListener('click', () => {
-          if (me.isAdmin) switchTab('admins');
-        });
-      }
+      renderHeaderUser(me.user, me.isAdmin);
 
       if (!me.isAdmin) {
         document.getElementById('deniedUserEmail').textContent = me.user.email || '';
@@ -146,6 +149,11 @@
     document.getElementById('myAdminAvatarFile')?.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
+      const statusEl = document.getElementById('myAdminStatus');
+      if (statusEl) {
+        statusEl.textContent = 'Uploading profile photo...';
+        statusEl.className = 'md:col-span-4 text-xs font-semibold text-gray-500';
+      }
       try {
         const fd = new FormData();
         fd.append('file', file);
@@ -155,8 +163,18 @@
         document.getElementById('myAdminAvatarUrl').value = d.url;
         document.getElementById('myAdminAvatarPreview').src = d.url;
         STATE.user = d.user;
+        renderHeaderUser(STATE.user, true);
+        if (statusEl) {
+          statusEl.textContent = 'Profile photo uploaded & saved!';
+          statusEl.className = 'md:col-span-4 text-xs font-semibold text-emerald-700';
+        }
         showToast('Admin profile photo updated');
+        await loadAdminsTab();
       } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = err.message;
+          statusEl.className = 'md:col-span-4 text-xs font-semibold text-red-600';
+        }
         showToast(err.message, true);
       }
     });
@@ -925,12 +943,17 @@
     list.innerHTML = admins.map((a) => `
       <form class="admin-team-form bg-white border border-[#e5e7eb] rounded-2xl p-4 shadow-sm space-y-3" data-id="${esc(a.id)}">
         <div class="flex items-center gap-3">
-          <img src="${esc(a.avatarUrl || '/brand/Character.png')}" alt="${esc(a.name)}" class="w-12 h-12 rounded-full object-cover border border-[#e5e7eb] shrink-0">
+          <img src="${esc(a.avatarUrl || '/brand/Character.png')}" alt="${esc(a.name)}" class="team-avatar-preview w-12 h-12 rounded-full object-cover border border-[#e5e7eb] shrink-0">
           <div class="min-w-0 flex-1">
             <p class="text-sm font-extrabold text-[#111827] truncate">${esc(a.name)}</p>
             <p class="text-[11px] text-gray-500 truncate">${esc(a.email)}</p>
           </div>
           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${a.role === 'ADMIN' ? 'bg-[#D52A63]/10 text-[#D52A63]' : 'bg-[#2AB9D5]/10 text-[#0f7488]'}">${esc(a.role)}</span>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Update Photo</label>
+          <input type="file" accept="image/*" class="team-avatar-file block w-full text-[11px] text-gray-500">
+          <input type="hidden" name="avatarUrl" value="${esc(a.avatarUrl || '')}">
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
@@ -941,6 +964,10 @@
             <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Phone</label>
             <input type="tel" name="phone" value="${esc(a.phone || '')}" placeholder="+92..." class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#e5e7eb]">
           </div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Email</label>
+          <input type="email" name="email" value="${esc(a.email)}" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#e5e7eb]">
         </div>
         <div class="flex items-center gap-2 pt-2 border-t border-[#e5e7eb]">
           <select name="role" class="flex-1 text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-[#e5e7eb] bg-white">
@@ -953,18 +980,41 @@
       </form>
     `).join('');
 
+    list.querySelectorAll('.team-avatar-file').forEach((inp) => {
+      inp.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const form = inp.closest('.admin-team-form');
+        try {
+          const url = await uploadToBlob(file, 'admins');
+          form.avatarUrl.value = url;
+          const img = form.querySelector('.team-avatar-preview');
+          if (img) img.src = url;
+          showToast('Photo uploaded — click Save to apply');
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      });
+    });
+
     list.querySelectorAll('.admin-team-form').forEach((form) => {
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         try {
-          await api(`/api/admin/admins/${form.dataset.id}`, {
+          const res = await api(`/api/admin/admins/${form.dataset.id}`, {
             method: 'PATCH',
             body: JSON.stringify({
               name: form.name.value.trim(),
               phone: form.phone.value.trim(),
+              email: form.email.value.trim(),
+              avatarUrl: form.avatarUrl.value.trim() || null,
               role: form.role.value,
             }),
           });
+          if (STATE.user && res.admin?.id === STATE.user.id) {
+            STATE.user = res.admin;
+            renderHeaderUser(STATE.user, true);
+          }
           showToast('Admin profile updated');
           await loadAdminsTab();
         } catch (err) {
@@ -977,6 +1027,7 @@
   async function handleSaveMyAdminProfile(e) {
     e.preventDefault();
     const btn = document.getElementById('saveMyAdminBtn');
+    const statusEl = document.getElementById('myAdminStatus');
     btn.disabled = true;
     try {
       const data = await api('/api/auth/profile', {
@@ -988,9 +1039,18 @@
         }),
       });
       STATE.user = data.user;
+      renderHeaderUser(STATE.user, true);
+      if (statusEl) {
+        statusEl.textContent = 'Admin profile saved!';
+        statusEl.className = 'md:col-span-4 text-xs font-semibold text-emerald-700';
+      }
       showToast('Your admin profile is saved');
       await loadAdminsTab();
     } catch (err) {
+      if (statusEl) {
+        statusEl.textContent = err.message;
+        statusEl.className = 'md:col-span-4 text-xs font-semibold text-red-600';
+      }
       showToast(err.message, true);
     } finally {
       btn.disabled = false;
@@ -1000,6 +1060,7 @@
   async function handleCreateAdmin(e) {
     e.preventDefault();
     const btn = document.getElementById('createAdminBtn');
+    const statusEl = document.getElementById('createAdminStatus');
     btn.disabled = true;
     try {
       await api('/api/admin/admins', {
@@ -1013,9 +1074,17 @@
         }),
       });
       e.target.reset();
+      if (statusEl) {
+        statusEl.textContent = 'Admin team member saved!';
+        statusEl.className = 'sm:col-span-2 md:col-span-6 text-xs font-semibold text-emerald-700';
+      }
       showToast('Admin team member saved');
       await loadAdminsTab();
     } catch (err) {
+      if (statusEl) {
+        statusEl.textContent = err.message;
+        statusEl.className = 'sm:col-span-2 md:col-span-6 text-xs font-semibold text-red-600';
+      }
       showToast(err.message, true);
     } finally {
       btn.disabled = false;

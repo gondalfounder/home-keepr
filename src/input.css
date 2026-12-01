@@ -284,7 +284,8 @@
   transition: opacity 0.25s ease;
 }
 
-.modal-overlay.active {
+.modal-overlay.active,
+.modal-overlay.open {
   opacity: 1;
   pointer-events: auto;
 }
@@ -303,7 +304,8 @@
   flex-direction: column;
 }
 
-.modal-overlay.active .modal-card {
+.modal-overlay.active .modal-card,
+.modal-overlay.open .modal-card {
   transform: translateY(0) scale(1);
 }
 

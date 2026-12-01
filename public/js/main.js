@@ -939,13 +939,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const altPalette = idx % 2 === 0
               ? { bg: 'bg-[#D52A63]/10 text-[#D52A63]', loc: 'text-[#D52A63]' }
               : { bg: 'bg-[#2AB9D5]/15 text-[#0f7488]', loc: 'text-[#2AB9D5]' };
-            const stars = '★'.repeat(Math.min(5, Math.max(1, Number(r.rating) || 5)));
             return `
               <article class="ref-review-card">
                 <div class="ref-review-avatar ${altPalette.bg}">${escRev(initial)}</div>
                 <p class="text-sm font-extrabold text-[#111827]">${escRev(name)}</p>
                 <p class="text-[11px] font-semibold ${altPalette.loc}">${escRev(r.cityLabel || 'Lahore')}</p>
-                <div class="text-[#D52A63] text-xs mt-1 tracking-wider">${stars}</div>
                 <div class="ref-quote-box">
                   <span class="ref-quote-mark-open" aria-hidden="true">“</span>
                   <p class="text-xs sm:text-[13px] text-gray-600 leading-relaxed relative z-10">${escRev(r.comment)}</p>

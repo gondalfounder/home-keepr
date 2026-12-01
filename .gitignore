@@ -13,6 +13,7 @@ __pycache__/
 
 # Archived scratch/raw assets (local reference only)
 _archive/
+public/uploads/
 
 # OS & Logs
 .DS_Store

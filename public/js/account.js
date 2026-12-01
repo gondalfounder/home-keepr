@@ -390,9 +390,17 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('closeAcctBookingModal')?.addEventListener('click', () => bkModal.classList.remove('open'));
   bkModal?.addEventListener('click', (e) => { if (e.target === bkModal) bkModal.classList.remove('open'); });
 
+  const FALLBACK_PLANS = [
+    { code: '30m', label: '0.5 hr', pricePkr: 450, minutes: 30 },
+    { code: '1h', label: '1 hr', pricePkr: 750, minutes: 60 },
+    { code: '1.5h', label: '1.5 hrs', pricePkr: 1050, minutes: 90 },
+    { code: '2h', label: '2 hrs', pricePkr: 1350, minutes: 120 },
+    { code: '3h', label: '3 hrs', pricePkr: 1950, minutes: 180 },
+  ];
+
   function getBkPlan() {
-    const plans = catalogCache.durationPlans || [];
-    return plans.find((p) => p.code === bkState.durationCode) || plans[1] || plans[0] || { code: '1h', label: '1 hr', pricePkr: 750 };
+    const plans = catalogCache.durationPlans?.length ? catalogCache.durationPlans : FALLBACK_PLANS;
+    return plans.find((p) => p.code === bkState.durationCode) || plans[1] || plans[0];
   }
 
   function updateAcctBkPrice() {
@@ -432,7 +440,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderAcctDurationPills() {
     const grid = document.getElementById('acctDurationGrid');
-    const plans = catalogCache.durationPlans || [];
+    const plans = catalogCache.durationPlans?.length ? catalogCache.durationPlans : FALLBACK_PLANS;
     grid.innerHTML = plans.map((p) => {
       const active = p.code === bkState.durationCode;
       return `
@@ -479,7 +487,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function openBookingModal(sourceBooking) {
+  async function openBookingModal(sourceBooking) {
+    if (!catalogCache.services?.length || !catalogCache.societies?.length) {
+      try { await loadCatalog(); } catch {}
+    }
     document.getElementById('acctBkError').classList.add('hidden');
     document.getElementById('acctCouponFeedback').classList.add('hidden');
     bkState.couponCode = null;
