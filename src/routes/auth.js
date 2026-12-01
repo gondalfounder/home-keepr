@@ -92,8 +92,8 @@ router.get('/google/callback', async (req, res) => {
         where: { id: user.id },
         data: {
           googleId: user.googleId || payload.sub,
-          name: payload.name || user.name,
-          avatarUrl: payload.picture || user.avatarUrl,
+          name: user.name || payload.name,
+          avatarUrl: user.avatarUrl || payload.picture,
           role: shouldBeAdmin ? 'ADMIN' : user.role,
         },
       });
@@ -126,7 +126,46 @@ router.get('/me', (req, res) => {
   });
 });
 
-// 4. Update Phone Number
+// 4. Update User / Admin Profile (Name, Phone, Avatar URL)
+router.patch('/profile', requireAuth, async (req, res) => {
+  try {
+    const data = {};
+    if (req.body.name !== undefined) {
+      const cleanName = String(req.body.name).trim();
+      if (cleanName.length < 2 || cleanName.length > 80) {
+        return res.status(400).json({ error: 'Name must be between 2 and 80 characters.' });
+      }
+      data.name = cleanName;
+    }
+    if (req.body.phone !== undefined) {
+      const cleanPhone = String(req.body.phone || '').trim();
+      if (cleanPhone && (cleanPhone.length < 10 || cleanPhone.length > 20)) {
+        return res.status(400).json({ error: 'Please enter a valid Pakistani phone number.' });
+      }
+      data.phone = cleanPhone || null;
+    }
+    if (req.body.avatarUrl !== undefined) {
+      const cleanAvatar = String(req.body.avatarUrl || '').trim();
+      data.avatarUrl = cleanAvatar || null;
+    }
+
+    if (Object.keys(data).length === 0) {
+      return res.status(400).json({ error: 'No profile fields to update.' });
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: req.user.id },
+      data,
+      select: { id: true, email: true, name: true, avatarUrl: true, phone: true, role: true },
+    });
+    res.json({ success: true, user: updated });
+  } catch (err) {
+    console.error('Update profile error:', err);
+    res.status(500).json({ error: 'Failed to update profile.' });
+  }
+});
+
+// 4b. Update Phone Number (backwards compatible)
 router.patch('/phone', requireAuth, async (req, res) => {
   try {
     const phone = String(req.body.phone || '').trim();

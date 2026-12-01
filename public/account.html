@@ -12,43 +12,55 @@
 </head>
 <body class="bg-[#f9fafb] text-[#333333] antialiased min-h-screen">
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#e5e7eb]">
-    <div class="mx-auto max-w-7xl px-5 md:px-8 h-16 flex items-center justify-between">
+    <div class="mx-auto max-w-7xl px-5 md:px-8 h-16 flex items-center justify-between gap-3">
       <a href="/" class="flex items-center gap-2 shrink-0">
         <img src="/brand/Logo.png" alt="Home Keepr" class="h-8 w-auto object-contain">
       </a>
-      <div class="flex items-center gap-3">
-        <a href="/" class="text-sm font-medium text-gray-600 hover:text-[#D52A63]">← Back to Home</a>
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <a href="/" class="px-3.5 py-1.5 rounded-full border border-[#e5e7eb] bg-white hover:border-[#D52A63] text-xs font-semibold text-gray-700 transition-colors">← Website</a>
         <div id="accountHeaderActions" class="flex items-center gap-2"></div>
       </div>
     </div>
   </header>
 
-  <main class="mx-auto max-w-6xl px-5 md:px-8 py-10">
+  <main class="mx-auto max-w-6xl px-5 md:px-8 py-8 sm:py-10">
     <!-- Signed Out Gate -->
     <div id="signedOutView" class="hidden max-w-md mx-auto bg-white border border-[#e5e7eb] rounded-3xl p-8 text-center shadow-sm mt-8">
       <div class="w-14 h-14 mx-auto rounded-2xl bg-[#D52A63]/10 text-[#D52A63] flex items-center justify-center text-2xl mb-4">🏠</div>
       <h1 class="text-2xl font-extrabold text-[#111827]">Sign in to Home Keepr</h1>
-      <p class="mt-2 text-sm text-gray-600">Track active dispatches, manage recurring plans, saved Lahore addresses, and submit verified reviews.</p>
-      <a href="/api/auth/google?returnTo=/account" class="mt-6 w-full btn-primary py-3 text-sm font-bold inline-flex items-center justify-center gap-2">
-        Continue with Google
+      <p class="mt-2 text-sm text-gray-600">Track active dispatches, book again in one tap, edit your profile, and share verified reviews.</p>
+      <a href="/api/auth/google?returnTo=/account" class="btn-google-brand mt-6 w-full">
+        <span class="g-badge">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.08.73-2.46 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.13H1.03v3.14C3.04 21.14 7.21 24 12 24Z"/><path fill="#FBBC05" d="M5.03 14.02c-.25-.73-.39-1.52-.39-2.32s.14-1.59.39-2.32V6.24H1.03C.37 7.55 0 9.03 0 11.7s.37 4.15 1.03 5.46l4-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.79 0 3.4.62 4.67 1.83l3.5-3.5C18.07 1.19 15.3 0 12 0 7.21 0 3.04 2.86 1.03 7.04l4 3.14c.98-2.94 3.73-5.43 6.97-5.43Z"/></svg>
+        </span>
+        <span>Continue with Google</span>
       </a>
     </div>
 
     <!-- Signed In Portal -->
-    <div id="accountDashboard" class="hidden space-y-8">
+    <div id="accountDashboard" class="hidden space-y-6">
       <!-- Profile Banner -->
-      <section class="bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="flex items-center gap-4">
-          <img id="acctAvatar" src="/brand/Character.png" alt="User" class="w-14 h-14 rounded-full object-cover border border-[#e5e7eb]">
-          <div>
-            <h1 id="acctName" class="text-xl font-extrabold text-[#111827]">Loading...</h1>
-            <p id="acctEmail" class="text-xs text-gray-500"></p>
+      <section class="bg-white border border-[#e5e7eb] rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-4 min-w-0">
+          <img id="acctAvatar" src="/brand/Character.png" alt="User" class="w-16 h-16 rounded-full object-cover border-2 border-[#D52A63]/20 shrink-0">
+          <div class="min-w-0">
+            <h1 id="acctName" class="text-xl font-extrabold text-[#111827] truncate">Loading...</h1>
+            <p id="acctEmail" class="text-xs text-gray-500 truncate"></p>
+            <p id="acctPhoneBadge" class="text-xs font-semibold text-[#2AB9D5] mt-0.5"></p>
           </div>
         </div>
-        <form id="acctPhoneForm" class="flex items-center gap-2">
-          <input type="tel" id="acctPhoneInput" placeholder="+92 3XX XXXXXXX" class="text-xs px-3 py-2 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
-          <button type="submit" class="px-4 py-2 rounded-xl bg-[#111827] text-white text-xs font-bold hover:bg-[#D52A63] transition-colors">Save Phone</button>
-        </form>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="acctToast" class="hidden text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"></span>
+          <button type="button" id="openEditProfileBtn" class="px-4 py-2 rounded-full border border-[#e5e7eb] bg-white hover:border-[#D52A63] text-xs font-bold text-[#111827] transition-colors">
+            ✎ Edit Profile
+          </button>
+          <button type="button" id="openWriteReviewBtn" class="px-4 py-2 rounded-full border border-[#2AB9D5] bg-[#2AB9D5]/10 text-[#0f7488] hover:bg-[#2AB9D5] hover:text-white text-xs font-bold transition-colors">
+            ★ Add Review
+          </button>
+          <button type="button" id="openNewBookingBtn" class="px-4 py-2 rounded-full bg-[#D52A63] text-white text-xs font-bold shadow-sm hover:opacity-95 transition-opacity">
+            ⚡ Book a Service
+          </button>
+        </div>
       </section>
 
       <!-- Tabs -->
@@ -56,6 +68,7 @@
         <button type="button" data-tab="bookings" class="acct-tab px-4 py-2 rounded-full text-xs font-bold bg-[#D52A63] text-white">My Bookings</button>
         <button type="button" data-tab="recurring" class="acct-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700">Recurring Plans</button>
         <button type="button" data-tab="addresses" class="acct-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700">Saved Addresses</button>
+        <button type="button" data-tab="reviews" class="acct-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700">My Reviews</button>
       </div>
 
       <!-- Tab: Bookings -->
@@ -82,8 +95,193 @@
         </div>
         <div id="addressList" class="space-y-3"></div>
       </section>
+
+      <!-- Tab: My Reviews -->
+      <section id="tabReviews" class="hidden grid md:grid-cols-2 gap-6">
+        <div class="bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm">
+          <h2 class="text-lg font-bold text-[#111827] mb-1">Share Your Experience</h2>
+          <p class="text-xs text-gray-500 mb-4">Rate Home Keepr house help across Lahore.</p>
+          <form id="acctReviewForm" class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Rating</label>
+              <select id="revRating" class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] bg-white">
+                <option value="5">★★★★★ 5 Stars — Excellent</option>
+                <option value="4">★★★★☆ 4 Stars — Very Good</option>
+                <option value="3">★★★☆☆ 3 Stars — Good</option>
+                <option value="2">★★☆☆☆ 2 Stars — Fair</option>
+                <option value="1">★☆☆☆☆ 1 Star — Needs Work</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Link Booking (Optional)</label>
+              <select id="revBookingId" class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] bg-white">
+                <option value="">General Service Review</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Lahore Locality</label>
+              <input type="text" id="revCityLabel" value="Lahore" placeholder="e.g. DHA Lahore, Bahria Town" class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb]">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Your Review *</label>
+              <textarea id="revComment" rows="3" required minlength="5" placeholder="Tell us about punctuality, cleaning quality, and your Home Keepr Pro..." class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none"></textarea>
+            </div>
+            <button type="submit" id="revSubmitBtn" class="w-full btn-primary py-2.5 text-xs font-bold">Submit Review</button>
+          </form>
+        </div>
+        <div id="myReviewsList" class="space-y-3"></div>
+      </section>
     </div>
   </main>
+
+  <!-- MODAL 1: EDIT USER PROFILE (Name, Phone, Profile Photo) -->
+  <div id="acctProfileModal" class="modal-overlay">
+    <div class="modal-card max-w-md">
+      <div class="p-4 sm:p-5 border-b border-[#e5e7eb] flex items-center justify-between bg-[#f9fafb]">
+        <h3 class="text-base font-extrabold text-[#111827]">Edit My Profile</h3>
+        <button type="button" id="closeProfileModal" class="p-1.5 text-gray-400 hover:text-gray-700 rounded-full" aria-label="Close">✕</button>
+      </div>
+      <form id="acctProfileForm" class="p-5 space-y-4">
+        <div class="flex items-center gap-4">
+          <img id="editProfilePreview" src="/brand/Character.png" alt="Avatar" class="w-16 h-16 rounded-full object-cover border border-[#e5e7eb]">
+          <div class="flex-1">
+            <label class="block text-[11px] font-bold text-gray-700 mb-1">Upload Profile Photo</label>
+            <input type="file" id="editAvatarFile" accept="image/*" class="block w-full text-xs text-gray-500">
+            <p id="editAvatarStatus" class="text-[11px] text-gray-400 mt-1"></p>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-gray-700 mb-1">Full Name *</label>
+          <input type="text" id="editProfileName" required minlength="2" class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-gray-700 mb-1">Phone Number</label>
+          <input type="tel" id="editProfilePhone" placeholder="+92 300 1234567" class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-gray-700 mb-1">Avatar URL (Optional)</label>
+          <input type="url" id="editProfileAvatarUrl" placeholder="https://..." class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
+        </div>
+        <button type="submit" id="saveProfileBtn" class="w-full btn-primary py-2.5 text-xs font-bold">Save Profile Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: DIRECT BOOK A SERVICE / BOOK AGAIN DIALOG IN ACCOUNT PORTAL -->
+  <div id="acctBookingModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="p-4 sm:p-5 border-b border-[#e5e7eb] flex items-center justify-between bg-[#f9fafb]">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-[#D52A63]/10 flex items-center justify-center text-[#D52A63] font-bold text-lg">⚡</div>
+          <div>
+            <h3 id="acctBookingModalTitle" class="text-lg font-bold text-[#111827] leading-tight">Book House Help</h3>
+            <p class="text-xs text-[#6b7280]">Customize slot, tasks, society &amp; confirm instantly</p>
+          </div>
+        </div>
+        <button type="button" id="closeAcctBookingModal" class="p-2 text-gray-400 hover:text-gray-700 rounded-full" aria-label="Close modal">✕</button>
+      </div>
+
+      <form id="acctBookingForm" class="p-4 sm:p-6 overflow-y-auto space-y-5">
+        <!-- Mode Tabs -->
+        <div>
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-full bg-[#f3f4f6] border border-[#e5e7eb]">
+            <button type="button" data-bk-mode="INSTANT" class="acct-bk-mode py-2 rounded-full text-xs font-bold bg-[#111827] text-white shadow-sm">Instant (15m)</button>
+            <button type="button" data-bk-mode="SCHEDULED" class="acct-bk-mode py-2 rounded-full text-xs font-bold text-gray-600">Scheduled</button>
+            <button type="button" data-bk-mode="RECURRING" class="acct-bk-mode py-2 rounded-full text-xs font-bold text-gray-600">Recurring</button>
+          </div>
+
+          <div id="acctScheduleWrap" class="hidden mt-3 p-3 rounded-xl bg-[#f9fafb] border border-[#e5e7eb] grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-600 mb-1">Arrival Date</label>
+              <input type="date" id="acctSchDate" class="w-full text-xs p-2 rounded-lg border border-[#e5e7eb] bg-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-600 mb-1">Time Slot</label>
+              <select id="acctSchTime" class="w-full text-xs p-2 rounded-lg border border-[#e5e7eb] bg-white">
+                <option value="09:00">09:00 AM</option>
+                <option value="10:30">10:30 AM</option>
+                <option value="12:00" selected>12:00 PM</option>
+                <option value="14:00">02:00 PM</option>
+                <option value="16:00">04:00 PM</option>
+                <option value="18:00">06:00 PM</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="acctRecurringWrap" class="hidden mt-3 p-3.5 rounded-xl bg-[#f9fafb] border border-[#e5e7eb] space-y-2.5">
+            <div class="flex flex-wrap gap-1.5" id="acctRecDaysWrap">
+              <button type="button" data-day="MON" data-active="true" class="acct-rec-day px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#D52A63] bg-[#D52A63] text-white">Mon</button>
+              <button type="button" data-day="TUE" data-active="true" class="acct-rec-day px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#D52A63] bg-[#D52A63] text-white">Tue</button>
+              <button type="button" data-day="WED" data-active="true" class="acct-rec-day px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#D52A63] bg-[#D52A63] text-white">Wed</button>
+              <button type="button" data-day="THU" data-active="true" class="acct-rec-day px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#D52A63] bg-[#D52A63] text-white">Thu</button>
+              <button type="button" data-day="FRI" data-active="true" class="acct-rec-day px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#D52A63] bg-[#D52A63] text-white">Fri</button>
+              <button type="button" data-day="SAT" data-active="true" class="acct-rec-day px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#D52A63] bg-[#D52A63] text-white">Sat</button>
+              <button type="button" data-day="SUN" data-active="true" class="acct-rec-day px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#D52A63] bg-[#D52A63] text-white">Sun</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <input type="date" id="acctRecStart" class="text-[11px] p-2 rounded-lg border border-[#e5e7eb] bg-white">
+              <input type="date" id="acctRecEnd" class="text-[11px] p-2 rounded-lg border border-[#e5e7eb] bg-white">
+              <select id="acctRecTime" class="text-[11px] p-2 rounded-lg border border-[#e5e7eb] bg-white">
+                <option value="09:00">09:00 AM</option>
+                <option value="10:30" selected>10:30 AM</option>
+                <option value="12:00">12:00 PM</option>
+                <option value="15:00">03:00 PM</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Duration Plans -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-[#111827]">1. Select Duration (PKR)</label>
+            <span id="acctEstTimeHint" class="text-[11px] text-[#2AB9D5] font-semibold">Est. tasks: ~45 mins</span>
+          </div>
+          <div id="acctDurationGrid" class="duration-grid"></div>
+        </div>
+
+        <!-- Chores -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#111827] mb-2">2. Stack Chores</label>
+          <div id="acctServicesGrid" class="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto pr-1 text-xs"></div>
+        </div>
+
+        <!-- Society, Address, Contact -->
+        <div class="space-y-2.5">
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#111827]">3. Lahore Society, Address &amp; Contact</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <select id="acctBkSociety" required class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] bg-white"></select>
+            <input type="text" id="acctBkAddress" placeholder="House #, Street / Block" required class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb]">
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <input type="text" id="acctBkName" placeholder="Full Name" required class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb]">
+            <input type="tel" id="acctBkPhone" placeholder="+92 300 1234567" required class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb]">
+          </div>
+        </div>
+
+        <!-- Coupon -->
+        <div class="space-y-1.5">
+          <div class="flex gap-2">
+            <input type="text" id="acctCouponInput" placeholder="Promo code (e.g. WELCOME20)" class="flex-1 text-xs p-2.5 rounded-xl border border-[#e5e7eb] uppercase">
+            <button type="button" id="acctApplyCouponBtn" class="px-4 py-2 rounded-xl text-xs font-bold border border-[#111827] text-[#111827] hover:bg-[#111827] hover:text-white">Apply</button>
+          </div>
+          <p id="acctCouponFeedback" class="text-[11px] hidden"></p>
+        </div>
+
+        <!-- Summary -->
+        <div class="p-3.5 rounded-2xl bg-[#f9fafb] border border-[#e5e7eb] flex items-center justify-between text-sm">
+          <span class="font-bold text-[#111827]">Total Due (COD):</span>
+          <span id="acctBkTotalPrice" class="font-extrabold text-base text-[#D52A63]">Rs. 750</span>
+        </div>
+
+        <p id="acctBkError" class="hidden text-xs text-red-600 font-medium"></p>
+
+        <button type="submit" id="acctBkConfirmBtn" class="w-full btn-primary py-3.5 text-sm font-bold shadow-lg">
+          Confirm Booking · Rs. 750 (COD)
+        </button>
+      </form>
+    </div>
+  </div>
 
   <script src="/js/account.js"></script>
 </body>

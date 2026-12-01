@@ -912,115 +912,113 @@ document.addEventListener('DOMContentLoaded', () => {
   hydrateAuth();
   hydrateCatalog();
 
-  // 5. Horizontal Side-Swipe Testimonials Slider
-  initReviewsSlider();
+  // 5. Client Reviews Reference Continuous Reveal Marquee (3-4 visible cards at once)
+  hydrateAndStartReviewsMarquee();
 
-  function initReviewsSlider() {
+  async function hydrateAndStartReviewsMarquee() {
+    const viewport = document.getElementById('reviewsViewport');
     const track = document.getElementById('reviewsTrack');
-    const prevBtn = document.getElementById('reviewsPrev');
-    const nextBtn = document.getElementById('reviewsNext');
-    const dotsWrap = document.getElementById('reviewsDots');
-    const counterEl = document.getElementById('reviewsCounter');
-    if (!track) return;
+    if (!viewport || !track) return;
 
-    const slides = track.querySelectorAll('.review-slide');
-    if (!slides.length) return;
-
-    function getPerPage() {
-      const w = window.innerWidth;
-      if (w >= 1024) return 4;
-      if (w >= 640) return 2;
-      return 1;
+    function escRev(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    function getTotalPages() {
-      return Math.max(1, Math.ceil(slides.length / getPerPage()));
-    }
-
-    function getCurrentPage() {
-      const perPage = getPerPage();
-      const total = getTotalPages();
-      const slideW = slides[0].offsetWidth + 20;
-      if (slideW <= 0) return 0;
-      const idx = Math.round(track.scrollLeft / (slideW * perPage));
-      return Math.min(total - 1, Math.max(0, idx));
-    }
-
-    function goToPage(pageIdx) {
-      const perPage = getPerPage();
-      const total = getTotalPages();
-      const clamped = ((pageIdx % total) + total) % total;
-      const targetSlide = slides[Math.min(slides.length - 1, clamped * perPage)];
-      if (targetSlide) {
-        track.scrollTo({ left: targetSlide.offsetLeft, behavior: 'smooth' });
-      }
-    }
-
-    function renderDotsAndCounter() {
-      const total = getTotalPages();
-      const current = getCurrentPage();
-      if (counterEl) {
-        counterEl.textContent = `${current + 1} / ${total}`;
-      }
-      if (dotsWrap) {
-        if (dotsWrap.childElementCount !== total) {
-          dotsWrap.innerHTML = '';
-          for (let i = 0; i < total; i++) {
-            const dot = document.createElement('button');
-            dot.type = 'button';
-            dot.setAttribute('aria-label', `Go to testimonials page ${i + 1}`);
-            dot.className = 'h-2 rounded-full transition-all duration-200 cursor-pointer';
-            dot.addEventListener('click', () => goToPage(i));
-            dotsWrap.appendChild(dot);
-          }
+    try {
+      const resp = await fetch('/api/reviews/featured');
+      if (resp.ok) {
+        const data = await resp.json();
+        if (Array.isArray(data.reviews) && data.reviews.length > 0) {
+          track.innerHTML = data.reviews.map((r, idx) => {
+            const name = String(r.authorName || 'Customer').trim();
+            const initial = name.charAt(0).toUpperCase() || 'H';
+            const altPalette = idx % 2 === 0
+              ? { bg: 'bg-[#D52A63]/10 text-[#D52A63]', loc: 'text-[#D52A63]' }
+              : { bg: 'bg-[#2AB9D5]/15 text-[#0f7488]', loc: 'text-[#2AB9D5]' };
+            const stars = '★'.repeat(Math.min(5, Math.max(1, Number(r.rating) || 5)));
+            return `
+              <article class="ref-review-card">
+                <div class="ref-review-avatar ${altPalette.bg}">${escRev(initial)}</div>
+                <p class="text-sm font-extrabold text-[#111827]">${escRev(name)}</p>
+                <p class="text-[11px] font-semibold ${altPalette.loc}">${escRev(r.cityLabel || 'Lahore')}</p>
+                <div class="text-[#D52A63] text-xs mt-1 tracking-wider">${stars}</div>
+                <div class="ref-quote-box">
+                  <span class="ref-quote-mark-open" aria-hidden="true">“</span>
+                  <p class="text-xs sm:text-[13px] text-gray-600 leading-relaxed relative z-10">${escRev(r.comment)}</p>
+                  <span class="ref-quote-mark-close" aria-hidden="true">”</span>
+                </div>
+              </article>
+            `;
+          }).join('');
         }
-        Array.from(dotsWrap.children).forEach((dot, i) => {
-          if (i === current) {
-            dot.style.width = '24px';
-            dot.style.backgroundColor = '#D52A63';
-          } else {
-            dot.style.width = '8px';
-            dot.style.backgroundColor = '#d1d5db';
-          }
-        });
+      }
+    } catch {}
+
+    const originals = Array.from(track.children);
+    const origCount = originals.length;
+    if (!origCount) return;
+
+    // Duplicate slides once for seamless continuous sideways looping (same reveal engine as Featured In)
+    originals.forEach((item) => {
+      const clone = item.cloneNode(true);
+      clone.setAttribute('aria-hidden', 'true');
+      track.appendChild(clone);
+    });
+
+    if (typeof Element.prototype.animate === 'function' && 'IntersectionObserver' in window) {
+      viewport.style.opacity = '0';
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          viewport.animate(
+            [
+              { opacity: 0, translate: '28px 0' },
+              { opacity: 1, translate: '0 0' }
+            ],
+            { duration: 750, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }
+          );
+          viewport.style.opacity = '1';
+        }
+      }, { threshold: 0.1 });
+      io.observe(viewport);
+    }
+
+    let loopWidth = 0;
+    function measureLoopWidth() {
+      const firstClone = track.children[origCount];
+      if (firstClone && track.children[0]) {
+        loopWidth = firstClone.offsetLeft - track.children[0].offsetLeft;
       }
     }
+    measureLoopWidth();
+    window.addEventListener('resize', measureLoopWidth);
 
-    if (prevBtn) {
-      prevBtn.addEventListener('click', () => goToPage(getCurrentPage() - 1));
+    let offset = 0;
+    let paused = false;
+    const SPEED_PX_PER_SEC = 42;
+    let lastT = performance.now();
+
+    viewport.addEventListener('mouseenter', () => { paused = true; });
+    viewport.addEventListener('mouseleave', () => { paused = false; lastT = performance.now(); });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) lastT = performance.now();
+    });
+
+    function step(now) {
+      const dt = Math.min((now - lastT) / 1000, 0.1);
+      lastT = now;
+      if (!loopWidth) measureLoopWidth();
+      if (!paused && loopWidth > 0) {
+        offset = (offset + SPEED_PX_PER_SEC * dt) % loopWidth;
+        track.style.transform = `translate3d(${(-offset).toFixed(2)}px, 0, 0)`;
+      }
+      requestAnimationFrame(step);
     }
-    if (nextBtn) {
-      nextBtn.addEventListener('click', () => goToPage(getCurrentPage() + 1));
-    }
-
-    // Mouse drag-to-swipe support for desktop
-    let isDown = false;
-    let startX = 0;
-    let startScroll = 0;
-    track.addEventListener('mousedown', (e) => {
-      isDown = true;
-      startX = e.pageX;
-      startScroll = track.scrollLeft;
-      track.classList.add('dragging');
-    });
-    window.addEventListener('mouseup', () => {
-      if (!isDown) return;
-      isDown = false;
-      track.classList.remove('dragging');
-    });
-    track.addEventListener('mousemove', (e) => {
-      if (!isDown) return;
-      e.preventDefault();
-      track.scrollLeft = startScroll - (e.pageX - startX);
-    });
-
-    let scrollTimer;
-    track.addEventListener('scroll', () => {
-      clearTimeout(scrollTimer);
-      scrollTimer = setTimeout(renderDotsAndCounter, 60);
-    }, { passive: true });
-    window.addEventListener('resize', renderDotsAndCounter);
-    renderDotsAndCounter();
+    requestAnimationFrame(step);
   }
 
   // 6. Smooth scroll for anchor tags

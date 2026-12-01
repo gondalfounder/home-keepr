@@ -328,43 +328,54 @@ router.patch('/recurring/:id', requireAuth, async (req, res) => {
   }
 });
 
-// 6. Submit Verified Review for a Completed Booking
+// 6. Submit User Review (for a booking or general service experience)
 router.post('/reviews', requireAuth, async (req, res) => {
   try {
-    const { bookingId, rating = 5, comment } = req.body;
-    if (!bookingId || !comment || String(comment).trim().length < 5) {
-      return res.status(400).json({ error: 'Please select a completed booking and write a short review.' });
+    const { bookingId, rating = 5, comment, cityLabel } = req.body;
+    const cleanComment = String(comment || '').trim();
+    if (cleanComment.length < 5) {
+      return res.status(400).json({ error: 'Please write at least 5 characters for your review.' });
     }
-    const booking = await prisma.booking.findUnique({
-      where: { id: String(bookingId) },
-      include: { review: true },
-    });
-    if (!booking || booking.userId !== req.user.id) {
-      return res.status(404).json({ error: 'Booking not found.' });
-    }
-    if (booking.status !== 'COMPLETED') {
-      return res.status(400).json({ error: 'You can review a booking after it is marked Completed.' });
-    }
-    if (booking.review) {
-      return res.status(400).json({ error: 'You have already submitted a review for this booking.' });
+
+    let linkedBooking = null;
+    if (bookingId) {
+      linkedBooking = await prisma.booking.findUnique({
+        where: { id: String(bookingId) },
+        include: { review: true, society: true },
+      });
+      if (!linkedBooking || linkedBooking.userId !== req.user.id) {
+        return res.status(404).json({ error: 'Booking not found.' });
+      }
+      if (linkedBooking.status === 'CANCELLED') {
+        return res.status(400).json({ error: 'Cancelled bookings cannot be reviewed.' });
+      }
+      if (linkedBooking.review) {
+        return res.status(400).json({ error: 'You have already submitted a review for this booking.' });
+      }
     }
 
     const stars = Math.min(5, Math.max(1, Number(rating) || 5));
+    const resolvedCity = String(cityLabel || linkedBooking?.society?.name || 'Lahore').trim() || 'Lahore';
+
     const review = await prisma.review.create({
       data: {
-        bookingId: booking.id,
+        bookingId: linkedBooking ? linkedBooking.id : null,
         userId: req.user.id,
-        proId: booking.proId,
+        proId: linkedBooking ? linkedBooking.proId : null,
         authorName: req.user.name,
-        cityLabel: 'Lahore',
+        cityLabel: resolvedCity,
         rating: stars,
-        comment: String(comment).trim(),
+        comment: cleanComment,
         isApproved: false,
         isFeatured: false,
       },
     });
 
-    res.status(201).json({ success: true, message: 'Thank you! Your review has been submitted.', review });
+    res.status(201).json({
+      success: true,
+      message: 'Thank you! Your review has been submitted for verification.',
+      review,
+    });
   } catch (err) {
     console.error('POST /api/reviews error:', err);
     res.status(500).json({ error: 'Failed to submit review.' });

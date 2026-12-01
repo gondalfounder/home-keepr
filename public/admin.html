@@ -42,8 +42,11 @@
       <div class="w-14 h-14 mx-auto rounded-2xl bg-[#D52A63]/10 text-[#D52A63] flex items-center justify-center text-2xl mb-4">🛡️</div>
       <h1 class="text-2xl font-extrabold text-[#111827]">Home Keepr Admin Ops</h1>
       <p class="mt-2 text-sm text-gray-600">Sign in with your authorized Google account to manage live dispatches, COD collections, verified professionals, and Lahore societies.</p>
-      <a href="/api/auth/google?returnTo=/admin" class="mt-6 w-full btn-primary py-3 text-sm font-bold inline-flex items-center justify-center gap-2">
-        Continue with Google
+      <a href="/api/auth/google?returnTo=/admin" class="btn-google-brand mt-6 w-full">
+        <span class="g-badge">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.08.73-2.46 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.13H1.03v3.14C3.04 21.14 7.21 24 12 24Z"/><path fill="#FBBC05" d="M5.03 14.02c-.25-.73-.39-1.52-.39-2.32s.14-1.59.39-2.32V6.24H1.03C.37 7.55 0 9.03 0 11.7s.37 4.15 1.03 5.46l4-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.79 0 3.4.62 4.67 1.83l3.5-3.5C18.07 1.19 15.3 0 12 0 7.21 0 3.04 2.86 1.03 7.04l4 3.14c.98-2.94 3.73-5.43 6.97-5.43Z"/></svg>
+        </span>
+        <span>Continue with Google</span>
       </a>
     </div>
 
@@ -66,7 +69,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 class="text-2xl sm:text-3xl font-extrabold text-[#111827]">Operations Command Center</h1>
-          <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Live Neon PostgreSQL dispatch board, COD ledger, Vercel Blob verification docs &amp; catalog CMS.</p>
+          <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Live dispatch board, COD ledger, verification documents &amp; catalog CMS.</p>
         </div>
         <div class="flex items-center gap-2">
           <span id="adminToast" class="hidden text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"></span>
@@ -108,11 +111,12 @@
       <!-- Navigation Tabs -->
       <nav class="flex flex-wrap gap-2 border-b border-[#e5e7eb] pb-3" aria-label="Admin sections">
         <button type="button" data-admin-tab="bookings" class="admin-tab px-4 py-2 rounded-full text-xs font-bold bg-[#D52A63] text-white">Bookings &amp; Dispatch</button>
-        <button type="button" data-admin-tab="professionals" class="admin-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700 hover:border-[#D52A63]">Professionals &amp; Blob Docs</button>
+        <button type="button" data-admin-tab="professionals" class="admin-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700 hover:border-[#D52A63]">Professionals &amp; Docs</button>
         <button type="button" data-admin-tab="catalog" class="admin-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700 hover:border-[#D52A63]">Services &amp; Pricing</button>
         <button type="button" data-admin-tab="coupons" class="admin-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700 hover:border-[#D52A63]">Coupons</button>
         <button type="button" data-admin-tab="societies" class="admin-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700 hover:border-[#D52A63]">Societies &amp; Leads</button>
         <button type="button" data-admin-tab="reviews" class="admin-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700 hover:border-[#D52A63]">Reviews</button>
+        <button type="button" data-admin-tab="admins" class="admin-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700 hover:border-[#D52A63]">Admin Profile &amp; Team</button>
       </nav>
 
       <!-- TAB 1: BOOKINGS & DISPATCH -->
@@ -143,11 +147,11 @@
         <div id="adminBookingsList" class="space-y-3"></div>
       </section>
 
-      <!-- TAB 2: PROFESSIONALS & BLOB DOCS -->
+      <!-- TAB 2: PROFESSIONALS & DOCS -->
       <section id="panel-professionals" class="admin-panel hidden space-y-6">
         <div class="bg-white border border-[#e5e7eb] rounded-2xl p-5 shadow-sm">
           <h2 class="text-base font-extrabold text-[#111827]">Onboard Verified Professional</h2>
-          <p class="text-xs text-gray-500 mt-0.5">Upload avatar, CNIC scan, or Police clearance directly to Vercel Blob storage.</p>
+          <p class="text-xs text-gray-500 mt-0.5">Upload profile photo, CNIC scan, and Police verification certificate cleanly.</p>
           <form id="createProForm" class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
               <label class="block text-[11px] font-bold text-gray-600 mb-1">Full Name *</label>
@@ -180,27 +184,28 @@
                 + Add Professional
               </button>
             </div>
-            <!-- Blob Upload Fields -->
+            <!-- Verification Document Upload Fields -->
             <div class="md:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#e5e7eb]">
               <div class="p-3 rounded-xl bg-[#f9fafb] border border-[#e5e7eb]">
-                <label class="block text-[11px] font-bold text-gray-700 mb-1">Photo (Vercel Blob)</label>
+                <label class="block text-[11px] font-bold text-gray-700 mb-1">Profile Photo</label>
                 <input type="file" accept="image/*" data-blob-target="proPhotoUrl" data-blob-folder="professionals" class="blob-upload-input block w-full text-[11px] text-gray-500">
-                <input type="url" id="proPhotoUrl" placeholder="Or paste URL..." class="mt-1.5 w-full text-[11px] px-2.5 py-1.5 rounded-lg border border-[#e5e7eb] bg-white">
+                <input type="url" id="proPhotoUrl" placeholder="Or paste image URL..." class="mt-1.5 w-full text-[11px] px-2.5 py-1.5 rounded-lg border border-[#e5e7eb] bg-white">
               </div>
               <div class="p-3 rounded-xl bg-[#f9fafb] border border-[#e5e7eb]">
-                <label class="block text-[11px] font-bold text-gray-700 mb-1">CNIC Scan (Vercel Blob)</label>
+                <label class="block text-[11px] font-bold text-gray-700 mb-1">CNIC Scan</label>
                 <input type="file" accept="image/*,.pdf" data-blob-target="proCnicDocUrl" data-blob-folder="professionals" class="blob-upload-input block w-full text-[11px] text-gray-500">
-                <input type="url" id="proCnicDocUrl" placeholder="Uploaded doc URL..." class="mt-1.5 w-full text-[11px] px-2.5 py-1.5 rounded-lg border border-[#e5e7eb] bg-white">
+                <input type="url" id="proCnicDocUrl" placeholder="Uploaded document URL..." class="mt-1.5 w-full text-[11px] px-2.5 py-1.5 rounded-lg border border-[#e5e7eb] bg-white">
               </div>
               <div class="p-3 rounded-xl bg-[#f9fafb] border border-[#e5e7eb]">
-                <label class="block text-[11px] font-bold text-gray-700 mb-1">Police Clearance (Vercel Blob)</label>
+                <label class="block text-[11px] font-bold text-gray-700 mb-1">Police Clearance Certificate</label>
                 <input type="file" accept="image/*,.pdf" data-blob-target="proPoliceDocUrl" data-blob-folder="professionals" class="blob-upload-input block w-full text-[11px] text-gray-500">
-                <input type="url" id="proPoliceDocUrl" placeholder="Uploaded doc URL..." class="mt-1.5 w-full text-[11px] px-2.5 py-1.5 rounded-lg border border-[#e5e7eb] bg-white">
+                <input type="url" id="proPoliceDocUrl" placeholder="Uploaded document URL..." class="mt-1.5 w-full text-[11px] px-2.5 py-1.5 rounded-lg border border-[#e5e7eb] bg-white">
               </div>
             </div>
           </form>
         </div>
 
+        <p class="text-xs text-gray-500">Click any saved professional card below to inspect complete profile, CNIC photo, and Police verification documents.</p>
         <div id="adminProsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
@@ -276,8 +281,98 @@
           <div id="adminReviewsList" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
       </section>
+
+      <!-- TAB 7: ADMIN PROFILE & TEAM -->
+      <section id="panel-admins" class="admin-panel hidden space-y-6">
+        <!-- Current Signed-In Admin Profile -->
+        <div class="bg-white border border-[#e5e7eb] rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-extrabold text-[#111827]">My Admin Profile</h2>
+          <p class="text-xs text-gray-500 mt-0.5">Update your admin display name, profile photo, and contact number.</p>
+          <form id="myAdminProfileForm" class="mt-4 grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+            <div class="flex items-center gap-3 md:col-span-4 pb-2">
+              <img id="myAdminAvatarPreview" src="/brand/Character.png" alt="Admin" class="w-14 h-14 rounded-full object-cover border border-[#e5e7eb]">
+              <div>
+                <label class="block text-[11px] font-bold text-gray-700 mb-1">Profile Photo</label>
+                <input type="file" id="myAdminAvatarFile" accept="image/*" class="text-[11px] text-gray-500">
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Full Name *</label>
+              <input type="text" id="myAdminName" required class="w-full text-xs px-3 py-2 rounded-xl border border-[#e5e7eb]">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Email</label>
+              <input type="email" id="myAdminEmail" readonly class="w-full text-xs px-3 py-2 rounded-xl border border-[#e5e7eb] bg-gray-50 text-gray-500">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Phone Number</label>
+              <input type="tel" id="myAdminPhone" placeholder="+92 300 1234567" class="w-full text-xs px-3 py-2 rounded-xl border border-[#e5e7eb]">
+            </div>
+            <div>
+              <input type="hidden" id="myAdminAvatarUrl">
+              <button type="submit" id="saveMyAdminBtn" class="w-full py-2.5 rounded-xl bg-[#D52A63] text-white text-xs font-bold hover:opacity-95">
+                Save My Profile
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Add Team Admin Form -->
+        <div class="bg-white border border-[#e5e7eb] rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-extrabold text-[#111827]">Add / Update Admin Team Member</h2>
+          <p class="text-xs text-gray-500 mt-0.5">Authorize additional admins or dispatchers with complete contact details.</p>
+          <form id="createAdminForm" class="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3 items-end">
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Full Name *</label>
+              <input type="text" id="newAdminName" required placeholder="e.g. Ali Raza" class="w-full text-xs px-3 py-2 rounded-xl border border-[#e5e7eb]">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Google Email *</label>
+              <input type="email" id="newAdminEmail" required placeholder="ops@homekeepr.pk" class="w-full text-xs px-3 py-2 rounded-xl border border-[#e5e7eb]">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Phone Number</label>
+              <input type="tel" id="newAdminPhone" placeholder="+92 300 1234567" class="w-full text-xs px-3 py-2 rounded-xl border border-[#e5e7eb]">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Role</label>
+              <select id="newAdminRole" class="w-full text-xs px-3 py-2 rounded-xl border border-[#e5e7eb] bg-white">
+                <option value="ADMIN">ADMIN</option>
+                <option value="DISPATCHER">DISPATCHER</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-gray-600 mb-1">Profile Photo</label>
+              <input type="file" accept="image/*" data-blob-target="newAdminAvatarUrl" data-blob-folder="admins" class="blob-upload-input block w-full text-[11px] text-gray-500">
+              <input type="hidden" id="newAdminAvatarUrl">
+            </div>
+            <button type="submit" id="createAdminBtn" class="py-2.5 px-4 rounded-xl bg-[#111827] hover:bg-[#D52A63] text-white text-xs font-bold transition-colors">
+              + Save Admin
+            </button>
+          </form>
+        </div>
+
+        <div id="adminTeamList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
     </div>
   </main>
+
+  <!-- PROFESSIONAL FULL DETAILS MODAL (Click any Saved Professional Card) -->
+  <div id="proDetailModal" class="modal-overlay">
+    <div class="modal-card max-w-2xl">
+      <div class="p-4 sm:p-5 border-b border-[#e5e7eb] flex items-center justify-between bg-[#f9fafb]">
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="proDetailAvatar" src="/brand/Character.png" alt="Pro" class="w-11 h-11 rounded-full object-cover border border-[#e5e7eb]">
+          <div class="min-w-0">
+            <h3 id="proDetailTitle" class="text-base font-extrabold text-[#111827] truncate">Professional Details</h3>
+            <p id="proDetailSub" class="text-xs text-gray-500 truncate"></p>
+          </div>
+        </div>
+        <button type="button" id="closeProDetailModal" class="p-2 text-gray-400 hover:text-gray-700 rounded-full" aria-label="Close">✕</button>
+      </div>
+      <div id="proDetailBody" class="p-5 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
 
   <script src="/js/admin.js"></script>
 </body>

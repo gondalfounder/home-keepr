@@ -37,8 +37,11 @@ html = """<!DOCTYPE html>
             </div>
             <div class="pt-6 border-t border-[#e5e7eb] space-y-3">
                 <div id="mobileAuthSlot">
-                    <a href="/api/auth/google?returnTo=/" class="w-full btn-outline py-2.5 text-sm font-semibold flex items-center justify-center gap-2">
-                        <span>Sign in with Google</span>
+                    <a href="/api/auth/google?returnTo=/" class="btn-google-brand w-full text-sm">
+                        <span class="g-badge">
+                            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.08.73-2.46 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.13H1.03v3.14C3.04 21.14 7.21 24 12 24Z"/><path fill="#FBBC05" d="M5.03 14.02c-.25-.73-.39-1.52-.39-2.32s.14-1.59.39-2.32V6.24H1.03C.37 7.55 0 9.03 0 11.7s.37 4.15 1.03 5.46l4-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.79 0 3.4.62 4.67 1.83l3.5-3.5C18.07 1.19 15.3 0 12 0 7.21 0 3.04 2.86 1.03 7.04l4 3.14c.98-2.94 3.73-5.43 6.97-5.43Z"/></svg>
+                        </span>
+                        <span>Continue with Google</span>
                     </a>
                 </div>
                 <button type="button" class="w-full btn-primary py-3 font-bold" onclick="window.openBookingWithService()">
@@ -48,27 +51,27 @@ html = """<!DOCTYPE html>
         </div>
     </div>
 
-    <!-- HEADER: Exact Pronto Screenshot Alignment (Logo left, Nav options right, NO 11 cities live, NO Book in 15m) -->
+    <!-- HEADER: Exact Pronto Screenshot Alignment + Rounded Pill Borders matching Xevoice aesthetic -->
     <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#e5e7eb]">
-        <div class="mx-auto max-w-7xl px-5 md:px-8 h-16 md:h-[72px] flex items-center justify-between">
+        <div class="mx-auto max-w-7xl px-5 md:px-8 h-16 md:h-[72px] flex items-center justify-between gap-4">
             <!-- Logo on left -->
             <a class="flex items-center shrink-0" aria-label="Home Keepr home" href="/">
                 <img alt="Home Keepr" src="/brand/Logo.png" class="h-8 md:h-10 w-auto object-contain" />
             </a>
 
-            <!-- Nav Links placed on the right, matching Pronto layout -->
-            <nav class="hidden lg:flex items-center gap-7 h-full">
-                <a class="text-[15px] font-medium text-[#1f2937] hover:text-[#D52A63] transition-colors" href="#why-us">
+            <!-- Nav Links placed on the right with crisp pill borders -->
+            <nav class="hidden lg:flex items-center gap-2.5 h-full">
+                <a class="inline-flex items-center px-3.5 py-1.5 rounded-full border border-[#e5e7eb] bg-white hover:border-[#D52A63] hover:text-[#D52A63] text-[13px] font-semibold text-[#111827] shadow-[0_1px_2px_rgba(17,24,39,0.03)] transition-all whitespace-nowrap" href="#why-us">
                     Our Promise
                 </a>
 
                 <!-- Services Dropdown with Pronto WebP Thumbnails -->
-                <div class="relative group">
-                    <button type="button" class="inline-flex items-center gap-1.5 text-[15px] font-medium text-[#1f2937] hover:text-[#D52A63] transition-colors h-[72px]">
+                <div class="relative group py-3">
+                    <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#e5e7eb] bg-white hover:border-[#D52A63] hover:text-[#D52A63] text-[13px] font-semibold text-[#111827] shadow-[0_1px_2px_rgba(17,24,39,0.03)] transition-all whitespace-nowrap">
                         Services
                         <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
                     </button>
-                    <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-opacity duration-150 absolute right-0 top-full pt-2 pointer-events-none group-hover:pointer-events-auto z-50">
+                    <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-opacity duration-150 absolute right-0 top-full pt-1 pointer-events-none group-hover:pointer-events-auto z-50">
                         <div class="w-[640px] bg-white rounded-2xl shadow-2xl border border-[#e5e7eb] p-4 text-left">
                             <div class="grid grid-cols-2 gap-1.5 max-h-[380px] overflow-y-auto pr-1">
                                 <a class="flex items-center gap-3 p-2.5 rounded-lg hover:bg-[#f9fafb] transition-colors" href="javascript:void(0)" onclick="window.openBookingWithService('Hourly bookings')">
@@ -135,12 +138,12 @@ html = """<!DOCTYPE html>
                 </div>
 
                 <!-- Societies Dropdown -->
-                <div class="relative group" id="societies">
-                    <button type="button" class="inline-flex items-center gap-1.5 text-[15px] font-medium text-[#1f2937] hover:text-[#D52A63] transition-colors h-[72px]">
+                <div class="relative group py-3" id="societies">
+                    <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#e5e7eb] bg-white hover:border-[#D52A63] hover:text-[#D52A63] text-[13px] font-semibold text-[#111827] shadow-[0_1px_2px_rgba(17,24,39,0.03)] transition-all whitespace-nowrap">
                         Societies
                         <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
                     </button>
-                    <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-opacity duration-150 absolute right-0 top-full pt-2 pointer-events-none group-hover:pointer-events-auto z-50">
+                    <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-opacity duration-150 absolute right-0 top-full pt-1 pointer-events-none group-hover:pointer-events-auto z-50">
                         <div class="w-[460px] bg-white rounded-2xl shadow-2xl border border-[#e5e7eb] p-4 text-left">
                             <div class="grid grid-cols-2 sm:grid-cols-3 gap-1 text-sm font-normal text-gray-700 max-h-[340px] overflow-y-auto">
                                 <a href="#societies-list" class="px-3 py-2 rounded-lg hover:bg-[#f9fafb] hover:text-[#D52A63] transition-colors">DHA Lahore</a>
@@ -170,15 +173,17 @@ html = """<!DOCTYPE html>
                     </div>
                 </div>
 
-                <a class="text-[15px] font-medium text-[#1f2937] hover:text-[#D52A63] transition-colors" href="#how-it-works">
+                <a class="inline-flex items-center px-3.5 py-1.5 rounded-full border border-[#e5e7eb] bg-white hover:border-[#D52A63] hover:text-[#D52A63] text-[13px] font-semibold text-[#111827] shadow-[0_1px_2px_rgba(17,24,39,0.03)] transition-all whitespace-nowrap" href="#how-it-works">
                     Book a Service
                 </a>
-                <a class="text-[15px] font-medium text-[#1f2937] hover:text-[#D52A63] transition-colors" href="#faqs">
+                <a class="inline-flex items-center px-3.5 py-1.5 rounded-full border border-[#e5e7eb] bg-white hover:border-[#D52A63] hover:text-[#D52A63] text-[13px] font-semibold text-[#111827] shadow-[0_1px_2px_rgba(17,24,39,0.03)] transition-all whitespace-nowrap" href="#faqs">
                     FAQs
                 </a>
                 <div id="authHeaderSlot" class="flex items-center gap-2 pl-2 border-l border-[#e5e7eb]">
-                    <a href="/api/auth/google?returnTo=/" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#e5e7eb] bg-white hover:border-[#D52A63] text-[13px] font-semibold text-[#111827] transition-colors">
-                        <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.08.73-2.46 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.13H1.03v3.14C3.04 21.14 7.21 24 12 24Z"/><path fill="#FBBC05" d="M5.03 14.02c-.25-.73-.39-1.52-.39-2.32s.14-1.59.39-2.32V6.24H1.03C.37 7.55 0 9.03 0 11.7s.37 4.15 1.03 5.46l4-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.79 0 3.4.62 4.67 1.83l3.5-3.5C18.07 1.19 15.3 0 12 0 7.21 0 3.04 2.86 1.03 7.04l4 3.14c.98-2.94 3.73-5.43 6.97-5.43Z"/></svg>
+                    <a href="/api/auth/google?returnTo=/" class="btn-google-compact">
+                        <span class="g-badge">
+                            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.08.73-2.46 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.13H1.03v3.14C3.04 21.14 7.21 24 12 24Z"/><path fill="#FBBC05" d="M5.03 14.02c-.25-.73-.39-1.52-.39-2.32s.14-1.59.39-2.32V6.24H1.03C.37 7.55 0 9.03 0 11.7s.37 4.15 1.03 5.46l4-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.79 0 3.4.62 4.67 1.83l3.5-3.5C18.07 1.19 15.3 0 12 0 7.21 0 3.04 2.86 1.03 7.04l4 3.14c.98-2.94 3.73-5.43 6.97-5.43Z"/></svg>
+                        </span>
                         <span>Sign in</span>
                     </a>
                 </div>
@@ -191,15 +196,15 @@ html = """<!DOCTYPE html>
         </div>
     </header>
 
-    <!-- HERO SECTION: Exactly matching Pronto Screenshot -->
-    <section class="relative pt-6 md:pt-8 pb-0 overflow-hidden bg-white">
+    <!-- HERO SECTION: Tight top alignment eliminating excess blank space above "Trusted by 500+ homes." -->
+    <section class="relative pt-4 md:pt-7 pb-0 overflow-hidden bg-white">
         <!-- Soft decorative dot pattern -->
         <div class="hero-dots-pattern" aria-hidden="true"></div>
 
         <div class="mx-auto w-full max-w-7xl px-5 md:px-8">
-            <div class="grid items-center gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-10">
+            <div class="grid items-center lg:items-start gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-10">
                 <!-- Left column -->
-                <div class="text-left pt-2 pb-6 md:pb-8 z-10">
+                <div class="text-left pt-2 md:pt-4 pb-8 md:pb-12 z-10">
                     <!-- Badge -->
                     <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-[#e5e7eb] bg-white/90 px-3 py-1.5 shadow-sm backdrop-blur-sm">
                         <span class="w-2 h-2 rounded-full bg-[#D52A63]"></span>
@@ -226,9 +231,9 @@ html = """<!DOCTYPE html>
                     </div>
                 </div>
 
-                <!-- Right column: Project Character.png positioned exactly like female character in Pronto with bottom fade -->
+                <!-- Right column: Project Character.png positioned cleanly with bottom fade -->
                 <div class="w-full flex items-end justify-center lg:justify-end z-10 self-end">
-                    <img src="/brand/Character.png" alt="Home Keepr Professional" class="w-full max-w-[360px] lg:max-w-[420px] max-h-[580px] h-auto object-contain drop-shadow-xl" style="-webkit-mask-image: linear-gradient(to bottom, black 0%, black 75%, transparent 100%); mask-image: linear-gradient(to bottom, black 0%, black 75%, transparent 100%);" />
+                    <img src="/brand/Character.png" alt="Home Keepr Professional" class="w-full max-w-[340px] lg:max-w-[390px] max-h-[460px] lg:max-h-[500px] h-auto object-contain drop-shadow-xl" style="-webkit-mask-image: linear-gradient(to bottom, black 0%, black 75%, transparent 100%); mask-image: linear-gradient(to bottom, black 0%, black 75%, transparent 100%);" />
                 </div>
             </div>
         </div>
@@ -464,209 +469,72 @@ html = """<!DOCTYPE html>
         </div>
     </section>
 
-    <!-- SECTION 6: OUR TESTIMONIALS (16 Pakistani Reviews, Lahore, Side-Wise Swipe Carousel) -->
+    <!-- SECTION 6: CLIENT REVIEWS (Reference Layout + Continuous Reveal Marquee) -->
     <section id="reviews" class="py-16 md:py-24 bg-[#f9fafb] border-b border-[#e5e7eb]">
-        <div class="mx-auto w-full max-w-7xl px-5 md:px-8">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
-                <div class="max-w-2xl">
-                    <span class="inline-flex items-center px-4 py-1.5 text-xs md:text-sm font-bold text-white bg-[#D52A63] border border-[#a8194a] rounded-full shadow-[0_3px_0_0_#9a1442,0_4px_8px_rgba(213,42,99,0.35)] tracking-wide mb-4">Our Testimonials</span>
-                    <h2 class="text-3xl md:text-4xl font-extrabold text-[#111827]">Loved by Home Keepr homes.</h2>
-                    <p class="mt-4 text-lg text-gray-600">Real reviews from real homes across Lahore.</p>
+        <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 md:px-8">
+            <div class="reviews-ref-panel">
+                <span class="reviews-ref-watermark" aria-hidden="true">“</span>
+
+                <div class="text-center max-w-xl mx-auto mb-6 relative z-10">
+                    <span class="inline-flex items-center px-4 py-1 text-xs font-bold text-white bg-[#D52A63] border border-[#a8194a] rounded-full shadow-[0_3px_0_0_#9a1442,0_4px_8px_rgba(213,42,99,0.28)] tracking-wide mb-3">Our Testimonials</span>
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-[#111827]">What our Clients say!</h2>
+                    <div class="mt-3 flex items-center justify-center gap-1.5" aria-hidden="true">
+                        <span class="h-1 w-20 rounded-full bg-[#D52A63]"></span>
+                        <span class="h-1 w-3 rounded-full bg-[#2AB9D5]"></span>
+                    </div>
+                    <p class="mt-3 text-sm md:text-base text-gray-500">Trusted by 500+ Lahore households across DHA, Bahria Town &amp; Gulberg.</p>
                 </div>
 
-                <!-- Side-Wise Swap Controls -->
-                <div class="flex items-center gap-3 shrink-0">
-                    <span id="reviewsCounter" class="text-xs font-medium text-gray-500 mr-1">1 / 4</span>
-                    <button id="reviewsPrev" type="button" class="review-nav-btn" aria-label="Previous reviews">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                    </button>
-                    <button id="reviewsNext" type="button" class="review-nav-btn" aria-label="Next reviews">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                    </button>
+                <div id="reviewsViewport" class="reviews-marquee-viewport">
+                    <div id="reviewsTrack" class="reviews-marquee-track" aria-label="Customer testimonials carousel">
+                        <!-- Initial fallback reviews rendered in Client Reviews Reference layout (hydrated live from DB) -->
+                        <article class="ref-review-card">
+                            <div class="ref-review-avatar bg-[#D52A63]/10 text-[#D52A63]">A</div>
+                            <p class="text-sm font-extrabold text-[#111827]">Ayesha Khan</p>
+                            <p class="text-[11px] font-semibold text-[#D52A63]">DHA Lahore</p>
+                            <div class="text-[#D52A63] text-xs mt-1 tracking-wider">★★★★★</div>
+                            <div class="ref-quote-box">
+                                <span class="ref-quote-mark-open" aria-hidden="true">“</span>
+                                <p class="text-xs sm:text-[13px] text-gray-600 leading-relaxed relative z-10">Great value for money. The urgency was handled well without compromising quality. Spotless every time.</p>
+                                <span class="ref-quote-mark-close" aria-hidden="true">”</span>
+                            </div>
+                        </article>
+                        <article class="ref-review-card">
+                            <div class="ref-review-avatar bg-[#2AB9D5]/15 text-[#0f7488]">F</div>
+                            <p class="text-sm font-extrabold text-[#111827]">Fatima Tariq</p>
+                            <p class="text-[11px] font-semibold text-[#2AB9D5]">Bahria Town</p>
+                            <div class="text-[#D52A63] text-xs mt-1 tracking-wider">★★★★★</div>
+                            <div class="ref-quote-box">
+                                <span class="ref-quote-mark-open" aria-hidden="true">“</span>
+                                <p class="text-xs sm:text-[13px] text-gray-600 leading-relaxed relative z-10">The service was simple and effective. Reached within 15 minutes and met every expectation without hassle.</p>
+                                <span class="ref-quote-mark-close" aria-hidden="true">”</span>
+                            </div>
+                        </article>
+                        <article class="ref-review-card">
+                            <div class="ref-review-avatar bg-[#D52A63]/10 text-[#D52A63]">B</div>
+                            <p class="text-sm font-extrabold text-[#111827]">Bilal Ahmed</p>
+                            <p class="text-[11px] font-semibold text-[#D52A63]">Gulberg</p>
+                            <div class="text-[#D52A63] text-xs mt-1 tracking-wider">★★★★★</div>
+                            <div class="ref-quote-box">
+                                <span class="ref-quote-mark-open" aria-hidden="true">“</span>
+                                <p class="text-xs sm:text-[13px] text-gray-600 leading-relaxed relative z-10">My home was left spotless and fresh. Thorough attention to detail and verified polite staff.</p>
+                                <span class="ref-quote-mark-close" aria-hidden="true">”</span>
+                            </div>
+                        </article>
+                        <article class="ref-review-card">
+                            <div class="ref-review-avatar bg-[#2AB9D5]/15 text-[#0f7488]">Z</div>
+                            <p class="text-sm font-extrabold text-[#111827]">Zainab Malik</p>
+                            <p class="text-[11px] font-semibold text-[#2AB9D5]">Model Town</p>
+                            <div class="text-[#D52A63] text-xs mt-1 tracking-wider">★★★★★</div>
+                            <div class="ref-quote-box">
+                                <span class="ref-quote-mark-open" aria-hidden="true">“</span>
+                                <p class="text-xs sm:text-[13px] text-gray-600 leading-relaxed relative z-10">Preferences are kept as top priority. Task stacking saved our weekend completely. Highly recommended!</p>
+                                <span class="ref-quote-mark-close" aria-hidden="true">”</span>
+                            </div>
+                        </article>
+                    </div>
                 </div>
             </div>
-
-            <div id="reviewsTrack" class="reviews-slider" aria-label="Customer testimonials carousel">
-                <!-- 1 -->
-                <article class="review-slide bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center text-[#D52A63] mb-3 text-sm">★★★★★</div>
-                        <p class="text-sm text-gray-700 leading-relaxed mb-5">“I’d say it was great value for money. The urgency was handled well, without compromising quality. Really satisfied with the experience.”</p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-full bg-[#D52A63]/10 text-[#D52A63] font-bold text-sm flex items-center justify-center shrink-0">A</div>
-                        <div><p class="text-sm font-semibold text-[#111827]">Ayesha Khan</p><p class="text-xs text-gray-500">Lahore</p></div>
-                    </div>
-                </article>
-                <!-- 2 -->
-                <article class="review-slide bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center text-[#D52A63] mb-3 text-sm">★★★★★</div>
-                        <p class="text-sm text-gray-700 leading-relaxed mb-5">“The service was simple and effective. It met my expectations without any hassle. Good overall experience.”</p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-full bg-[#2AB9D5]/10 text-[#2AB9D5] font-bold text-sm flex items-center justify-center shrink-0">F</div>
-                        <div><p class="text-sm font-semibold text-[#111827]">Fatima Tariq</p><p class="text-xs text-gray-500">Lahore</p></div>
-                    </div>
-                </article>
-                <!-- 3 -->
-                <article class="review-slide bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center text-[#D52A63] mb-3 text-sm">★★★★★</div>
-                        <p class="text-sm text-gray-700 leading-relaxed mb-5">“Great work, my home was left spotless and fresh. The cleaning was thorough, and I appreciated the attention to detail. I’ll recommend it.”</p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-full bg-[#D52A63]/10 text-[#D52A63] font-bold text-sm flex items-center justify-center shrink-0">B</div>
-                        <div><p class="text-sm font-semibold text-[#111827]">Bilal Ahmed</p><p class="text-xs text-gray-500">Lahore</p></div>
-                    </div>
-                </article>
-                <!-- 4 -->
-                <article class="review-slide bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center text-[#D52A63] mb-3 text-sm">★★★★★</div>
-                        <p class="text-sm text-gray-700 leading-relaxed mb-5">“The services have definitely improved from the first time. Preferences are kept as top priority. Thank you for making our lives easier!”</p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-full bg-[#2AB9D5]/10 text-[#2AB9D5] font-bold text-sm flex items-center justify-center shrink-0">Z</div>
-                        <div><p class="text-sm font-semibold text-[#111827]">Zainab Malik</p><p class="text-xs text-gray-500">Lahore</p></div>
-                    </div>
-                </article>
-                <!-- 5 -->
-                <article class="review-slide bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center text-[#D52A63] mb-3 text-sm">★★★★★</div>
-                        <p class="text-sm text-gray-700 leading-relaxed mb-5">“Seamless experience from booking to completion. The staff was courteous, punctual, and did a fantastic job.”</p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-full bg-[#D52A63]/10 text-[#D52A63] font-bold text-sm flex items-center justify-center shrink-0">S</div>
-                        <div><p class="text-sm font-semibold text-[#111827]">Sana Sheikh</p><p class="text-xs text-gray-500">Lahore</p></div>
-                    </div>
-                </article>
-                <!-- 6 -->
-                <article class="review-slide bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center text-[#D52A63] mb-3 text-sm">★★★★★</div>
-                        <p class="text-sm text-gray-700 leading-relaxed mb-5">“Really liked your service, it was smooth, efficient, and just what I needed. Would definitely recommend to others.”</p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-full bg-[#2AB9D5]/10 text-[#2AB9D5] font-bold text-sm flex items-center justify-center shrink-0">U</div>
-                        <div><p class="text-sm font-semibold text-[#111827]">Usman Javed</p><p class="text-xs text-gray-500">Lahore</p></div>
-                    </div>
-                </article>
-                <!-- 7 -->
-                <article class="review-slide bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center text-[#D52A63] mb-3 text-sm">★★★★★</div>
-                        <p class="text-sm text-gray-700 leading-relaxed mb-5">“Absolutely excellent service! The team was prompt and professional throughout. Would love to use it again.”</p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-full bg-[#D52A63]/10 text-[#D52A63] font-bold text-sm flex items-center justify-center shrink-0">M</div>
-                        <div><p class="text-sm font-semibold text-[#111827]">Maryam Noor</p><p class="text-xs text-gray-500">Lahore</p></div>
-                    </div>
-                </article>
-                <!-- 8 -->
-                <article class="review-slide bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center text-[#D52A63] mb-3 text-sm">★★★★★</div>
-                        <p class="text-sm text-gray-700 leading-relaxed mb-5">“Really impressive compared to other platforms. The service was reliable and professional. Communication was clear and fast!”</p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-full bg-[#2AB9D5]/10 text-[#2AB9D5] font-bold text-sm flex items-center justify-center shrink-0">H</div>
-                        <div><p class="text-sm font-semibold text-[#111827]">Hina Siddiqui</p><p class="text-xs text-gray-500">Lahore</p></div>
-                    </div>
-                </article>
-                <!-- 9 -->
-                <article class="review-slide bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center text-[#D52A63] mb-3 text-sm">★★★★★</div>
-                        <p class="text-sm text-gray-700 leading-relaxed mb-5">“Booked an instant 1-hour slot before guests arrived and the helper reached right on time. Kitchen and lounge were spotless.”</p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-full bg-[#D52A63]/10 text-[#D52A63] font-bold text-sm flex items-center justify-center shrink-0">H</div>
-                        <div><p class="text-sm font-semibold text-[#111827]">Hamza Raza</p><p class="text-xs text-gray-500">Lahore</p></div>
-                    </div>
-                </article>
-                <!-- 10 -->
-                <article class="review-slide bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center text-[#D52A63] mb-3 text-sm">★★★★★</div>
-                        <p class="text-sm text-gray-700 leading-relaxed mb-5">“Having verified professionals gives huge peace of mind for our family. The uniform and punctuality really stand out.”</p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-full bg-[#2AB9D5]/10 text-[#2AB9D5] font-bold text-sm flex items-center justify-center shrink-0">A</div>
-                        <div><p class="text-sm font-semibold text-[#111827]">Amna Farooq</p><p class="text-xs text-gray-500">Lahore</p></div>
-                    </div>
-                </article>
-                <!-- 11 -->
-                <article class="review-slide bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center text-[#D52A63] mb-3 text-sm">★★★★★</div>
-                        <p class="text-sm text-gray-700 leading-relaxed mb-5">“Stacking dishes, dusting, and ironing in a single hourly booking saved me an entire Sunday. Very fair pricing.”</p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-full bg-[#D52A63]/10 text-[#D52A63] font-bold text-sm flex items-center justify-center shrink-0">S</div>
-                        <div><p class="text-sm font-semibold text-[#111827]">Saad Mahmood</p><p class="text-xs text-gray-500">Lahore</p></div>
-                    </div>
-                </article>
-                <!-- 12 -->
-                <article class="review-slide bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center text-[#D52A63] mb-3 text-sm">★★★★★</div>
-                        <p class="text-sm text-gray-700 leading-relaxed mb-5">“Used Home Keepr for fridge and kitchen cabinet cleaning. Everything was organized neatly and zero mess was left behind.”</p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-full bg-[#2AB9D5]/10 text-[#2AB9D5] font-bold text-sm flex items-center justify-center shrink-0">M</div>
-                        <div><p class="text-sm font-semibold text-[#111827]">Mahnoor Ali</p><p class="text-xs text-gray-500">Lahore</p></div>
-                    </div>
-                </article>
-                <!-- 13 -->
-                <article class="review-slide bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center text-[#D52A63] mb-3 text-sm">★★★★★</div>
-                        <p class="text-sm text-gray-700 leading-relaxed mb-5">“Our regular house help was on leave for a week and Home Keepr filled the gap effortlessly. Will keep using weekly.”</p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-full bg-[#D52A63]/10 text-[#D52A63] font-bold text-sm flex items-center justify-center shrink-0">T</div>
-                        <div><p class="text-sm font-semibold text-[#111827]">Tariq Mehmood</p><p class="text-xs text-gray-500">Lahore</p></div>
-                    </div>
-                </article>
-                <!-- 14 -->
-                <article class="review-slide bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center text-[#D52A63] mb-3 text-sm">★★★★★</div>
-                        <p class="text-sm text-gray-700 leading-relaxed mb-5">“Super easy booking flow and very respectful staff. The bathroom and window cleaning exceeded my expectations.”</p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-full bg-[#2AB9D5]/10 text-[#2AB9D5] font-bold text-sm flex items-center justify-center shrink-0">N</div>
-                        <div><p class="text-sm font-semibold text-[#111827]">Nida Kamran</p><p class="text-xs text-gray-500">Lahore</p></div>
-                    </div>
-                </article>
-                <!-- 15 -->
-                <article class="review-slide bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center text-[#D52A63] mb-3 text-sm">★★★★★</div>
-                        <p class="text-sm text-gray-700 leading-relaxed mb-5">“Arrived in 14 minutes flat! Really helpful for working professionals who need reliable upkeep on short notice.”</p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-full bg-[#D52A63]/10 text-[#D52A63] font-bold text-sm flex items-center justify-center shrink-0">O</div>
-                        <div><p class="text-sm font-semibold text-[#111827]">Omar Farhan</p><p class="text-xs text-gray-500">Lahore</p></div>
-                    </div>
-                </article>
-                <!-- 16 -->
-                <article class="review-slide bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center text-[#D52A63] mb-3 text-sm">★★★★★</div>
-                        <p class="text-sm text-gray-700 leading-relaxed mb-5">“Clean, polite, and thorough every single time. Easily the most dependable home care service in Lahore.”</p>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-full bg-[#2AB9D5]/10 text-[#2AB9D5] font-bold text-sm flex items-center justify-center shrink-0">R</div>
-                        <div><p class="text-sm font-semibold text-[#111827]">Rabia Asif</p><p class="text-xs text-gray-500">Lahore</p></div>
-                    </div>
-                </article>
-            </div>
-
-            <!-- Pagination Dots -->
-            <div id="reviewsDots" class="mt-6 flex items-center justify-center gap-2"></div>
         </div>
     </section>
 
@@ -875,8 +743,11 @@ html = """<!DOCTYPE html>
                 <!-- Auth Bar inside Cart -->
                 <div id="modalAuthBar" class="p-3 rounded-xl bg-[#f9fafb] border border-[#e5e7eb] flex items-center justify-between gap-3 text-xs">
                     <span class="text-gray-600">Sign in with Google to save bookings &amp; track in <b>/account</b></span>
-                    <a href="/api/auth/google?returnTo=/" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#e5e7eb] hover:border-[#D52A63] font-semibold text-[#111827]">
-                        Continue with Google
+                    <a href="/api/auth/google?returnTo=/" class="btn-google-compact shrink-0">
+                        <span class="g-badge">
+                            <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.08.73-2.46 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.13H1.03v3.14C3.04 21.14 7.21 24 12 24Z"/><path fill="#FBBC05" d="M5.03 14.02c-.25-.73-.39-1.52-.39-2.32s.14-1.59.39-2.32V6.24H1.03C.37 7.55 0 9.03 0 11.7s.37 4.15 1.03 5.46l4-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.79 0 3.4.62 4.67 1.83l3.5-3.5C18.07 1.19 15.3 0 12 0 7.21 0 3.04 2.86 1.03 7.04l4 3.14c.98-2.94 3.73-5.43 6.97-5.43Z"/></svg>
+                        </span>
+                        <span>Continue with Google</span>
                     </a>
                 </div>
 

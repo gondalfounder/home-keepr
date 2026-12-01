@@ -1,13 +1,53 @@
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', () => {
   const signedOutView = document.getElementById('signedOutView');
   const dashboard = document.getElementById('accountDashboard');
   const headerActions = document.getElementById('accountHeaderActions');
 
+  let currentUser = null;
   let bookingsCache = [];
-  let societiesCache = [];
+  let reviewsCache = [];
+  let catalogCache = { services: [], durationPlans: [], societies: [] };
+  let bkState = {
+    mode: 'INSTANT',
+    durationCode: '1h',
+    selectedTasks: new Set(['Hourly bookings']),
+    couponCode: null,
+    discountPkr: 0,
+  };
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
 
   function fmtRs(n) {
     return 'Rs. ' + Number(n || 0).toLocaleString('en-PK');
+  }
+
+  function showToast(msg, isErr) {
+    const el = document.getElementById('acctToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'text-xs font-semibold px-3 py-1.5 rounded-full border ' + (
+      isErr
+        ? 'bg-red-50 text-red-700 border-red-200'
+        : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+    );
+    el.classList.remove('hidden');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.add('hidden'), 3500);
+  }
+
+  function renderProfileBanner() {
+    if (!currentUser) return;
+    document.getElementById('acctName').textContent = currentUser.name;
+    document.getElementById('acctEmail').textContent = currentUser.email;
+    document.getElementById('acctPhoneBadge').textContent = currentUser.phone ? `📞 ${currentUser.phone}` : 'Add phone number in Edit Profile';
+    document.getElementById('acctAvatar').src = currentUser.avatarUrl || '/brand/Character.png';
   }
 
   async function init() {
@@ -19,34 +59,36 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
+    currentUser = me.user;
     dashboard.classList.remove('hidden');
-    document.getElementById('acctName').textContent = me.user.name;
-    document.getElementById('acctEmail').textContent = me.user.email;
-    document.getElementById('acctPhoneInput').value = me.user.phone || '';
-    if (me.user.avatarUrl) document.getElementById('acctAvatar').src = me.user.avatarUrl;
+    renderProfileBanner();
 
     headerActions.innerHTML = `
-      ${me.isAdmin ? '<a href="/admin" class="px-3 py-1.5 rounded-full bg-[#111827] text-white text-xs font-bold">Admin Panel</a>' : ''}
-      <button id="acctLogoutBtn" type="button" class="px-3 py-1.5 rounded-full border border-[#e5e7eb] text-xs font-semibold text-gray-700 hover:border-[#D52A63]">Logout</button>
+      ${me.isAdmin ? '<a href="/admin" class="px-3.5 py-1.5 rounded-full bg-[#111827] text-white text-xs font-bold hover:bg-[#D52A63] transition-colors">Admin</a>' : ''}
+      <button id="acctLogoutBtn" type="button" class="px-3.5 py-1.5 rounded-full border border-[#e5e7eb] bg-white text-xs font-semibold text-gray-700 hover:border-[#D52A63]">Logout</button>
     `;
     document.getElementById('acctLogoutBtn').addEventListener('click', async () => {
       await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
       window.location.href = '/';
     });
 
-    await Promise.all([loadCatalog(), loadBookings(), loadAddresses()]);
-    setInterval(loadBookings, 10000);
+    await Promise.all([loadCatalog(), loadBookings(), loadAddresses(), loadMyReviews()]);
+    setInterval(loadBookings, 12000);
   }
 
   async function loadCatalog() {
     const r = await fetch('/api/catalog');
     const d = await r.json();
-    societiesCache = d.societies || [];
-    const sel = document.getElementById('addrSociety');
-    if (sel) {
-      sel.innerHTML = '<option value="">Select Lahore Society...</option>' +
-        societiesCache.map((s) => `<option value="${s.id}">${s.name}</option>`).join('');
-    }
+    catalogCache = d;
+
+    const societyOpts = '<option value="">Select Lahore Society...</option>' +
+      (d.societies || []).map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+
+    const addrSel = document.getElementById('addrSociety');
+    if (addrSel) addrSel.innerHTML = societyOpts;
+
+    const bkSocSel = document.getElementById('acctBkSociety');
+    if (bkSocSel) bkSocSel.innerHTML = societyOpts;
   }
 
   async function loadBookings() {
@@ -56,6 +98,44 @@ document.addEventListener('DOMContentLoaded', async () => {
     bookingsCache = d.bookings || [];
     renderBookings();
     renderRecurring();
+    hydrateReviewBookingDropdown();
+  }
+
+  async function loadMyReviews() {
+    const r = await fetch('/api/account/reviews', { credentials: 'include' });
+    if (!r.ok) return;
+    const d = await r.json();
+    reviewsCache = d.reviews || [];
+    renderMyReviews();
+  }
+
+  function hydrateReviewBookingDropdown() {
+    const sel = document.getElementById('revBookingId');
+    if (!sel) return;
+    const eligible = bookingsCache.filter((b) => b.status !== 'CANCELLED' && !b.review);
+    sel.innerHTML = '<option value="">General Service Review</option>' +
+      eligible.map((b) => `<option value="${esc(b.id)}">${esc(b.orderCode)} — ${esc(b.society?.name || 'Lahore')}</option>`).join('');
+  }
+
+  function renderMyReviews() {
+    const list = document.getElementById('myReviewsList');
+    if (!list) return;
+    if (!reviewsCache.length) {
+      list.innerHTML = '<div class="bg-white border border-[#e5e7eb] rounded-2xl p-6 text-xs text-gray-500">You have not submitted any reviews yet. Use the form to share your feedback!</div>';
+      return;
+    }
+    list.innerHTML = reviewsCache.map((r) => `
+      <div class="bg-white border border-[#e5e7eb] rounded-2xl p-4 shadow-sm space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-bold text-[#D52A63]">${'★'.repeat(r.rating || 5)} <span class="text-gray-400 font-normal ml-1">· ${esc(r.cityLabel)}</span></div>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${r.isApproved ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+            ${r.isApproved ? 'Approved' : 'Pending Review'}
+          </span>
+        </div>
+        <p class="text-xs text-gray-700 leading-relaxed">"${esc(r.comment)}"</p>
+        ${r.booking ? `<p class="text-[11px] text-gray-400">Booking ${esc(r.booking.orderCode)}</p>` : ''}
+      </div>
+    `).join('');
   }
 
   function statusBadgeColor(status) {
@@ -76,63 +156,72 @@ document.addEventListener('DOMContentLoaded', async () => {
       wrap.innerHTML = `
         <div class="bg-white border border-[#e5e7eb] rounded-2xl p-8 text-center">
           <p class="text-sm text-gray-600 mb-4">You haven't placed any bookings yet.</p>
-          <a href="/" class="btn-primary text-xs font-bold">Book Your First Service</a>
+          <button type="button" id="emptyBookBtn" class="btn-primary text-xs font-bold">Book Your First Service</button>
         </div>`;
+      document.getElementById('emptyBookBtn')?.addEventListener('click', () => openBookingModal(null));
       return;
     }
 
     wrap.innerHTML = bookingsCache.map((b) => {
       const canCancel = ['PENDING', 'ASSIGNED', 'EN_ROUTE'].includes(b.status);
-      const canReview = b.status === 'COMPLETED' && !b.review;
+      const canReview = b.status !== 'CANCELLED' && !b.review;
       const tasksList = (b.tasks || []).map((t) => t.serviceName).join(', ');
       return `
         <div class="bg-white border border-[#e5e7eb] rounded-2xl p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div class="flex items-center gap-2">
-                <span class="font-mono text-sm font-bold text-[#111827]">${b.orderCode}</span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${statusBadgeColor(b.status)}">${b.status}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-700">${b.mode}</span>
+                <span class="font-mono text-sm font-bold text-[#111827]">${esc(b.orderCode)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${statusBadgeColor(b.status)}">${esc(b.status)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-700">${esc(b.mode)}</span>
               </div>
-              <p class="text-xs text-gray-500 mt-1">${b.addressSnapshot}</p>
-              <p class="text-xs text-gray-700 mt-1"><b>Tasks:</b> ${tasksList} (${b.durationCode})</p>
+              <p class="text-xs text-gray-500 mt-1">${esc(b.addressSnapshot)}</p>
+              <p class="text-xs text-gray-700 mt-1"><b>Tasks:</b> ${esc(tasksList)} (${esc(b.durationCode)})</p>
             </div>
             <div class="text-right">
               <p class="text-lg font-extrabold text-[#111827]">${fmtRs(b.totalPkr)}</p>
-              <p class="text-[11px] text-gray-500">COD (${b.payment?.status || 'PENDING'})</p>
-              <p class="text-xs font-mono font-bold text-[#D52A63] mt-1">PIN: ${b.safetyPin}</p>
+              <p class="text-[11px] text-gray-500">COD (${esc(b.payment?.status || 'PENDING')})</p>
+              <p class="text-xs font-mono font-bold text-[#D52A63] mt-1">PIN: ${esc(b.safetyPin)}</p>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#e5e7eb] text-xs">
             <div>
-              ${b.pro ? `<span class="font-semibold text-[#111827]">Pro: ${b.pro.fullName}</span> · <span class="text-[#2AB9D5] font-semibold">${Number(b.pro.ratingAvg).toFixed(2)} ★</span>` : '<span class="text-gray-500">Pro assignment pending</span>'}
+              ${b.pro ? `<span class="font-semibold text-[#111827]">Pro: ${esc(b.pro.fullName)}</span> · <span class="text-[#2AB9D5] font-semibold">${Number(b.pro.ratingAvg).toFixed(2)} ★</span>` : '<span class="text-gray-500">Pro assignment pending</span>'}
             </div>
-            <div class="flex items-center gap-2">
-              <a href="/" class="px-3 py-1.5 rounded-lg border border-[#e5e7eb] hover:border-[#D52A63] font-semibold">Book Again</a>
-              ${canCancel ? `<button type="button" data-cancel="${b.orderCode}" class="px-3 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 font-semibold">Cancel</button>` : ''}
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-book-again="${esc(b.id)}" class="px-3.5 py-1.5 rounded-full bg-[#D52A63] text-white hover:opacity-95 font-bold">↻ Book Again</button>
+              ${canCancel ? `<button type="button" data-cancel="${esc(b.orderCode)}" class="px-3 py-1.5 rounded-full border border-red-200 text-red-600 hover:bg-red-50 font-semibold">Cancel</button>` : ''}
             </div>
           </div>
 
           ${canReview ? `
-            <form class="review-submit-form pt-3 border-t border-[#e5e7eb] flex flex-col sm:flex-row gap-2" data-booking-id="${b.id}">
-              <select name="rating" class="text-xs p-2 rounded-lg border border-[#e5e7eb]">
+            <form class="review-submit-form pt-3 border-t border-[#e5e7eb] flex flex-col sm:flex-row gap-2" data-booking-id="${esc(b.id)}" data-society="${esc(b.society?.name || 'Lahore')}">
+              <select name="rating" class="text-xs p-2 rounded-lg border border-[#e5e7eb] bg-white">
                 <option value="5">5 ★ Excellent</option>
                 <option value="4">4 ★ Good</option>
                 <option value="3">3 ★ Okay</option>
               </select>
-              <input type="text" name="comment" placeholder="Share how your Home Keepr Pro did..." required class="flex-1 text-xs p-2 rounded-lg border border-[#e5e7eb]">
-              <button type="submit" class="px-4 py-2 rounded-lg bg-[#D52A63] text-white text-xs font-bold">Submit Review</button>
+              <input type="text" name="comment" placeholder="Share how your Home Keepr Pro did..." required minlength="5" class="flex-1 text-xs p-2 rounded-lg border border-[#e5e7eb]">
+              <button type="submit" class="px-4 py-2 rounded-lg bg-[#111827] hover:bg-[#D52A63] text-white text-xs font-bold transition-colors">Submit Review</button>
             </form>
-          ` : b.review ? `<p class="text-xs text-emerald-700 pt-2 border-t border-[#e5e7eb]">✓ Reviewed (${b.review.rating} ★): "${b.review.comment}"</p>` : ''}
+          ` : b.review ? `<p class="text-xs text-emerald-700 pt-2 border-t border-[#e5e7eb]">✓ Reviewed (${b.review.rating} ★): "${esc(b.review.comment)}"</p>` : ''}
         </div>
       `;
     }).join('');
+
+    wrap.querySelectorAll('[data-book-again]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const b = bookingsCache.find((item) => item.id === btn.getAttribute('data-book-again'));
+        openBookingModal(b || null);
+      });
+    });
 
     wrap.querySelectorAll('[data-cancel]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const code = btn.getAttribute('data-cancel');
         await fetch(`/api/bookings/${encodeURIComponent(code)}/cancel`, { method: 'PATCH', credentials: 'include' });
+        showToast('Booking cancelled');
         loadBookings();
       });
     });
@@ -141,15 +230,22 @@ document.addEventListener('DOMContentLoaded', async () => {
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const bookingId = form.getAttribute('data-booking-id');
+        const cityLabel = form.getAttribute('data-society') || 'Lahore';
         const rating = form.querySelector('[name="rating"]').value;
         const comment = form.querySelector('[name="comment"]').value;
-        await fetch('/api/reviews', {
+        const resp = await fetch('/api/reviews', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          body: JSON.stringify({ bookingId, rating, comment }),
+          body: JSON.stringify({ bookingId, rating, comment, cityLabel }),
         });
-        loadBookings();
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          showToast(data.error || 'Failed to submit review', true);
+          return;
+        }
+        showToast('Review submitted!');
+        await Promise.all([loadBookings(), loadMyReviews()]);
       });
     });
   }
@@ -167,16 +263,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="bg-white border border-[#e5e7eb] rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
           <div>
             <div class="flex items-center gap-2">
-              <span class="font-bold text-sm text-[#111827]">${b.orderCode} · ${b.durationCode}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#2AB9D5]/10 text-[#2AB9D5]">${rp.planStatus}</span>
+              <span class="font-bold text-sm text-[#111827]">${esc(b.orderCode)} · ${esc(b.durationCode)}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#2AB9D5]/10 text-[#0f7488]">${esc(rp.planStatus)}</span>
             </div>
-            <p class="text-xs text-gray-600 mt-1">Days: ${(rp.daysOfWeek || []).join(', ')} at ${rp.startTime} · ${rp.visitsCompleted}/${rp.totalVisits} visits</p>
-            <p class="text-xs text-gray-500 mt-0.5">${b.addressSnapshot}</p>
+            <p class="text-xs text-gray-600 mt-1">Days: ${esc((rp.daysOfWeek || []).join(', '))} at ${esc(rp.startTime)} · ${rp.visitsCompleted}/${rp.totalVisits} visits</p>
+            <p class="text-xs text-gray-500 mt-0.5">${esc(b.addressSnapshot)}</p>
           </div>
           <div class="flex gap-2">
-            ${rp.planStatus === 'ACTIVE' ? `<button type="button" data-rec="${rp.id}" data-status="PAUSED" class="px-3 py-1.5 rounded-lg border border-[#e5e7eb] text-xs font-semibold">Pause</button>` : ''}
-            ${rp.planStatus === 'PAUSED' ? `<button type="button" data-rec="${rp.id}" data-status="ACTIVE" class="px-3 py-1.5 rounded-lg bg-[#D52A63] text-white text-xs font-semibold">Resume</button>` : ''}
-            ${rp.planStatus !== 'CANCELLED' ? `<button type="button" data-rec="${rp.id}" data-status="CANCELLED" class="px-3 py-1.5 rounded-lg border border-red-200 text-red-600 text-xs font-semibold">Cancel Plan</button>` : ''}
+            ${rp.planStatus === 'ACTIVE' ? `<button type="button" data-rec="${esc(rp.id)}" data-status="PAUSED" class="px-3 py-1.5 rounded-lg border border-[#e5e7eb] text-xs font-semibold">Pause</button>` : ''}
+            ${rp.planStatus === 'PAUSED' ? `<button type="button" data-rec="${esc(rp.id)}" data-status="ACTIVE" class="px-3 py-1.5 rounded-lg bg-[#D52A63] text-white text-xs font-semibold">Resume</button>` : ''}
+            ${rp.planStatus !== 'CANCELLED' ? `<button type="button" data-rec="${esc(rp.id)}" data-status="CANCELLED" class="px-3 py-1.5 rounded-lg border border-red-200 text-red-600 text-xs font-semibold">Cancel Plan</button>` : ''}
           </div>
         </div>
       `;
@@ -190,6 +286,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           credentials: 'include',
           body: JSON.stringify({ planStatus: btn.getAttribute('data-status') }),
         });
+        showToast('Recurring plan updated');
         loadBookings();
       });
     });
@@ -208,29 +305,365 @@ document.addEventListener('DOMContentLoaded', async () => {
     list.innerHTML = items.map((a) => `
       <div class="bg-white border border-[#e5e7eb] rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
         <div>
-          <span class="text-xs font-bold text-[#D52A63] uppercase">${a.label} ${a.isDefault ? '· Default' : ''}</span>
-          <p class="text-sm font-semibold text-[#111827]">${a.houseStreet}</p>
-          <p class="text-xs text-gray-500">${a.society?.name || ''}, Lahore</p>
+          <span class="text-xs font-bold text-[#D52A63] uppercase">${esc(a.label)} ${a.isDefault ? '· Default' : ''}</span>
+          <p class="text-sm font-semibold text-[#111827]">${esc(a.houseStreet)}</p>
+          <p class="text-xs text-gray-500">${esc(a.society?.name || '')}, Lahore</p>
         </div>
-        <button type="button" data-del-addr="${a.id}" class="text-xs text-red-600 font-semibold hover:underline">Delete</button>
+        <button type="button" data-del-addr="${esc(a.id)}" class="text-xs text-red-600 font-semibold hover:underline">Delete</button>
       </div>
     `).join('');
     list.querySelectorAll('[data-del-addr]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         await fetch(`/api/account/addresses/${btn.getAttribute('data-del-addr')}`, { method: 'DELETE', credentials: 'include' });
+        showToast('Address deleted');
         loadAddresses();
       });
     });
   }
 
-  document.getElementById('acctPhoneForm').addEventListener('submit', async (e) => {
+  // --- Edit Profile Modal (Name, Phone, Avatar) ---
+  const profileModal = document.getElementById('acctProfileModal');
+  document.getElementById('openEditProfileBtn')?.addEventListener('click', () => {
+    if (!currentUser) return;
+    document.getElementById('editProfileName').value = currentUser.name || '';
+    document.getElementById('editProfilePhone').value = currentUser.phone || '';
+    document.getElementById('editProfileAvatarUrl').value = currentUser.avatarUrl || '';
+    document.getElementById('editProfilePreview').src = currentUser.avatarUrl || '/brand/Character.png';
+    document.getElementById('editAvatarStatus').textContent = '';
+    profileModal.classList.add('open');
+  });
+  document.getElementById('closeProfileModal')?.addEventListener('click', () => profileModal.classList.remove('open'));
+  profileModal?.addEventListener('click', (e) => { if (e.target === profileModal) profileModal.classList.remove('open'); });
+
+  document.getElementById('editAvatarFile')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const statusEl = document.getElementById('editAvatarStatus');
+    statusEl.textContent = 'Uploading photo...';
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      const resp = await fetch('/api/account/avatar', { method: 'POST', credentials: 'include', body: fd });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Upload failed');
+      document.getElementById('editProfileAvatarUrl').value = data.url;
+      document.getElementById('editProfilePreview').src = data.url;
+      currentUser = data.user;
+      renderProfileBanner();
+      statusEl.textContent = 'Photo uploaded!';
+    } catch (err) {
+      statusEl.textContent = err.message;
+    }
+  });
+
+  document.getElementById('acctProfileForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    await fetch('/api/auth/phone', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({ phone: document.getElementById('acctPhoneInput').value }),
+    const btn = document.getElementById('saveProfileBtn');
+    btn.disabled = true;
+    try {
+      const resp = await fetch('/api/auth/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          name: document.getElementById('editProfileName').value.trim(),
+          phone: document.getElementById('editProfilePhone').value.trim(),
+          avatarUrl: document.getElementById('editProfileAvatarUrl').value.trim(),
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Failed to update profile');
+      currentUser = data.user;
+      renderProfileBanner();
+      profileModal.classList.remove('open');
+      showToast('Profile updated!');
+    } catch (err) {
+      showToast(err.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // --- Direct Book Again / New Booking Modal ---
+  const bkModal = document.getElementById('acctBookingModal');
+  document.getElementById('openNewBookingBtn')?.addEventListener('click', () => openBookingModal(null));
+  document.getElementById('closeAcctBookingModal')?.addEventListener('click', () => bkModal.classList.remove('open'));
+  bkModal?.addEventListener('click', (e) => { if (e.target === bkModal) bkModal.classList.remove('open'); });
+
+  function getBkPlan() {
+    const plans = catalogCache.durationPlans || [];
+    return plans.find((p) => p.code === bkState.durationCode) || plans[1] || plans[0] || { code: '1h', label: '1 hr', pricePkr: 750 };
+  }
+
+  function updateAcctBkPrice() {
+    const plan = getBkPlan();
+    let visits = 1;
+    if (bkState.mode === 'RECURRING') {
+      const s = new Date(document.getElementById('acctRecStart').value || Date.now());
+      const e = new Date(document.getElementById('acctRecEnd').value || Date.now());
+      const activeDays = new Set(Array.from(document.querySelectorAll('.acct-rec-day[data-active="true"]')).map((b) => b.dataset.day));
+      const dayNames = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+      let cnt = 0;
+      const cur = new Date(s);
+      for (let i = 0; i < 180 && cur <= e; i++) {
+        if (activeDays.has(dayNames[cur.getDay()])) cnt++;
+        cur.setDate(cur.getDate() + 1);
+      }
+      visits = Math.max(1, cnt);
+    }
+    const subtotal = plan.pricePkr * visits;
+    const total = Math.max(0, subtotal - Math.min(bkState.discountPkr || 0, subtotal));
+    document.getElementById('acctBkTotalPrice').textContent = fmtRs(total);
+    document.getElementById('acctBkConfirmBtn').textContent = `Confirm Booking · ${fmtRs(total)} (COD)`;
+  }
+
+  function setAcctBkMode(mode) {
+    bkState.mode = mode;
+    document.querySelectorAll('.acct-bk-mode').forEach((btn) => {
+      const active = btn.dataset.bkMode === mode;
+      btn.className = active
+        ? 'acct-bk-mode py-2 rounded-full text-xs font-bold bg-[#111827] text-white shadow-sm'
+        : 'acct-bk-mode py-2 rounded-full text-xs font-bold text-gray-600';
     });
+    document.getElementById('acctScheduleWrap').classList.toggle('hidden', mode !== 'SCHEDULED');
+    document.getElementById('acctRecurringWrap').classList.toggle('hidden', mode !== 'RECURRING');
+    updateAcctBkPrice();
+  }
+
+  function renderAcctDurationPills() {
+    const grid = document.getElementById('acctDurationGrid');
+    const plans = catalogCache.durationPlans || [];
+    grid.innerHTML = plans.map((p) => {
+      const active = p.code === bkState.durationCode;
+      return `
+        <button type="button" class="duration-pill ${active ? 'active-pill' : ''}" data-code="${esc(p.code)}">
+          <span class="text-xs font-bold ${active ? 'text-[#D52A63]' : 'text-[#111827]'}">${esc(p.label)}</span>
+          <span class="pill-price text-[11px] font-bold ${active ? 'text-[#D52A63]' : 'text-[#111827]'}">${fmtRs(p.pricePkr)}</span>
+        </button>
+      `;
+    }).join('');
+    grid.querySelectorAll('button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        bkState.durationCode = btn.dataset.code;
+        renderAcctDurationPills();
+        updateAcctBkPrice();
+      });
+    });
+  }
+
+  function renderAcctServicesCheckboxes() {
+    const grid = document.getElementById('acctServicesGrid');
+    const services = catalogCache.services || [];
+    grid.innerHTML = services.map((s) => {
+      const checked = bkState.selectedTasks.has(s.name);
+      return `
+        <label class="flex items-center gap-2 p-2 rounded-lg border border-[#e5e7eb] hover:bg-[#f9fafb] cursor-pointer">
+          <input type="checkbox" value="${esc(s.name)}" data-mins="${s.estimatedMinutes || 25}" class="acct-svc-cb accent-[#D52A63]" ${checked ? 'checked' : ''}>
+          <span class="truncate text-[#111827]">${esc(s.name)}</span>
+        </label>
+      `;
+    }).join('');
+
+    const recalcMins = () => {
+      let mins = 0;
+      grid.querySelectorAll('.acct-svc-cb:checked').forEach((cb) => { mins += Number(cb.dataset.mins || 25); });
+      document.getElementById('acctEstTimeHint').textContent = mins ? `Est. tasks: ~${mins} mins` : 'Select tasks';
+    };
+    recalcMins();
+    grid.querySelectorAll('.acct-svc-cb').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        if (cb.checked) bkState.selectedTasks.add(cb.value);
+        else bkState.selectedTasks.delete(cb.value);
+        recalcMins();
+      });
+    });
+  }
+
+  function openBookingModal(sourceBooking) {
+    document.getElementById('acctBkError').classList.add('hidden');
+    document.getElementById('acctCouponFeedback').classList.add('hidden');
+    bkState.couponCode = null;
+    bkState.discountPkr = 0;
+    document.getElementById('acctCouponInput').value = '';
+
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const plus30Iso = new Date(Date.now() + 29 * 86400000).toISOString().slice(0, 10);
+    document.getElementById('acctSchDate').value = todayIso;
+    document.getElementById('acctRecStart').value = todayIso;
+    document.getElementById('acctRecEnd').value = plus30Iso;
+
+    if (sourceBooking) {
+      document.getElementById('acctBookingModalTitle').textContent = `Book Again (${sourceBooking.orderCode})`;
+      bkState.durationCode = sourceBooking.durationCode || '1h';
+      const taskNames = (sourceBooking.tasks || []).map((t) => t.serviceName).filter(Boolean);
+      bkState.selectedTasks = new Set(taskNames.length ? taskNames : ['Hourly bookings']);
+      setAcctBkMode(sourceBooking.mode || 'INSTANT');
+      document.getElementById('acctBkSociety').value = sourceBooking.societyId || '';
+      const rawAddr = String(sourceBooking.addressSnapshot || '').split(',')[0] || '';
+      document.getElementById('acctBkAddress').value = rawAddr;
+      document.getElementById('acctBkName').value = sourceBooking.customerName || currentUser?.name || '';
+      document.getElementById('acctBkPhone').value = sourceBooking.customerPhone || currentUser?.phone || '';
+    } else {
+      document.getElementById('acctBookingModalTitle').textContent = 'Book House Help';
+      bkState.durationCode = '1h';
+      bkState.selectedTasks = new Set(['Hourly bookings']);
+      setAcctBkMode('INSTANT');
+      document.getElementById('acctBkName').value = currentUser?.name || '';
+      document.getElementById('acctBkPhone').value = currentUser?.phone || '';
+    }
+
+    renderAcctDurationPills();
+    renderAcctServicesCheckboxes();
+    updateAcctBkPrice();
+    bkModal.classList.add('open');
+  }
+
+  document.querySelectorAll('.acct-bk-mode').forEach((btn) => {
+    btn.addEventListener('click', () => setAcctBkMode(btn.dataset.bkMode));
+  });
+  document.querySelectorAll('.acct-rec-day').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const on = btn.dataset.active === 'true';
+      btn.dataset.active = on ? 'false' : 'true';
+      btn.classList.toggle('bg-[#D52A63]', !on);
+      btn.classList.toggle('text-white', !on);
+      btn.classList.toggle('border-[#D52A63]', !on);
+      btn.classList.toggle('bg-white', on);
+      updateAcctBkPrice();
+    });
+  });
+
+  document.getElementById('acctApplyCouponBtn')?.addEventListener('click', async () => {
+    const code = document.getElementById('acctCouponInput').value.trim();
+    const fb = document.getElementById('acctCouponFeedback');
+    if (!code) return;
+    const plan = getBkPlan();
+    const resp = await fetch('/api/coupons/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, subtotalPkr: plan.pricePkr }),
+    });
+    const d = await resp.json();
+    fb.classList.remove('hidden');
+    if (resp.ok && d.valid) {
+      bkState.couponCode = d.coupon.code;
+      bkState.discountPkr = d.discountPkr;
+      fb.textContent = `${d.coupon.code} applied! Saving ${fmtRs(d.discountPkr)}`;
+      fb.className = 'text-[11px] font-semibold text-emerald-700';
+    } else {
+      bkState.couponCode = null;
+      bkState.discountPkr = 0;
+      fb.textContent = d.error || 'Invalid coupon';
+      fb.className = 'text-[11px] font-semibold text-red-600';
+    }
+    updateAcctBkPrice();
+  });
+
+  document.getElementById('acctBookingForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('acctBkError');
+    errEl.classList.add('hidden');
+    const tasks = Array.from(bkState.selectedTasks);
+    if (!tasks.length) {
+      errEl.textContent = 'Please select at least one chore.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    const payload = {
+      durationCode: bkState.durationCode,
+      tasks,
+      mode: bkState.mode,
+      societyId: document.getElementById('acctBkSociety').value,
+      addressSnapshot: document.getElementById('acctBkAddress').value.trim(),
+      customerName: document.getElementById('acctBkName').value.trim(),
+      customerPhone: document.getElementById('acctBkPhone').value.trim(),
+      couponCode: bkState.couponCode,
+    };
+
+    if (bkState.mode === 'SCHEDULED') {
+      payload.scheduledFor = `${document.getElementById('acctSchDate').value}T${document.getElementById('acctSchTime').value}:00`;
+    }
+    if (bkState.mode === 'RECURRING') {
+      payload.recurring = {
+        daysOfWeek: Array.from(document.querySelectorAll('.acct-rec-day[data-active="true"]')).map((b) => b.dataset.day),
+        startDate: document.getElementById('acctRecStart').value,
+        endDate: document.getElementById('acctRecEnd').value,
+        startTime: document.getElementById('acctRecTime').value,
+      };
+    }
+
+    const btn = document.getElementById('acctBkConfirmBtn');
+    btn.disabled = true;
+    try {
+      const resp = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload),
+      });
+      const d = await resp.json();
+      if (!resp.ok) throw new Error(d.error || 'Booking failed');
+      bkModal.classList.remove('open');
+      showToast(`Confirmed ${d.booking.orderCode} · PIN ${d.booking.safetyPin}`);
+      await loadBookings();
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // --- Tab Switching & Review Quick Button ---
+  function switchAccountTab(tab) {
+    document.querySelectorAll('.acct-tab').forEach((b) => {
+      const active = b.getAttribute('data-tab') === tab;
+      b.className = active
+        ? 'acct-tab px-4 py-2 rounded-full text-xs font-bold bg-[#D52A63] text-white'
+        : 'acct-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700';
+    });
+    document.getElementById('tabBookings').classList.toggle('hidden', tab !== 'bookings');
+    document.getElementById('tabRecurring').classList.toggle('hidden', tab !== 'recurring');
+    document.getElementById('tabAddresses').classList.toggle('hidden', tab !== 'addresses');
+    document.getElementById('tabReviews').classList.toggle('hidden', tab !== 'reviews');
+  }
+
+  document.querySelectorAll('.acct-tab').forEach((btn) => {
+    btn.addEventListener('click', () => switchAccountTab(btn.getAttribute('data-tab')));
+  });
+
+  document.getElementById('openWriteReviewBtn')?.addEventListener('click', () => {
+    switchAccountTab('reviews');
+    document.getElementById('revComment')?.focus();
+  });
+
+  document.getElementById('acctReviewForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('revSubmitBtn');
+    btn.disabled = true;
+    try {
+      const resp = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          bookingId: document.getElementById('revBookingId').value || null,
+          rating: Number(document.getElementById('revRating').value),
+          cityLabel: document.getElementById('revCityLabel').value.trim() || 'Lahore',
+          comment: document.getElementById('revComment').value.trim(),
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Failed to submit review');
+      document.getElementById('revComment').value = '';
+      showToast('Review submitted for verification!');
+      await Promise.all([loadBookings(), loadMyReviews()]);
+    } catch (err) {
+      showToast(err.message, true);
+    } finally {
+      btn.disabled = false;
+    }
   });
 
   document.getElementById('addAddressForm').addEventListener('submit', async (e) => {
@@ -247,20 +680,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       }),
     });
     document.getElementById('addrStreet').value = '';
+    showToast('Address saved');
     loadAddresses();
-  });
-
-  document.querySelectorAll('.acct-tab').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.acct-tab').forEach((b) => {
-        b.className = 'acct-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700';
-      });
-      btn.className = 'acct-tab px-4 py-2 rounded-full text-xs font-bold bg-[#D52A63] text-white';
-      const tab = btn.getAttribute('data-tab');
-      document.getElementById('tabBookings').classList.toggle('hidden', tab !== 'bookings');
-      document.getElementById('tabRecurring').classList.toggle('hidden', tab !== 'recurring');
-      document.getElementById('tabAddresses').classList.toggle('hidden', tab !== 'addresses');
-    });
   });
 
   init();

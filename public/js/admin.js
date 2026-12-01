@@ -94,10 +94,16 @@
       const hdr = document.getElementById('adminHeaderUser');
       if (hdr) {
         hdr.innerHTML = `
-          <span class="hidden md:inline text-xs font-semibold text-gray-700">${esc(me.user.name)}</span>
+          <button type="button" id="headerAdminProfileBtn" class="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#e5e7eb] hover:border-[#D52A63] text-xs font-semibold text-gray-700 bg-white">
+            <img src="${esc(me.user.avatarUrl || '/brand/Character.png')}" alt="" class="w-5 h-5 rounded-full object-cover">
+            <span>${esc(me.user.name)}</span>
+          </button>
           <button type="button" id="adminLogoutBtn" class="px-3 py-1.5 rounded-full border border-[#e5e7eb] text-xs font-bold text-gray-700 hover:border-[#D52A63] hover:text-[#D52A63]">Sign out</button>
         `;
         document.getElementById('adminLogoutBtn')?.addEventListener('click', logout);
+        document.getElementById('headerAdminProfileBtn')?.addEventListener('click', () => {
+          if (me.isAdmin) switchTab('admins');
+        });
       }
 
       if (!me.isAdmin) {
@@ -134,6 +140,32 @@
 
     document.getElementById('createProForm')?.addEventListener('submit', handleCreatePro);
     document.getElementById('createCouponForm')?.addEventListener('submit', handleCreateCoupon);
+    document.getElementById('myAdminProfileForm')?.addEventListener('submit', handleSaveMyAdminProfile);
+    document.getElementById('createAdminForm')?.addEventListener('submit', handleCreateAdmin);
+
+    document.getElementById('myAdminAvatarFile')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        const res = await fetch('/api/account/avatar', { method: 'POST', credentials: 'same-origin', body: fd });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error || 'Upload failed');
+        document.getElementById('myAdminAvatarUrl').value = d.url;
+        document.getElementById('myAdminAvatarPreview').src = d.url;
+        STATE.user = d.user;
+        showToast('Admin profile photo updated');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    const proDetailModal = document.getElementById('proDetailModal');
+    document.getElementById('closeProDetailModal')?.addEventListener('click', () => proDetailModal?.classList.remove('open'));
+    proDetailModal?.addEventListener('click', (e) => {
+      if (e.target === proDetailModal) proDetailModal.classList.remove('open');
+    });
 
     document.querySelectorAll('.blob-upload-input').forEach((input) => {
       input.addEventListener('change', async (e) => {
@@ -145,7 +177,7 @@
           const url = await uploadToBlob(file, folder);
           const targetInput = document.getElementById(targetId);
           if (targetInput) targetInput.value = url;
-          showToast('Uploaded to Vercel Blob');
+          showToast('File uploaded successfully');
         } catch (err) {
           showToast(err.message, true);
         }
@@ -163,7 +195,7 @@
       body: fd,
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || 'Blob upload failed');
+    if (!res.ok) throw new Error(data.error || 'Upload failed');
     return data.url;
   }
 
@@ -184,6 +216,7 @@
     if (tab === 'coupons') await loadCoupons();
     if (tab === 'societies') await Promise.all([loadLocalityRequests(), loadSocieties()]);
     if (tab === 'reviews') await loadReviews();
+    if (tab === 'admins') await loadAdminsTab();
   }
 
   async function loadAllCore(showNotice) {
@@ -336,24 +369,27 @@
       const availOpts = AVAIL_OPTIONS.map((a) => `<option value="${a}" ${p.availability === a ? 'selected' : ''}>${a}</option>`).join('');
 
       return `
-        <article class="bg-white border border-[#e5e7eb] rounded-2xl p-4 shadow-sm space-y-3">
+        <article class="pro-card bg-white border border-[#e5e7eb] hover:border-[#D52A63] rounded-2xl p-4 shadow-sm space-y-3 transition-colors cursor-pointer" data-pro-card="${esc(p.id)}">
           <div class="flex items-start gap-3">
             <img src="${esc(p.photoUrl || '/brand/Character.png')}" alt="${esc(p.fullName)}" class="w-12 h-12 rounded-full object-cover border border-[#e5e7eb] shrink-0">
             <div class="min-w-0 flex-1">
               <h3 class="text-sm font-extrabold text-[#111827] truncate">${esc(p.fullName)}</h3>
               <p class="text-xs text-gray-500">${esc(p.phone)}</p>
-              <p class="text-[11px] text-gray-400">CNIC: ${esc(p.cnicNumber)} • ${esc(p.society ? p.society.name : 'All Lahore')}</p>
+              <p class="text-[11px] text-gray-400">CNIC: ${esc(p.cnicNumber || 'Not added')} • ${esc(p.society ? p.society.name : 'All Lahore')}</p>
             </div>
             <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${statusBadgeClass(p.availability)}">${esc(p.availability)}</span>
           </div>
 
-          <div class="flex flex-wrap gap-2 text-[11px]">
-            <span class="px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-semibold">★ ${Number(p.ratingAvg || 5).toFixed(1)} (${p.jobsCompleted || 0} jobs)</span>
-            ${p.cnicDocUrl ? `<a href="${esc(p.cnicDocUrl)}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-[#2AB9D5]/10 text-[#0f7488] font-bold hover:underline">CNIC Doc ↗</a>` : ''}
-            ${p.policeDocUrl ? `<a href="${esc(p.policeDocUrl)}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-[#D52A63]/10 text-[#D52A63] font-bold hover:underline">Police Doc ↗</a>` : ''}
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-semibold">★ ${Number(p.ratingAvg || 5).toFixed(1)} (${p.jobsCompleted || 0} jobs)</span>
+              ${p.cnicDocUrl ? `<span class="px-2 py-0.5 rounded bg-[#2AB9D5]/10 text-[#0f7488] font-bold">CNIC ✓</span>` : '<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700">No CNIC</span>'}
+              ${p.policeDocUrl ? `<span class="px-2 py-0.5 rounded bg-[#D52A63]/10 text-[#D52A63] font-bold">Police ✓</span>` : '<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700">No Police</span>'}
+            </div>
+            <button type="button" data-open-pro="${esc(p.id)}" class="text-xs font-bold text-[#D52A63] hover:underline">View Details →</button>
           </div>
 
-          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[#e5e7eb]">
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[#e5e7eb]" onclick="event.stopPropagation()">
             <div>
               <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Verification</label>
               <select data-pro-field="verificationStatus" data-id="${esc(p.id)}" class="pro-patch w-full text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-[#e5e7eb] bg-white">
@@ -370,6 +406,13 @@
         </article>
       `;
     }).join('');
+
+    list.querySelectorAll('.pro-card').forEach((card) => {
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('select') || e.target.closest('a')) return;
+        openProDetailModal(card.dataset.proCard);
+      });
+    });
 
     list.querySelectorAll('.pro-patch').forEach((sel) => {
       sel.addEventListener('change', async () => {
@@ -581,7 +624,7 @@
           <p class="text-[11px] text-gray-500">${esc(s.zone)} • ${esc(s.city)}</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <label class="cursor-pointer px-2 py-1 rounded-lg border border-[#e5e7eb] bg-white text-[10px] font-bold hover:border-[#2AB9D5]" title="Upload logo to Vercel Blob">
+          <label class="cursor-pointer px-2 py-1 rounded-lg border border-[#e5e7eb] bg-white text-[10px] font-bold hover:border-[#2AB9D5]" title="Upload society logo">
             Logo ⬆
             <input type="file" accept="image/*" class="hidden soc-logo-upload" data-id="${esc(s.id)}">
           </label>
@@ -617,7 +660,7 @@
             method: 'PATCH',
             body: JSON.stringify({ logoUrl: url }),
           });
-          showToast('Society logo uploaded to Blob');
+          showToast('Society logo uploaded');
           await loadSocieties();
         } catch (err) {
           showToast(err.message, true);
@@ -699,6 +742,284 @@
         }
       });
     });
+  }
+
+  function renderDocPreview(label, url) {
+    if (!url) {
+      return `
+        <div class="p-3 rounded-xl border border-dashed border-gray-300 bg-gray-50 text-center text-[11px] text-gray-400">
+          ${esc(label)}: Not uploaded yet
+        </div>`;
+    }
+    const isPdf = /\.pdf(\?|$)/i.test(url);
+    return `
+      <div class="p-3 rounded-xl border border-[#e5e7eb] bg-[#f9fafb] space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-[#111827]">${esc(label)}</span>
+          <a href="${esc(url)}" target="_blank" rel="noopener" class="text-[11px] font-bold text-[#D52A63] hover:underline">Open Full ↗</a>
+        </div>
+        ${isPdf
+          ? `<a href="${esc(url)}" target="_blank" rel="noopener" class="block py-6 rounded-lg bg-white border border-[#e5e7eb] text-center text-xs font-bold text-[#0f7488]">📄 View PDF Document ↗</a>`
+          : `<a href="${esc(url)}" target="_blank" rel="noopener" class="block"><img src="${esc(url)}" alt="${esc(label)}" class="w-full h-36 object-cover rounded-lg border border-[#e5e7eb] bg-white"></a>`}
+      </div>`;
+  }
+
+  async function openProDetailModal(proId) {
+    const modal = document.getElementById('proDetailModal');
+    const body = document.getElementById('proDetailBody');
+    if (!modal || !body) return;
+    body.innerHTML = '<p class="text-xs text-gray-500">Loading complete professional details...</p>';
+    modal.classList.add('open');
+
+    try {
+      const { professional: p } = await api(`/api/admin/professionals/${proId}`);
+      document.getElementById('proDetailAvatar').src = p.photoUrl || '/brand/Character.png';
+      document.getElementById('proDetailTitle').textContent = p.fullName;
+      document.getElementById('proDetailSub').textContent = `${p.phone} • CNIC: ${p.cnicNumber || 'N/A'} • ${p.society ? p.society.name : 'All Lahore'}`;
+
+      const socOpts = '<option value="">All Lahore</option>' +
+        STATE.societies.map((s) => `<option value="${esc(s.id)}" ${p.societyId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+
+      const recentJobsHtml = (p.bookings || []).length
+        ? p.bookings.map((b) => `
+          <div class="flex items-center justify-between text-xs p-2.5 rounded-xl bg-[#f9fafb] border border-[#e5e7eb]">
+            <div>
+              <span class="font-bold text-[#111827]">${esc(b.orderCode)}</span>
+              <span class="text-gray-500 ml-1">${esc(b.society ? b.society.name : '')} · ${new Date(b.createdAt).toLocaleDateString()}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-[#111827]">${formatPkr(b.totalPkr)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusBadgeClass(b.status)}">${esc(b.status)}</span>
+            </div>
+          </div>
+        `).join('')
+        : '<p class="text-xs text-gray-400">No bookings assigned yet.</p>';
+
+      body.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+          <div class="p-3 rounded-xl bg-[#f9fafb] border border-[#e5e7eb]">
+            <p class="text-[10px] font-bold uppercase text-gray-400">Status</p>
+            <p class="text-xs font-extrabold text-[#111827] mt-0.5">${esc(p.verificationStatus)}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-[#f9fafb] border border-[#e5e7eb]">
+            <p class="text-[10px] font-bold uppercase text-gray-400">Availability</p>
+            <p class="text-xs font-extrabold text-[#2AB9D5] mt-0.5">${esc(p.availability)}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-[#f9fafb] border border-[#e5e7eb]">
+            <p class="text-[10px] font-bold uppercase text-gray-400">Rating</p>
+            <p class="text-xs font-extrabold text-[#D52A63] mt-0.5">★ ${Number(p.ratingAvg || 5).toFixed(2)}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-[#f9fafb] border border-[#e5e7eb]">
+            <p class="text-[10px] font-bold uppercase text-gray-400">Bookings</p>
+            <p class="text-xs font-extrabold text-[#111827] mt-0.5">${p._count?.bookings || p.jobsCompleted || 0}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${renderDocPreview('CNIC Scan', p.cnicDocUrl)}
+          ${renderDocPreview('Police Verification Certificate', p.policeDocUrl)}
+        </div>
+
+        <form id="editProDetailForm" class="p-4 rounded-2xl border border-[#e5e7eb] bg-[#f9fafb] space-y-3">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#111827]">Edit Professional Details</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-gray-500 mb-1">Full Name</label>
+              <input type="text" name="fullName" value="${esc(p.fullName)}" required class="w-full text-xs px-3 py-2 rounded-xl border border-[#e5e7eb] bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-gray-500 mb-1">Phone</label>
+              <input type="text" name="phone" value="${esc(p.phone)}" required class="w-full text-xs px-3 py-2 rounded-xl border border-[#e5e7eb] bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-gray-500 mb-1">CNIC Number</label>
+              <input type="text" name="cnicNumber" value="${esc(p.cnicNumber || '')}" class="w-full text-xs px-3 py-2 rounded-xl border border-[#e5e7eb] bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-gray-500 mb-1">Primary Society</label>
+              <select name="societyId" class="w-full text-xs px-3 py-2 rounded-xl border border-[#e5e7eb] bg-white">${socOpts}</select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-gray-500 mb-1">Update Photo</label>
+              <input type="file" accept="image/*" data-edit-pro-upload="photoUrl" class="block w-full text-[11px] text-gray-500">
+              <input type="url" name="photoUrl" value="${esc(p.photoUrl || '')}" class="mt-1 w-full text-[11px] px-2 py-1 rounded-lg border border-[#e5e7eb] bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-gray-500 mb-1">Update CNIC Scan</label>
+              <input type="file" accept="image/*,.pdf" data-edit-pro-upload="cnicDocUrl" class="block w-full text-[11px] text-gray-500">
+              <input type="url" name="cnicDocUrl" value="${esc(p.cnicDocUrl || '')}" class="mt-1 w-full text-[11px] px-2 py-1 rounded-lg border border-[#e5e7eb] bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-gray-500 mb-1">Update Police Doc</label>
+              <input type="file" accept="image/*,.pdf" data-edit-pro-upload="policeDocUrl" class="block w-full text-[11px] text-gray-500">
+              <input type="url" name="policeDocUrl" value="${esc(p.policeDocUrl || '')}" class="mt-1 w-full text-[11px] px-2 py-1 rounded-lg border border-[#e5e7eb] bg-white">
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#D52A63] text-white text-xs font-bold hover:opacity-95">Save Complete Details</button>
+        </form>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#111827]">Recent Dispatches</h4>
+          ${recentJobsHtml}
+        </div>
+      `;
+
+      body.querySelectorAll('[data-edit-pro-upload]').forEach((inp) => {
+        inp.addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            const url = await uploadToBlob(file, 'professionals');
+            const field = body.querySelector(`[name="${inp.dataset.editProUpload}"]`);
+            if (field) field.value = url;
+            showToast('Document uploaded');
+          } catch (err) {
+            showToast(err.message, true);
+          }
+        });
+      });
+
+      document.getElementById('editProDetailForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        try {
+          await api(`/api/admin/professionals/${p.id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              fullName: form.fullName.value.trim(),
+              phone: form.phone.value.trim(),
+              cnicNumber: form.cnicNumber.value.trim() || null,
+              societyId: form.societyId.value || null,
+              photoUrl: form.photoUrl.value.trim() || null,
+              cnicDocUrl: form.cnicDocUrl.value.trim() || null,
+              policeDocUrl: form.policeDocUrl.value.trim() || null,
+            }),
+          });
+          showToast('Professional details updated');
+          await loadProfessionals();
+          await openProDetailModal(p.id);
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      });
+    } catch (err) {
+      body.innerHTML = `<p class="text-xs text-red-600 font-semibold">${esc(err.message)}</p>`;
+    }
+  }
+
+  async function loadAdminsTab() {
+    if (STATE.user) {
+      document.getElementById('myAdminName').value = STATE.user.name || '';
+      document.getElementById('myAdminEmail').value = STATE.user.email || '';
+      document.getElementById('myAdminPhone').value = STATE.user.phone || '';
+      document.getElementById('myAdminAvatarUrl').value = STATE.user.avatarUrl || '';
+      document.getElementById('myAdminAvatarPreview').src = STATE.user.avatarUrl || '/brand/Character.png';
+    }
+
+    const { admins } = await api('/api/admin/admins');
+    const list = document.getElementById('adminTeamList');
+    if (!list) return;
+
+    list.innerHTML = admins.map((a) => `
+      <form class="admin-team-form bg-white border border-[#e5e7eb] rounded-2xl p-4 shadow-sm space-y-3" data-id="${esc(a.id)}">
+        <div class="flex items-center gap-3">
+          <img src="${esc(a.avatarUrl || '/brand/Character.png')}" alt="${esc(a.name)}" class="w-12 h-12 rounded-full object-cover border border-[#e5e7eb] shrink-0">
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-extrabold text-[#111827] truncate">${esc(a.name)}</p>
+            <p class="text-[11px] text-gray-500 truncate">${esc(a.email)}</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${a.role === 'ADMIN' ? 'bg-[#D52A63]/10 text-[#D52A63]' : 'bg-[#2AB9D5]/10 text-[#0f7488]'}">${esc(a.role)}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Name</label>
+            <input type="text" name="name" value="${esc(a.name)}" class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#e5e7eb]">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Phone</label>
+            <input type="tel" name="phone" value="${esc(a.phone || '')}" placeholder="+92..." class="w-full text-xs px-2.5 py-1.5 rounded-xl border border-[#e5e7eb]">
+          </div>
+        </div>
+        <div class="flex items-center gap-2 pt-2 border-t border-[#e5e7eb]">
+          <select name="role" class="flex-1 text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-[#e5e7eb] bg-white">
+            <option value="ADMIN" ${a.role === 'ADMIN' ? 'selected' : ''}>ADMIN</option>
+            <option value="DISPATCHER" ${a.role === 'DISPATCHER' ? 'selected' : ''}>DISPATCHER</option>
+            <option value="CUSTOMER">REVOKE TO CUSTOMER</option>
+          </select>
+          <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-[#111827] hover:bg-[#D52A63] text-white text-xs font-bold transition-colors">Save</button>
+        </div>
+      </form>
+    `).join('');
+
+    list.querySelectorAll('.admin-team-form').forEach((form) => {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await api(`/api/admin/admins/${form.dataset.id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              name: form.name.value.trim(),
+              phone: form.phone.value.trim(),
+              role: form.role.value,
+            }),
+          });
+          showToast('Admin profile updated');
+          await loadAdminsTab();
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      });
+    });
+  }
+
+  async function handleSaveMyAdminProfile(e) {
+    e.preventDefault();
+    const btn = document.getElementById('saveMyAdminBtn');
+    btn.disabled = true;
+    try {
+      const data = await api('/api/auth/profile', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          name: document.getElementById('myAdminName').value.trim(),
+          phone: document.getElementById('myAdminPhone').value.trim(),
+          avatarUrl: document.getElementById('myAdminAvatarUrl').value.trim(),
+        }),
+      });
+      STATE.user = data.user;
+      showToast('Your admin profile is saved');
+      await loadAdminsTab();
+    } catch (err) {
+      showToast(err.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function handleCreateAdmin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('createAdminBtn');
+    btn.disabled = true;
+    try {
+      await api('/api/admin/admins', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: document.getElementById('newAdminName').value.trim(),
+          email: document.getElementById('newAdminEmail').value.trim(),
+          phone: document.getElementById('newAdminPhone').value.trim(),
+          role: document.getElementById('newAdminRole').value,
+          avatarUrl: document.getElementById('newAdminAvatarUrl').value.trim() || null,
+        }),
+      });
+      e.target.reset();
+      showToast('Admin team member saved');
+      await loadAdminsTab();
+    } catch (err) {
+      showToast(err.message, true);
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);

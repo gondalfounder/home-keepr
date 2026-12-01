@@ -1,8 +1,8 @@
 const express = require('express');
 const multer = require('multer');
-const { put } = require('@vercel/blob');
 const prisma = require('../lib/prisma');
 const { requireAdmin } = require('../middleware/auth');
+const { uploadBufferToBlob } = require('../lib/blob');
 
 const router = express.Router();
 const upload = multer({
@@ -173,30 +173,14 @@ router.patch('/bookings/:id/collect-cod', async (req, res) => {
   }
 });
 
-// 3. Vercel Blob Upload (Pro Photos, CNIC, Police Verification, Society Logos)
+// 3. Document & Photo Upload (Pro Photos, CNIC, Police Verification, Society Logos)
 router.post('/upload', upload.single('file'), async (req, res) => {
   try {
-    if (!process.env.BLOB_READ_WRITE_TOKEN) {
-      return res.status(500).json({ error: 'BLOB_READ_WRITE_TOKEN is not configured.' });
-    }
-    if (!req.file) {
-      return res.status(400).json({ error: 'Please select a file to upload.' });
-    }
-
-    const folder = String(req.body.folder || 'professionals').replace(/[^a-zA-Z0-9_-]/g, '');
-    const safeName = req.file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
-    const pathname = `${folder}/${Date.now()}-${safeName}`;
-
-    const blob = await put(pathname, req.file.buffer, {
-      access: 'public',
-      contentType: req.file.mimetype,
-      token: process.env.BLOB_READ_WRITE_TOKEN,
-    });
-
+    const blob = await uploadBufferToBlob(req.file, req.body.folder || 'professionals');
     res.json({ success: true, url: blob.url, pathname: blob.pathname });
   } catch (err) {
     console.error('POST /api/admin/upload error:', err);
-    res.status(500).json({ error: 'Vercel Blob upload failed: ' + err.message });
+    res.status(500).json({ error: 'Upload failed: ' + err.message });
   }
 });
 
@@ -210,6 +194,28 @@ router.get('/professionals', async (req, res) => {
     res.json({ professionals: pros });
   } catch (err) {
     res.status(500).json({ error: 'Failed to load professionals.' });
+  }
+});
+
+router.get('/professionals/:id', async (req, res) => {
+  try {
+    const pro = await prisma.professional.findUnique({
+      where: { id: req.params.id },
+      include: {
+        society: true,
+        _count: { select: { bookings: true, reviews: true } },
+        bookings: {
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+          include: { society: true, payment: true },
+        },
+      },
+    });
+    if (!pro) return res.status(404).json({ error: 'Professional not found.' });
+    res.json({ professional: pro });
+  } catch (err) {
+    console.error('GET /api/admin/professionals/:id error:', err);
+    res.status(500).json({ error: 'Failed to load professional details.' });
   }
 });
 
@@ -404,6 +410,80 @@ router.patch('/reviews/:id', async (req, res) => {
     res.json({ success: true, review });
   } catch (err) {
     res.status(500).json({ error: 'Failed to moderate review.' });
+  }
+});
+
+// 9. Admin Team & Complete Profile Management
+router.get('/admins', async (req, res) => {
+  try {
+    const admins = await prisma.user.findMany({
+      where: { role: { in: ['ADMIN', 'DISPATCHER'] } },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        phone: true,
+        avatarUrl: true,
+        role: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+    res.json({ admins });
+  } catch (err) {
+    console.error('GET /api/admin/admins error:', err);
+    res.status(500).json({ error: 'Failed to load admin profiles.' });
+  }
+});
+
+router.post('/admins', async (req, res) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const name = String(req.body.name || '').trim();
+    const phone = String(req.body.phone || '').trim() || null;
+    const avatarUrl = String(req.body.avatarUrl || '').trim() || null;
+    const role = ['ADMIN', 'DISPATCHER'].includes(String(req.body.role || '').toUpperCase())
+      ? String(req.body.role).toUpperCase()
+      : 'ADMIN';
+
+    if (!email || !email.includes('@') || name.length < 2) {
+      return res.status(400).json({ error: 'Valid email and full name are required.' });
+    }
+
+    const admin = await prisma.user.upsert({
+      where: { email },
+      update: { name, phone, ...(avatarUrl ? { avatarUrl } : {}), role },
+      create: { email, name, phone, avatarUrl, role },
+      select: { id: true, email: true, name: true, phone: true, avatarUrl: true, role: true, createdAt: true },
+    });
+    res.status(201).json({ success: true, admin });
+  } catch (err) {
+    console.error('POST /api/admin/admins error:', err);
+    res.status(500).json({ error: 'Failed to save admin profile.' });
+  }
+});
+
+router.patch('/admins/:id', async (req, res) => {
+  try {
+    const data = {};
+    if (req.body.name !== undefined) data.name = String(req.body.name).trim();
+    if (req.body.phone !== undefined) data.phone = String(req.body.phone || '').trim() || null;
+    if (req.body.email !== undefined) data.email = String(req.body.email).trim().toLowerCase();
+    if (req.body.avatarUrl !== undefined) data.avatarUrl = String(req.body.avatarUrl || '').trim() || null;
+    if (req.body.role !== undefined && ['ADMIN', 'DISPATCHER', 'CUSTOMER'].includes(String(req.body.role).toUpperCase())) {
+      data.role = String(req.body.role).toUpperCase();
+    }
+
+    const admin = await prisma.user.update({
+      where: { id: req.params.id },
+      data,
+      select: { id: true, email: true, name: true, phone: true, avatarUrl: true, role: true, createdAt: true },
+    });
+    res.json({ success: true, admin });
+  } catch (err) {
+    console.error('PATCH /api/admin/admins/:id error:', err);
+    res.status(500).json({ error: 'Failed to update admin details.' });
   }
 });
 

@@ -1,10 +1,50 @@
 const express = require('express');
+const multer = require('multer');
 const prisma = require('../lib/prisma');
 const { requireAuth } = require('../middleware/auth');
+const { uploadBufferToBlob } = require('../lib/blob');
 
 const router = express.Router();
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
 
 router.use(requireAuth);
+
+// Upload Profile Avatar Image (for both Customers and Admins)
+router.post('/avatar', upload.single('file'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'Please select an image file.' });
+    }
+    const blob = await uploadBufferToBlob(req.file, 'avatars');
+    const updated = await prisma.user.update({
+      where: { id: req.user.id },
+      data: { avatarUrl: blob.url },
+      select: { id: true, email: true, name: true, avatarUrl: true, phone: true, role: true },
+    });
+    res.json({ success: true, url: blob.url, user: updated });
+  } catch (err) {
+    console.error('POST /api/account/avatar error:', err);
+    res.status(500).json({ error: 'Avatar upload failed: ' + err.message });
+  }
+});
+
+// List Current User Reviews
+router.get('/reviews', async (req, res) => {
+  try {
+    const reviews = await prisma.review.findMany({
+      where: { userId: req.user.id },
+      include: { booking: { select: { orderCode: true } } },
+      orderBy: { createdAt: 'desc' },
+    });
+    res.json({ reviews });
+  } catch (err) {
+    console.error('GET /api/account/reviews error:', err);
+    res.status(500).json({ error: 'Failed to load reviews.' });
+  }
+});
 
 // List Saved Addresses
 router.get('/addresses', async (req, res) => {
