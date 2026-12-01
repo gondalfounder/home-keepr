@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 680" fill="none" class="w-full h-auto max-h-[640px] object-contain">
+  <defs>
+    <!-- Background Aura / Glow -->
+    <radialGradient id="pro-glow" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#D52A63" stop-opacity="0.16" />
+      <stop offset="70%" stop-color="#2AB9D5" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+    
+    <!-- Uniform Gradients -->
+    <linearGradient id="apron-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D52A63" />
+      <stop offset="100%" stop-color="#B81E52" />
+    </linearGradient>
+
+    <linearGradient id="cyan-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2AB9D5" />
+      <stop offset="100%" stop-color="#219CB5" />
+    </linearGradient>
+
+    <linearGradient id="skin-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E8B598" />
+      <stop offset="100%" stop-color="#D49A7B" />
+    </linearGradient>
+    
+    <filter id="soft-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#111827" flood-opacity="0.12" />
+    </filter>
+  </defs>
+
+  <!-- Ambient Light Circle Behind -->
+  <circle cx="270" cy="340" r="240" fill="url(#pro-glow)" />
+
+  <!-- Verification Floating Badge Top Left -->
+  <g transform="translate(40, 110)" filter="url(#soft-shadow)">
+    <rect width="180" height="52" rx="26" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5" />
+    <circle cx="26" cy="26" r="16" fill="#2AB9D5" fill-opacity="0.15" />
+    <path d="M20 26L24 30L32 21" stroke="#2AB9D5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="50" y="24" font-family="'Lexend', sans-serif" font-size="11" font-weight="700" fill="#111827">100% VERIFIED</text>
+    <text x="50" y="38" font-family="'Lexend', sans-serif" font-size="9.5" font-weight="500" fill="#6B7280">NADRA &amp; Police Cleared</text>
+  </g>
+
+  <!-- 15-Min Speed Floating Badge Top Right -->
+  <g transform="translate(330, 80)" filter="url(#soft-shadow)">
+    <rect width="165" height="52" rx="26" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5" />
+    <circle cx="26" cy="26" r="16" fill="#D52A63" fill-opacity="0.12" />
+    <!-- Lightning bolt -->
+    <path d="M27 16L21 27H26L25 36L32 25H27L29 16Z" fill="#D52A63" />
+    <text x="50" y="24" font-family="'Lexend', sans-serif" font-size="11" font-weight="700" fill="#111827">15-MIN ARRIVAL</text>
+    <text x="50" y="38" font-family="'Lexend', sans-serif" font-size="9.5" font-weight="500" fill="#6B7280">Lahore Micro-Pods</text>
+  </g>
+
+  <!-- Main Professional Helper Illustration -->
+  <g id="helper-character">
+    <!-- Hair (Back) -->
+    <path d="M210 160C170 160 160 250 170 330C180 370 210 390 220 390H320C330 390 360 370 370 330C380 250 370 160 330 160Z" fill="#241B19" />
+
+    <!-- Shoulders / Base Body Underneath -->
+    <path d="M140 500C140 430 180 390 220 380L270 395L320 380C360 390 400 430 400 500V680H140V500Z" fill="#F3F4F6" />
+
+    <!-- Professional Shirt (Collar) -->
+    <path d="M215 375L270 430L325 375L300 360L270 390L240 360L215 375Z" fill="#FFFFFF" />
+
+    <!-- Home Keepr Branded Apron / Uniform -->
+    <path d="M190 420L230 400H310L350 420L365 680H175L190 420Z" fill="url(#apron-grad)" />
+
+    <!-- Apron Neck Straps -->
+    <path d="M230 400L220 370M310 400L320 370" stroke="#B81E52" stroke-width="8" stroke-linecap="round" />
+
+    <!-- Home Keepr Chest Badge / Logo on Apron -->
+    <g transform="translate(230, 450)">
+      <rect width="80" height="26" rx="13" fill="#FFFFFF" />
+      <circle cx="16" cy="13" r="6" fill="#2AB9D5" />
+      <text x="28" y="17" font-family="'Urbanist', sans-serif" font-size="10.5" font-weight="800" fill="#111827">Home<tspan fill="#D52A63">Keepr</tspan></text>
+    </g>
+
+    <!-- Pocket with Cleaning Microfiber Cloth -->
+    <path d="M215 540H325V630C325 640 315 650 305 650H235C225 650 215 640 215 630V540Z" fill="#B81E52" opacity="0.6" />
+    <path d="M245 530L260 510L275 540Z" fill="#2AB9D5" />
+    <path d="M270 535L285 505L295 540Z" fill="#FFFFFF" opacity="0.9" />
+
+    <!-- Neck -->
+    <path d="M245 320V380C245 390 295 390 295 380V320H245Z" fill="url(#skin-grad)" />
+
+    <!-- Head / Face -->
+    <ellipse cx="270" cy="260" rx="60" ry="72" fill="url(#skin-grad)" />
+
+    <!-- Hair (Front / Bangs & Bun) -->
+    <path d="M210 240C205 180 230 160 270 160C310 160 335 180 330 240C315 200 295 190 270 190C245 190 225 200 210 240Z" fill="#2C201D" />
+    <!-- Top Hair Bun -->
+    <ellipse cx="270" cy="150" rx="36" ry="32" fill="#241B19" />
+    <!-- Cyan Hair Tie -->
+    <ellipse cx="270" cy="172" rx="28" ry="6" fill="#2AB9D5" />
+
+    <!-- Facial Features: Friendly, Professional, Warm -->
+    <!-- Eyebrows -->
+    <path d="M232 232C240 228 250 230 254 234" stroke="#241B19" stroke-width="2.5" stroke-linecap="round" />
+    <path d="M286 234C290 230 300 228 308 232" stroke="#241B19" stroke-width="2.5" stroke-linecap="round" />
+
+    <!-- Eyes (Warm Smiling Eyes) -->
+    <path d="M234 246C240 242 248 242 254 246" stroke="#241B19" stroke-width="3" stroke-linecap="round" />
+    <path d="M286 246C292 242 300 242 306 246" stroke="#241B19" stroke-width="3" stroke-linecap="round" />
+
+    <!-- Nose -->
+    <path d="M270 248V268C267 270 273 270 270 268" stroke="#C28766" stroke-width="2" stroke-linecap="round" />
+
+    <!-- Smile (Cheery, Confident) -->
+    <path d="M250 284C256 296 284 296 290 284" stroke="#A84357" stroke-width="3" stroke-linecap="round" />
+    <path d="M253 286C260 292 280 292 287 286" fill="#FFFFFF" />
+
+    <!-- Cheeks (Subtle Warm Blush) -->
+    <circle cx="232" cy="268" r="10" fill="#D52A63" fill-opacity="0.18" />
+    <circle cx="308" cy="268" r="10" fill="#D52A63" fill-opacity="0.18" />
+
+    <!-- Clean Earring -->
+    <circle cx="210" cy="272" r="3.5" fill="#2AB9D5" />
+    <circle cx="330" cy="272" r="3.5" fill="#2AB9D5" />
+  </g>
+
+  <!-- Star Sparkles around the Helper (Hygiene & Sparkle) -->
+  <g transform="translate(140, 200)">
+    <path d="M12 0L14 8L22 10L14 12L12 20L10 12L2 10L10 8L12 0Z" fill="#2AB9D5" />
+  </g>
+  <g transform="translate(380, 260)">
+    <path d="M10 0L12 6L18 8L12 10L10 16L8 10L2 8L8 6L10 0Z" fill="#D52A63" />
+  </g>
+  <g transform="translate(180, 480)">
+    <path d="M8 0L9 5L14 6L9 7L8 12L7 7L2 6L7 5L8 0Z" fill="#2AB9D5" />
+  </g>
+
+  <!-- Floating Star Rating Card Bottom Right -->
+  <g transform="translate(310, 520)" filter="url(#soft-shadow)">
+    <rect width="180" height="60" rx="16" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5" />
+    <text x="18" y="26" font-family="'Lexend', sans-serif" font-size="11" font-weight="700" fill="#111827">Trained Professionals</text>
+    <g transform="translate(18, 34)">
+      <text font-family="'Urbanist', sans-serif" font-size="13" font-weight="800" fill="#D52A63">5.0 ★★★★★</text>
+      <text x="82" y="1" font-family="'Lexend', sans-serif" font-size="10" font-weight="500" fill="#6B7280">(Lahore Homes)</text>
+    </g>
+  </g>
+</svg>

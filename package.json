@@ -1,0 +1,26 @@
+{
+  "name": "home-keepr",
+  "version": "1.0.0",
+  "description": "Home Keepr - Trusted house help in 15 minutes",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build": "tailwindcss -i ./src/input.css -o ./public/css/style.css --minify"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "keywords": [
+    "home-services",
+    "quick-commerce",
+    "domestic-help",
+    "home-keepr"
+  ],
+  "author": "Home Keepr Team",
+  "license": "ISC",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

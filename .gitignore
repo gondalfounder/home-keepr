@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Environment variables (NEVER commit real secrets)
+.env
+.env.*
+!.env.example
+
+# Vercel & Build caches
+.vercel/
+__pycache__/
+*.pyc
+
+# Archived scratch/raw assets (local reference only)
+_archive/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
