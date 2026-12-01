@@ -42,11 +42,17 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast._t = setTimeout(() => el.classList.add('hidden'), 3500);
   }
 
+  const SVG_PHONE = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>';
+  const SVG_STAR = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>';
+  const SVG_CHECK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
   function renderProfileBanner() {
     if (!currentUser) return;
     document.getElementById('acctName').textContent = currentUser.name;
     document.getElementById('acctEmail').textContent = currentUser.email;
-    document.getElementById('acctPhoneBadge').textContent = currentUser.phone ? `📞 ${currentUser.phone}` : 'Add phone number in Edit Profile';
+    document.getElementById('acctPhoneBadge').innerHTML = currentUser.phone
+      ? `${SVG_PHONE}<span>${esc(currentUser.phone)}</span>`
+      : 'Add phone number in Edit Profile';
     document.getElementById('acctAvatar').src = currentUser.avatarUrl || '/brand/Character.png';
   }
 
@@ -64,8 +70,8 @@ document.addEventListener('DOMContentLoaded', () => {
     renderProfileBanner();
 
     headerActions.innerHTML = `
-      ${me.isAdmin ? '<a href="/admin" class="px-3.5 py-1.5 rounded-full bg-[#111827] text-white text-xs font-bold hover:bg-[#D52A63] transition-colors">Admin</a>' : ''}
-      <button id="acctLogoutBtn" type="button" class="px-3.5 py-1.5 rounded-full border border-[#e5e7eb] bg-white text-xs font-semibold text-gray-700 hover:border-[#D52A63]">Logout</button>
+      ${me.isAdmin ? '<a href="/admin" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--dark">Admin</a>' : ''}
+      <button id="acctLogoutBtn" type="button" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--outline">Logout</button>
     `;
     document.getElementById('acctLogoutBtn').addEventListener('click', async () => {
       await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
@@ -127,8 +133,8 @@ document.addEventListener('DOMContentLoaded', () => {
     list.innerHTML = reviewsCache.map((r) => `
       <div class="bg-white border border-[#e5e7eb] rounded-2xl p-4 shadow-sm space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <div class="text-xs font-bold text-[#D52A63]">${'★'.repeat(r.rating || 5)} <span class="text-gray-400 font-normal ml-1">· ${esc(r.cityLabel)}</span></div>
-          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${r.isApproved ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+          <div class="inline-flex items-center gap-1 text-xs font-semibold text-[#D52A63]">${SVG_STAR}<span>${r.rating || 5} / 5</span> <span class="text-gray-400 font-normal ml-1">· ${esc(r.cityLabel)}</span></div>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${r.isApproved ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
             ${r.isApproved ? 'Approved' : 'Pending Review'}
           </span>
         </div>
@@ -156,7 +162,10 @@ document.addEventListener('DOMContentLoaded', () => {
       wrap.innerHTML = `
         <div class="bg-white border border-[#e5e7eb] rounded-2xl p-8 text-center">
           <p class="text-sm text-gray-600 mb-4">You haven't placed any bookings yet.</p>
-          <button type="button" id="emptyBookBtn" class="btn-primary text-xs font-bold">Book Your First Service</button>
+          <button type="button" id="emptyBookBtn" class="hk-portal-pill hk-portal-pill--primary">
+            <span class="hk-portal-icon-badge"><img src="/icons/portal/book-service.png" alt=""></span>
+            <span>Book Your First Service</span>
+          </button>
         </div>`;
       document.getElementById('emptyBookBtn')?.addEventListener('click', () => openBookingModal(null));
       return;
@@ -171,41 +180,47 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div class="flex items-center gap-2">
-                <span class="font-mono text-sm font-bold text-[#111827]">${esc(b.orderCode)}</span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${statusBadgeColor(b.status)}">${esc(b.status)}</span>
+                <span class="font-mono text-sm font-semibold text-[#111827]">${esc(b.orderCode)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${statusBadgeColor(b.status)}">${esc(b.status)}</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-700">${esc(b.mode)}</span>
               </div>
               <p class="text-xs text-gray-500 mt-1">${esc(b.addressSnapshot)}</p>
               <p class="text-xs text-gray-700 mt-1"><b>Tasks:</b> ${esc(tasksList)} (${esc(b.durationCode)})</p>
             </div>
             <div class="text-right">
-              <p class="text-lg font-extrabold text-[#111827]">${fmtRs(b.totalPkr)}</p>
+              <p class="text-base font-bold text-[#111827]">${fmtRs(b.totalPkr)}</p>
               <p class="text-[11px] text-gray-500">COD (${esc(b.payment?.status || 'PENDING')})</p>
-              <p class="text-xs font-mono font-bold text-[#D52A63] mt-1">PIN: ${esc(b.safetyPin)}</p>
+              <p class="text-xs font-mono font-semibold text-[#D52A63] mt-1">PIN: ${esc(b.safetyPin)}</p>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#e5e7eb] text-xs">
-            <div>
-              ${b.pro ? `<span class="font-semibold text-[#111827]">Pro: ${esc(b.pro.fullName)}</span> · <span class="text-[#2AB9D5] font-semibold">${Number(b.pro.ratingAvg).toFixed(2)} ★</span>` : '<span class="text-gray-500">Pro assignment pending</span>'}
+            <div class="inline-flex items-center gap-1.5">
+              ${b.pro ? `<span class="font-semibold text-[#111827]">Pro: ${esc(b.pro.fullName)}</span> · <span class="inline-flex items-center gap-1 text-[#0f7488] font-semibold">${Number(b.pro.ratingAvg).toFixed(2)} ${SVG_STAR}</span>` : '<span class="text-gray-500">Pro assignment pending</span>'}
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" data-book-again="${esc(b.id)}" class="px-3.5 py-1.5 rounded-full bg-[#D52A63] text-white hover:opacity-95 font-bold">↻ Book Again</button>
-              ${canCancel ? `<button type="button" data-cancel="${esc(b.orderCode)}" class="px-3 py-1.5 rounded-full border border-red-200 text-red-600 hover:bg-red-50 font-semibold">Cancel</button>` : ''}
+              <button type="button" data-book-again="${esc(b.id)}" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--primary">
+                <span class="hk-portal-icon-badge"><img src="/icons/portal/book-service.png" alt=""></span>
+                <span>Book Again</span>
+              </button>
+              ${canCancel ? `<button type="button" data-cancel="${esc(b.orderCode)}" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--danger">Cancel</button>` : ''}
             </div>
           </div>
 
           ${canReview ? `
             <form class="review-submit-form pt-3 border-t border-[#e5e7eb] flex flex-col sm:flex-row gap-2" data-booking-id="${esc(b.id)}" data-society="${esc(b.society?.name || 'Lahore')}">
-              <select name="rating" class="text-xs p-2 rounded-lg border border-[#e5e7eb] bg-white">
-                <option value="5">5 ★ Excellent</option>
-                <option value="4">4 ★ Good</option>
-                <option value="3">3 ★ Okay</option>
+              <select name="rating" class="text-xs p-2 rounded-xl border border-[#e5e7eb] bg-white">
+                <option value="5">5 / 5 Excellent</option>
+                <option value="4">4 / 5 Good</option>
+                <option value="3">3 / 5 Okay</option>
               </select>
-              <input type="text" name="comment" placeholder="Share how your Home Keepr Pro did..." required minlength="5" class="flex-1 text-xs p-2 rounded-lg border border-[#e5e7eb]">
-              <button type="submit" class="px-4 py-2 rounded-lg bg-[#111827] hover:bg-[#D52A63] text-white text-xs font-bold transition-colors">Submit Review</button>
+              <input type="text" name="comment" placeholder="Share how your Home Keepr Pro did..." required minlength="5" class="flex-1 text-xs p-2 rounded-xl border border-[#e5e7eb]">
+              <button type="submit" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--dark">
+                <span class="hk-portal-icon-badge"><img src="/icons/portal/add-review.jpg" alt=""></span>
+                <span>Submit Review</span>
+              </button>
             </form>
-          ` : b.review ? `<p class="text-xs text-emerald-700 pt-2 border-t border-[#e5e7eb]">✓ Reviewed (${b.review.rating} ★): "${esc(b.review.comment)}"</p>` : ''}
+          ` : b.review ? `<p class="inline-flex items-center gap-1.5 text-xs text-emerald-700 pt-2 border-t border-[#e5e7eb]">${SVG_CHECK} <span>Reviewed (${b.review.rating}/5): "${esc(b.review.comment)}"</span></p>` : ''}
         </div>
       `;
     }).join('');
@@ -270,9 +285,9 @@ document.addEventListener('DOMContentLoaded', () => {
             <p class="text-xs text-gray-500 mt-0.5">${esc(b.addressSnapshot)}</p>
           </div>
           <div class="flex gap-2">
-            ${rp.planStatus === 'ACTIVE' ? `<button type="button" data-rec="${esc(rp.id)}" data-status="PAUSED" class="px-3 py-1.5 rounded-lg border border-[#e5e7eb] text-xs font-semibold">Pause</button>` : ''}
-            ${rp.planStatus === 'PAUSED' ? `<button type="button" data-rec="${esc(rp.id)}" data-status="ACTIVE" class="px-3 py-1.5 rounded-lg bg-[#D52A63] text-white text-xs font-semibold">Resume</button>` : ''}
-            ${rp.planStatus !== 'CANCELLED' ? `<button type="button" data-rec="${esc(rp.id)}" data-status="CANCELLED" class="px-3 py-1.5 rounded-lg border border-red-200 text-red-600 text-xs font-semibold">Cancel Plan</button>` : ''}
+            ${rp.planStatus === 'ACTIVE' ? `<button type="button" data-rec="${esc(rp.id)}" data-status="PAUSED" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--outline">Pause</button>` : ''}
+            ${rp.planStatus === 'PAUSED' ? `<button type="button" data-rec="${esc(rp.id)}" data-status="ACTIVE" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--primary">Resume</button>` : ''}
+            ${rp.planStatus !== 'CANCELLED' ? `<button type="button" data-rec="${esc(rp.id)}" data-status="CANCELLED" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--danger">Cancel Plan</button>` : ''}
           </div>
         </div>
       `;
@@ -422,7 +437,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const subtotal = plan.pricePkr * visits;
     const total = Math.max(0, subtotal - Math.min(bkState.discountPkr || 0, subtotal));
     document.getElementById('acctBkTotalPrice').textContent = fmtRs(total);
-    document.getElementById('acctBkConfirmBtn').textContent = `Confirm Booking · ${fmtRs(total)} (COD)`;
+    const lbl = document.getElementById('acctBkConfirmLabel');
+    if (lbl) lbl.textContent = `Confirm Booking · ${fmtRs(total)} (COD)`;
+    else document.getElementById('acctBkConfirmBtn').textContent = `Confirm Booking · ${fmtRs(total)} (COD)`;
   }
 
   function setAcctBkMode(mode) {
@@ -430,8 +447,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.acct-bk-mode').forEach((btn) => {
       const active = btn.dataset.bkMode === mode;
       btn.className = active
-        ? 'acct-bk-mode py-2 rounded-full text-xs font-bold bg-[#111827] text-white shadow-sm'
-        : 'acct-bk-mode py-2 rounded-full text-xs font-bold text-gray-600';
+        ? 'acct-bk-mode hk-portal-pill hk-portal-pill-sm hk-portal-pill--dark'
+        : 'acct-bk-mode hk-portal-pill hk-portal-pill-sm hk-portal-pill--outline border-0 bg-transparent text-gray-600';
     });
     document.getElementById('acctScheduleWrap').classList.toggle('hidden', mode !== 'SCHEDULED');
     document.getElementById('acctRecurringWrap').classList.toggle('hidden', mode !== 'RECURRING');
@@ -699,8 +716,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.acct-tab').forEach((b) => {
       const active = b.getAttribute('data-tab') === tab;
       b.className = active
-        ? 'acct-tab px-4 py-2 rounded-full text-xs font-bold bg-[#D52A63] text-white'
-        : 'acct-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700';
+        ? 'acct-tab hk-portal-pill hk-portal-pill-sm hk-portal-pill--primary'
+        : 'acct-tab hk-portal-pill hk-portal-pill-sm hk-portal-pill--outline';
     });
     document.getElementById('tabBookings').classList.toggle('hidden', tab !== 'bookings');
     document.getElementById('tabRecurring').classList.toggle('hidden', tab !== 'recurring');

@@ -10,14 +10,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Urbanist:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
 </head>
-<body class="bg-[#f9fafb] text-[#333333] antialiased min-h-screen">
+<body class="hk-portal bg-[#f9fafb] text-[#333333] antialiased min-h-screen">
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#e5e7eb]">
     <div class="mx-auto max-w-7xl px-5 md:px-8 h-16 flex items-center justify-between gap-3">
       <a href="/" class="flex items-center gap-2 shrink-0">
         <img src="/brand/Logo.png" alt="Home Keepr" class="h-8 w-auto object-contain">
       </a>
       <div class="flex items-center gap-2.5 sm:gap-3">
-        <a href="/" class="px-3.5 py-1.5 rounded-full border border-[#e5e7eb] bg-white hover:border-[#D52A63] text-xs font-semibold text-gray-700 transition-colors">← Website</a>
+        <a href="/" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--outline">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          <span>Website</span>
+        </a>
         <div id="accountHeaderActions" class="flex items-center gap-2"></div>
       </div>
     </div>
@@ -26,8 +29,10 @@
   <main class="mx-auto max-w-6xl px-5 md:px-8 py-8 sm:py-10">
     <!-- Signed Out Gate -->
     <div id="signedOutView" class="hidden max-w-md mx-auto bg-white border border-[#e5e7eb] rounded-3xl p-8 text-center shadow-sm mt-8">
-      <div class="w-14 h-14 mx-auto rounded-2xl bg-[#D52A63]/10 text-[#D52A63] flex items-center justify-center text-2xl mb-4">🏠</div>
-      <h1 class="text-2xl font-extrabold text-[#111827]">Sign in to Home Keepr</h1>
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-[#D52A63]/10 text-[#D52A63] flex items-center justify-center mb-4">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      </div>
+      <h1 class="text-2xl font-bold text-[#111827]">Sign in to Home Keepr</h1>
       <p class="mt-2 text-sm text-gray-600">Track active dispatches, book again in one tap, edit your profile, and share verified reviews.</p>
       <a href="/api/auth/google?returnTo=/account" class="btn-google-brand mt-6 w-full">
         <span class="g-badge">
@@ -44,31 +49,34 @@
         <div class="flex items-center gap-4 min-w-0">
           <img id="acctAvatar" src="/brand/Character.png" alt="User" class="w-16 h-16 rounded-full object-cover border-2 border-[#D52A63]/20 shrink-0">
           <div class="min-w-0">
-            <h1 id="acctName" class="text-xl font-extrabold text-[#111827] truncate">Loading...</h1>
+            <h1 id="acctName" class="text-xl font-bold text-[#111827] truncate">Loading...</h1>
             <p id="acctEmail" class="text-xs text-gray-500 truncate"></p>
-            <p id="acctPhoneBadge" class="text-xs font-semibold text-[#2AB9D5] mt-0.5"></p>
+            <p id="acctPhoneBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0f7488] mt-1"></p>
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2.5">
           <span id="acctToast" class="hidden text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"></span>
-          <button type="button" id="openEditProfileBtn" class="px-4 py-2 rounded-full border border-[#e5e7eb] bg-white hover:border-[#D52A63] text-xs font-bold text-[#111827] transition-colors">
-            ✎ Edit Profile
+          <button type="button" id="openEditProfileBtn" class="hk-portal-pill hk-portal-pill--outline">
+            <span class="hk-portal-icon-badge"><img src="/icons/portal/edit-profile.png" alt=""></span>
+            <span>Edit Profile</span>
           </button>
-          <button type="button" id="openWriteReviewBtn" class="px-4 py-2 rounded-full border border-[#2AB9D5] bg-[#2AB9D5]/10 text-[#0f7488] hover:bg-[#2AB9D5] hover:text-white text-xs font-bold transition-colors">
-            ★ Add Review
+          <button type="button" id="openWriteReviewBtn" class="hk-portal-pill hk-portal-pill--cyan">
+            <span class="hk-portal-icon-badge"><img src="/icons/portal/add-review.jpg" alt=""></span>
+            <span>Add Review</span>
           </button>
-          <button type="button" id="openNewBookingBtn" class="px-4 py-2 rounded-full bg-[#D52A63] text-white text-xs font-bold shadow-sm hover:opacity-95 transition-opacity">
-            ⚡ Book a Service
+          <button type="button" id="openNewBookingBtn" class="hk-portal-pill hk-portal-pill--primary">
+            <span class="hk-portal-icon-badge"><img src="/icons/portal/book-service.png" alt=""></span>
+            <span>Book a Service</span>
           </button>
         </div>
       </section>
 
       <!-- Tabs -->
       <div class="flex flex-wrap gap-2 border-b border-[#e5e7eb] pb-3">
-        <button type="button" data-tab="bookings" class="acct-tab px-4 py-2 rounded-full text-xs font-bold bg-[#D52A63] text-white">My Bookings</button>
-        <button type="button" data-tab="recurring" class="acct-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700">Recurring Plans</button>
-        <button type="button" data-tab="addresses" class="acct-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700">Saved Addresses</button>
-        <button type="button" data-tab="reviews" class="acct-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700">My Reviews</button>
+        <button type="button" data-tab="bookings" class="acct-tab hk-portal-pill hk-portal-pill-sm hk-portal-pill--primary">My Bookings</button>
+        <button type="button" data-tab="recurring" class="acct-tab hk-portal-pill hk-portal-pill-sm hk-portal-pill--outline">Recurring Plans</button>
+        <button type="button" data-tab="addresses" class="acct-tab hk-portal-pill hk-portal-pill-sm hk-portal-pill--outline">Saved Addresses</button>
+        <button type="button" data-tab="reviews" class="acct-tab hk-portal-pill hk-portal-pill-sm hk-portal-pill--outline">My Reviews</button>
       </div>
 
       <!-- Tab: Bookings -->
@@ -80,7 +88,7 @@
       <!-- Tab: Addresses -->
       <section id="tabAddresses" class="hidden grid md:grid-cols-2 gap-6">
         <div class="bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm">
-          <h2 class="text-lg font-bold text-[#111827] mb-4">Add Lahore Address</h2>
+          <h2 class="text-base font-semibold text-[#111827] mb-4">Add Lahore Address</h2>
           <form id="addAddressForm" class="space-y-3">
             <input type="text" id="addrLabel" placeholder="Label (e.g. Home, Office)" value="Home" class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb]">
             <select id="addrSociety" required class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] bg-white">
@@ -90,7 +98,7 @@
             <label class="flex items-center gap-2 text-xs text-gray-600">
               <input type="checkbox" id="addrDefault" checked class="accent-[#D52A63]"> Set as default address
             </label>
-            <button type="submit" class="w-full btn-primary py-2.5 text-xs font-bold">Save Address</button>
+            <button type="submit" class="hk-portal-pill hk-portal-pill-lg hk-portal-pill--primary w-full">Save Address</button>
           </form>
         </div>
         <div id="addressList" class="space-y-3"></div>
@@ -99,34 +107,40 @@
       <!-- Tab: My Reviews -->
       <section id="tabReviews" class="hidden grid md:grid-cols-2 gap-6">
         <div class="bg-white border border-[#e5e7eb] rounded-2xl p-6 shadow-sm">
-          <h2 class="text-lg font-bold text-[#111827] mb-1">Share Your Experience</h2>
+          <div class="flex items-center gap-2.5 mb-1">
+            <img src="/icons/portal/add-review.jpg" alt="" class="w-6 h-6 rounded-full object-contain border border-[#e5e7eb]">
+            <h2 class="text-base font-semibold text-[#111827]">Share Your Experience</h2>
+          </div>
           <p class="text-xs text-gray-500 mb-4">Rate Home Keepr house help across Lahore.</p>
           <form id="acctReviewForm" class="space-y-3">
             <div>
-              <label class="block text-[11px] font-bold text-gray-600 mb-1">Rating</label>
+              <label class="block text-[11px] font-semibold text-gray-600 mb-1">Rating</label>
               <select id="revRating" class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] bg-white">
-                <option value="5">★★★★★ 5 Stars — Excellent</option>
-                <option value="4">★★★★☆ 4 Stars — Very Good</option>
-                <option value="3">★★★☆☆ 3 Stars — Good</option>
-                <option value="2">★★☆☆☆ 2 Stars — Fair</option>
-                <option value="1">★☆☆☆☆ 1 Star — Needs Work</option>
+                <option value="5">5 / 5 — Excellent</option>
+                <option value="4">4 / 5 — Very Good</option>
+                <option value="3">3 / 5 — Good</option>
+                <option value="2">2 / 5 — Fair</option>
+                <option value="1">1 / 5 — Needs Work</option>
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-gray-600 mb-1">Link Booking (Optional)</label>
+              <label class="block text-[11px] font-semibold text-gray-600 mb-1">Link Booking (Optional)</label>
               <select id="revBookingId" class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] bg-white">
                 <option value="">General Service Review</option>
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-gray-600 mb-1">Lahore Locality</label>
+              <label class="block text-[11px] font-semibold text-gray-600 mb-1">Lahore Locality</label>
               <input type="text" id="revCityLabel" value="Lahore" placeholder="e.g. DHA Lahore, Bahria Town" class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb]">
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-gray-600 mb-1">Your Review *</label>
+              <label class="block text-[11px] font-semibold text-gray-600 mb-1">Your Review *</label>
               <textarea id="revComment" rows="3" required minlength="5" placeholder="Tell us about punctuality, cleaning quality, and your Home Keepr Pro..." class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none"></textarea>
             </div>
-            <button type="submit" id="revSubmitBtn" class="w-full btn-primary py-2.5 text-xs font-bold">Submit Review</button>
+            <button type="submit" id="revSubmitBtn" class="hk-portal-pill hk-portal-pill-lg hk-portal-pill--primary w-full">
+              <span class="hk-portal-icon-badge"><img src="/icons/portal/add-review.jpg" alt=""></span>
+              <span>Submit Review</span>
+            </button>
           </form>
         </div>
         <div id="myReviewsList" class="space-y-3"></div>
@@ -138,31 +152,39 @@
   <div id="acctProfileModal" class="modal-overlay">
     <div class="modal-card max-w-md">
       <div class="p-4 sm:p-5 border-b border-[#e5e7eb] flex items-center justify-between bg-[#f9fafb]">
-        <h3 class="text-base font-extrabold text-[#111827]">Edit My Profile</h3>
-        <button type="button" id="closeProfileModal" class="p-1.5 text-gray-400 hover:text-gray-700 rounded-full" aria-label="Close">✕</button>
+        <div class="flex items-center gap-2.5">
+          <img src="/icons/portal/edit-profile.png" alt="" class="w-6 h-6 object-contain">
+          <h3 class="text-base font-semibold text-[#111827]">Edit Profile</h3>
+        </div>
+        <button type="button" id="closeProfileModal" class="p-1.5 text-gray-400 hover:text-gray-700 rounded-full" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
       </div>
       <form id="acctProfileForm" class="p-5 space-y-4">
         <div class="flex items-center gap-4">
           <img id="editProfilePreview" src="/brand/Character.png" alt="Avatar" class="w-16 h-16 rounded-full object-cover border border-[#e5e7eb]">
           <div class="flex-1">
-            <label class="block text-[11px] font-bold text-gray-700 mb-1">Upload Profile Photo</label>
+            <label class="block text-[11px] font-semibold text-gray-700 mb-1">Upload Profile Photo</label>
             <input type="file" id="editAvatarFile" accept="image/*" class="block w-full text-xs text-gray-500">
             <p id="editAvatarStatus" class="text-[11px] text-gray-400 mt-1"></p>
           </div>
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-gray-700 mb-1">Full Name *</label>
+          <label class="block text-[11px] font-semibold text-gray-700 mb-1">Full Name *</label>
           <input type="text" id="editProfileName" required minlength="2" class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-gray-700 mb-1">Phone Number</label>
+          <label class="block text-[11px] font-semibold text-gray-700 mb-1">Phone Number</label>
           <input type="tel" id="editProfilePhone" placeholder="+92 300 1234567" class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-gray-700 mb-1">Avatar URL (Optional)</label>
+          <label class="block text-[11px] font-semibold text-gray-700 mb-1">Avatar URL (Optional)</label>
           <input type="url" id="editProfileAvatarUrl" placeholder="https://..." class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
         </div>
-        <button type="submit" id="saveProfileBtn" class="w-full btn-primary py-2.5 text-xs font-bold">Save Profile Changes</button>
+        <button type="submit" id="saveProfileBtn" class="hk-portal-pill hk-portal-pill-lg hk-portal-pill--primary w-full">
+          <span class="hk-portal-icon-badge"><img src="/icons/portal/edit-profile.png" alt=""></span>
+          <span>Save Profile Changes</span>
+        </button>
       </form>
     </div>
   </div>
@@ -172,22 +194,26 @@
     <div class="modal-card">
       <div class="p-4 sm:p-5 border-b border-[#e5e7eb] flex items-center justify-between bg-[#f9fafb]">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-full bg-[#D52A63]/10 flex items-center justify-center text-[#D52A63] font-bold text-lg">⚡</div>
+          <div class="w-10 h-10 rounded-full bg-white border border-[#e5e7eb] flex items-center justify-center p-1.5 shadow-xs">
+            <img src="/icons/portal/book-service.png" alt="" class="w-full h-full object-contain">
+          </div>
           <div>
-            <h3 id="acctBookingModalTitle" class="text-lg font-bold text-[#111827] leading-tight">Book House Help</h3>
+            <h3 id="acctBookingModalTitle" class="text-base font-semibold text-[#111827] leading-tight">Book House Help</h3>
             <p class="text-xs text-[#6b7280]">Customize slot, tasks, society &amp; confirm instantly</p>
           </div>
         </div>
-        <button type="button" id="closeAcctBookingModal" class="p-2 text-gray-400 hover:text-gray-700 rounded-full" aria-label="Close modal">✕</button>
+        <button type="button" id="closeAcctBookingModal" class="p-2 text-gray-400 hover:text-gray-700 rounded-full" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
       </div>
 
       <form id="acctBookingForm" class="p-4 sm:p-6 overflow-y-auto space-y-5">
         <!-- Mode Tabs -->
         <div>
           <div class="grid grid-cols-3 gap-1.5 p-1 rounded-full bg-[#f3f4f6] border border-[#e5e7eb]">
-            <button type="button" data-bk-mode="INSTANT" class="acct-bk-mode py-2 rounded-full text-xs font-bold bg-[#111827] text-white shadow-sm">Instant (15m)</button>
-            <button type="button" data-bk-mode="SCHEDULED" class="acct-bk-mode py-2 rounded-full text-xs font-bold text-gray-600">Scheduled</button>
-            <button type="button" data-bk-mode="RECURRING" class="acct-bk-mode py-2 rounded-full text-xs font-bold text-gray-600">Recurring</button>
+            <button type="button" data-bk-mode="INSTANT" class="acct-bk-mode hk-portal-pill hk-portal-pill-sm hk-portal-pill--dark">Instant (15m)</button>
+            <button type="button" data-bk-mode="SCHEDULED" class="acct-bk-mode hk-portal-pill hk-portal-pill-sm hk-portal-pill--outline border-0 bg-transparent text-gray-600">Scheduled</button>
+            <button type="button" data-bk-mode="RECURRING" class="acct-bk-mode hk-portal-pill hk-portal-pill-sm hk-portal-pill--outline border-0 bg-transparent text-gray-600">Recurring</button>
           </div>
 
           <div id="acctScheduleWrap" class="hidden mt-3 p-3 rounded-xl bg-[#f9fafb] border border-[#e5e7eb] grid grid-cols-2 gap-2.5">
@@ -234,8 +260,8 @@
         <!-- Duration Plans -->
         <div>
           <div class="flex items-center justify-between mb-2">
-            <label class="text-xs font-bold uppercase tracking-wider text-[#111827]">1. Select Duration (PKR)</label>
-            <span id="acctEstTimeHint" class="text-[11px] text-[#2AB9D5] font-semibold">Est. tasks: ~45 mins</span>
+            <label class="text-xs font-semibold uppercase tracking-wider text-[#111827]">1. Select Duration (PKR)</label>
+            <span id="acctEstTimeHint" class="text-[11px] text-[#0f7488] font-semibold">Used 30 / 60 mins</span>
           </div>
           <div id="acctDurationGrid" class="duration-grid"></div>
         </div>
@@ -243,8 +269,8 @@
         <!-- Chores -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-xs font-bold uppercase tracking-wider text-[#111827]">2. Stack Chores</label>
-            <span id="acctBudgetBadge" class="text-[11px] font-bold text-[#0f7488] bg-[#2AB9D5]/15 px-2.5 py-0.5 rounded-full">Used 0 / 60m</span>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-[#111827]">2. Stack Chores</label>
+            <span id="acctBudgetBadge" class="text-[11px] font-semibold text-[#0f7488] bg-[#2AB9D5]/15 px-2.5 py-0.5 rounded-full">Used 0 / 60m</span>
           </div>
           <div class="w-full h-1.5 rounded-full bg-[#f3f4f6] overflow-hidden mb-2.5">
             <div id="acctBudgetBar" class="h-full bg-[#D52A63] transition-all duration-200" style="width: 0%;"></div>
@@ -252,9 +278,9 @@
           <div id="acctServicesGrid" class="grid grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pr-1 text-xs"></div>
         </div>
 
-        <!-- Society, Address, Contact -->
+        <!-- Address & Contact -->
         <div class="space-y-2.5">
-          <label class="block text-xs font-bold uppercase tracking-wider text-[#111827]">3. Lahore Society, Address &amp; Contact</label>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-[#111827]">3. Address &amp; Contact</label>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <select id="acctBkSociety" required class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] bg-white"></select>
             <input type="text" id="acctBkAddress" placeholder="House #, Street / Block" required class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb]">
@@ -269,21 +295,22 @@
         <div class="space-y-1.5">
           <div class="flex gap-2">
             <input type="text" id="acctCouponInput" placeholder="Promo code (e.g. WELCOME20)" class="flex-1 text-xs p-2.5 rounded-xl border border-[#e5e7eb] uppercase">
-            <button type="button" id="acctApplyCouponBtn" class="px-4 py-2 rounded-xl text-xs font-bold border border-[#111827] text-[#111827] hover:bg-[#111827] hover:text-white">Apply</button>
+            <button type="button" id="acctApplyCouponBtn" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--dark">Apply</button>
           </div>
           <p id="acctCouponFeedback" class="text-[11px] hidden"></p>
         </div>
 
         <!-- Summary -->
         <div class="p-3.5 rounded-2xl bg-[#f9fafb] border border-[#e5e7eb] flex items-center justify-between text-sm">
-          <span class="font-bold text-[#111827]">Total Due (COD):</span>
-          <span id="acctBkTotalPrice" class="font-extrabold text-base text-[#D52A63]">Rs. 750</span>
+          <span class="font-semibold text-[#111827]">Total Due (COD):</span>
+          <span id="acctBkTotalPrice" class="font-bold text-base text-[#D52A63]">Rs. 750</span>
         </div>
 
         <p id="acctBkError" class="hidden text-xs text-red-600 font-medium"></p>
 
-        <button type="submit" id="acctBkConfirmBtn" class="w-full btn-primary py-3.5 text-sm font-bold shadow-lg">
-          Confirm Booking · Rs. 750 (COD)
+        <button type="submit" id="acctBkConfirmBtn" class="hk-portal-pill hk-portal-pill-lg hk-portal-pill--primary w-full">
+          <span class="hk-portal-icon-badge"><img src="/icons/portal/book-service.png" alt=""></span>
+          <span id="acctBkConfirmLabel">Confirm Booking · Rs. 750 (COD)</span>
         </button>
       </form>
     </div>

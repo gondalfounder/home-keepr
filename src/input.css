@@ -1033,3 +1033,147 @@
     clip-path: none !important;
   }
 }
+
+/* =====================================================================
+   USER & ADMIN PORTAL PILLS & TYPOGRAPHY (Scoped via body.hk-portal)
+   Matches 6th reference pill geometry & crisp Lexend weight
+   ===================================================================== */
+body.hk-portal,
+body.hk-portal h1,
+body.hk-portal h2,
+body.hk-portal h3,
+body.hk-portal h4,
+body.hk-portal button,
+body.hk-portal input,
+body.hk-portal select,
+body.hk-portal textarea {
+  font-family: var(--font-sans);
+  letter-spacing: -0.015em;
+}
+
+.hk-portal-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border-radius: 9999px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  padding: 0.5rem 1.05rem;
+  min-height: 38px;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.hk-portal-pill:active {
+  transform: translateY(1px);
+}
+
+.hk-portal-pill:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hk-portal-pill-sm {
+  min-height: 32px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.75rem;
+  gap: 0.4rem;
+}
+
+.hk-portal-pill-lg {
+  min-height: 44px;
+  padding: 0.7rem 1.35rem;
+  font-size: 0.875rem;
+}
+
+.hk-portal-pill--dark {
+  background-color: #111827;
+  color: #ffffff;
+  border: 1px solid #111827;
+}
+
+.hk-portal-pill--dark:hover {
+  background-color: #1f2937;
+  border-color: #1f2937;
+}
+
+.hk-portal-pill--primary {
+  background-color: #D52A63;
+  color: #ffffff;
+  border: 1px solid #D52A63;
+}
+
+.hk-portal-pill--primary:hover {
+  background-color: #b81f52;
+  border-color: #b81f52;
+}
+
+.hk-portal-pill--cyan {
+  background-color: #2AB9D5;
+  color: #ffffff;
+  border: 1px solid #2AB9D5;
+}
+
+.hk-portal-pill--cyan:hover {
+  background-color: #219cb5;
+  border-color: #219cb5;
+}
+
+.hk-portal-pill--emerald {
+  background-color: #059669;
+  color: #ffffff;
+  border: 1px solid #059669;
+}
+
+.hk-portal-pill--emerald:hover {
+  background-color: #047857;
+  border-color: #047857;
+}
+
+.hk-portal-pill--outline {
+  background-color: #ffffff;
+  color: #111827;
+  border: 1px solid #e5e7eb;
+}
+
+.hk-portal-pill--outline:hover {
+  border-color: #D52A63;
+  color: #D52A63;
+}
+
+.hk-portal-pill--danger {
+  background-color: #ffffff;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.hk-portal-pill--danger:hover {
+  background-color: #fef2f2;
+  border-color: #f87171;
+}
+
+.hk-portal-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  padding: 2px;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.08);
+}
+
+.hk-portal-icon-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

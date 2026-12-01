@@ -81,15 +81,20 @@
     window.location.href = '/';
   }
 
+  const SVG_STAR = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>';
+  const SVG_CHECK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+  const SVG_UPLOAD = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>';
+  const SVG_FILE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>';
+
   function renderHeaderUser(user, isAdminFlag) {
     const hdr = document.getElementById('adminHeaderUser');
     if (!hdr || !user) return;
     hdr.innerHTML = `
-      <button type="button" id="headerAdminProfileBtn" class="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#e5e7eb] hover:border-[#D52A63] text-xs font-semibold text-gray-700 bg-white">
+      <button type="button" id="headerAdminProfileBtn" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--outline hidden sm:inline-flex">
         <img src="${esc(user.avatarUrl || '/brand/Character.png')}" alt="" class="w-5 h-5 rounded-full object-cover">
         <span>${esc(user.name)}</span>
       </button>
-      <button type="button" id="adminLogoutBtn" class="px-3 py-1.5 rounded-full border border-[#e5e7eb] text-xs font-bold text-gray-700 hover:border-[#D52A63] hover:text-[#D52A63]">Sign out</button>
+      <button type="button" id="adminLogoutBtn" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--outline">Sign out</button>
     `;
     document.getElementById('adminLogoutBtn')?.addEventListener('click', logout);
     document.getElementById('headerAdminProfileBtn')?.addEventListener('click', () => {
@@ -222,8 +227,8 @@
     document.querySelectorAll('.admin-tab').forEach((btn) => {
       const active = btn.dataset.adminTab === tab;
       btn.className = active
-        ? 'admin-tab px-4 py-2 rounded-full text-xs font-bold bg-[#D52A63] text-white'
-        : 'admin-tab px-4 py-2 rounded-full text-xs font-bold bg-white border border-[#e5e7eb] text-gray-700 hover:border-[#D52A63]';
+        ? 'admin-tab hk-portal-pill hk-portal-pill-sm hk-portal-pill--primary'
+        : 'admin-tab hk-portal-pill hk-portal-pill-sm hk-portal-pill--outline';
     });
     document.querySelectorAll('.admin-panel').forEach((p) => p.classList.add('hidden'));
     document.getElementById(`panel-${tab}`)?.classList.remove('hidden');
@@ -307,7 +312,7 @@
                   COD ${esc(payStatus)}${b.couponCode ? ` (${esc(b.couponCode)})` : ''}
                 </p>
               </div>
-              ${canCollectCod ? `<button type="button" data-action="collect-cod" data-id="${esc(b.id)}" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Mark COD Paid</button>` : ''}
+              ${canCollectCod ? `<button type="button" data-action="collect-cod" data-id="${esc(b.id)}" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--emerald">Mark COD Paid</button>` : ''}
             </div>
           </div>
 
@@ -400,11 +405,11 @@
 
           <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
             <div class="flex flex-wrap gap-1.5">
-              <span class="px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-semibold">★ ${Number(p.ratingAvg || 5).toFixed(1)} (${p.jobsCompleted || 0} jobs)</span>
-              ${p.cnicDocUrl ? `<span class="px-2 py-0.5 rounded bg-[#2AB9D5]/10 text-[#0f7488] font-bold">CNIC ✓</span>` : '<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700">No CNIC</span>'}
-              ${p.policeDocUrl ? `<span class="px-2 py-0.5 rounded bg-[#D52A63]/10 text-[#D52A63] font-bold">Police ✓</span>` : '<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700">No Police</span>'}
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-semibold">${SVG_STAR}<span>${Number(p.ratingAvg || 5).toFixed(1)} (${p.jobsCompleted || 0} jobs)</span></span>
+              ${p.cnicDocUrl ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#2AB9D5]/10 text-[#0f7488] font-semibold">CNIC ${SVG_CHECK}</span>` : '<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700">No CNIC</span>'}
+              ${p.policeDocUrl ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#D52A63]/10 text-[#D52A63] font-semibold">Police ${SVG_CHECK}</span>` : '<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700">No Police</span>'}
             </div>
-            <button type="button" data-open-pro="${esc(p.id)}" class="text-xs font-bold text-[#D52A63] hover:underline">View Details →</button>
+            <button type="button" data-open-pro="${esc(p.id)}" class="text-xs font-semibold text-[#D52A63] hover:underline">View Details</button>
           </div>
 
           <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[#e5e7eb]" onclick="event.stopPropagation()">
@@ -501,7 +506,7 @@
             <input type="number" name="pricePkr" value="${esc(pl.pricePkr)}" class="w-full text-xs px-2 py-1.5 rounded-lg border border-[#e5e7eb] bg-white">
           </div>
         </div>
-        <button type="submit" class="w-full py-1.5 rounded-lg bg-[#111827] text-white text-[11px] font-bold hover:bg-[#D52A63] transition-colors">Save Plan</button>
+        <button type="submit" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--dark w-full">Save Plan</button>
       </form>
     `).join('');
 
@@ -542,7 +547,7 @@
           <label class="inline-flex items-center gap-1 text-[11px] font-semibold">
             <input type="checkbox" name="isActive" ${s.isActive ? 'checked' : ''} class="accent-[#D52A63]"> Live
           </label>
-          <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#111827] text-white text-[11px] font-bold hover:bg-[#D52A63]">Save</button>
+          <button type="submit" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--dark">Save</button>
         </div>
       </form>
     `).join('');
@@ -578,7 +583,7 @@
           <p class="text-xs font-semibold text-[#111827]">${esc(c.title)}</p>
           <p class="text-[11px] text-gray-500">${esc(c.discountType)} ${esc(c.value)} • Min ${formatPkr(c.minOrderPkr)}${c.maxDiscountPkr ? ` • Max ${formatPkr(c.maxDiscountPkr)}` : ''}</p>
         </div>
-        <button type="button" data-id="${esc(c.id)}" data-active="${!c.isActive}" class="coupon-toggle px-3 py-1.5 rounded-full text-[11px] font-bold border ${c.isActive ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-gray-100 text-gray-500 border-gray-200'}">
+        <button type="button" data-id="${esc(c.id)}" data-active="${!c.isActive}" class="coupon-toggle hk-portal-pill hk-portal-pill-sm ${c.isActive ? 'hk-portal-pill--emerald' : 'hk-portal-pill--outline'}">
           ${c.isActive ? 'Active' : 'Paused'}
         </button>
       </div>
@@ -642,11 +647,11 @@
           <p class="text-[11px] text-gray-500">${esc(s.zone)} • ${esc(s.city)}</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <label class="cursor-pointer px-2 py-1 rounded-lg border border-[#e5e7eb] bg-white text-[10px] font-bold hover:border-[#2AB9D5]" title="Upload society logo">
-            Logo ⬆
+          <label class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--outline cursor-pointer" title="Upload society logo">
+            <span>Logo</span> ${SVG_UPLOAD}
             <input type="file" accept="image/*" class="hidden soc-logo-upload" data-id="${esc(s.id)}">
           </label>
-          <button type="button" data-id="${esc(s.id)}" data-live="${!s.isLive}" class="soc-live-toggle px-2.5 py-1 rounded-full text-[11px] font-bold border ${s.isLive ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-gray-100 text-gray-500 border-gray-200'}">
+          <button type="button" data-id="${esc(s.id)}" data-live="${!s.isLive}" class="soc-live-toggle hk-portal-pill hk-portal-pill-sm ${s.isLive ? 'hk-portal-pill--emerald' : 'hk-portal-pill--outline'}">
             ${s.isLive ? 'Live' : 'Paused'}
           </button>
         </div>
@@ -731,7 +736,7 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <p class="text-xs font-extrabold text-[#111827]">${esc(r.authorName)} <span class="text-gray-400 font-normal">(${esc(r.cityLabel)})</span></p>
-            <p class="text-xs text-amber-500 font-bold">${'★'.repeat(r.rating || 5)}</p>
+            <p class="inline-flex items-center gap-1 text-xs text-amber-500 font-semibold">${SVG_STAR} <span>${r.rating || 5} / 5</span></p>
           </div>
           <div class="flex items-center gap-2 text-[11px] font-bold">
             <label class="inline-flex items-center gap-1 cursor-pointer">
@@ -773,11 +778,11 @@
     return `
       <div class="p-3 rounded-xl border border-[#e5e7eb] bg-[#f9fafb] space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold text-[#111827]">${esc(label)}</span>
-          <a href="${esc(url)}" target="_blank" rel="noopener" class="text-[11px] font-bold text-[#D52A63] hover:underline">Open Full ↗</a>
+          <span class="text-[11px] font-semibold text-[#111827]">${esc(label)}</span>
+          <a href="${esc(url)}" target="_blank" rel="noopener" class="text-[11px] font-semibold text-[#D52A63] hover:underline">Open Full</a>
         </div>
         ${isPdf
-          ? `<a href="${esc(url)}" target="_blank" rel="noopener" class="block py-6 rounded-lg bg-white border border-[#e5e7eb] text-center text-xs font-bold text-[#0f7488]">📄 View PDF Document ↗</a>`
+          ? `<a href="${esc(url)}" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 w-full py-6 rounded-lg bg-white border border-[#e5e7eb] text-xs font-semibold text-[#0f7488]">${SVG_FILE}<span>View PDF Document</span></a>`
           : `<a href="${esc(url)}" target="_blank" rel="noopener" class="block"><img src="${esc(url)}" alt="${esc(label)}" class="w-full h-36 object-cover rounded-lg border border-[#e5e7eb] bg-white"></a>`}
       </div>`;
   }
@@ -824,8 +829,8 @@
             <p class="text-xs font-extrabold text-[#2AB9D5] mt-0.5">${esc(p.availability)}</p>
           </div>
           <div class="p-3 rounded-xl bg-[#f9fafb] border border-[#e5e7eb]">
-            <p class="text-[10px] font-bold uppercase text-gray-400">Rating</p>
-            <p class="text-xs font-extrabold text-[#D52A63] mt-0.5">★ ${Number(p.ratingAvg || 5).toFixed(2)}</p>
+            <p class="text-[10px] font-semibold uppercase text-gray-400">Rating</p>
+            <p class="inline-flex items-center justify-center gap-1 text-xs font-semibold text-[#D52A63] mt-0.5">${SVG_STAR}<span>${Number(p.ratingAvg || 5).toFixed(2)}</span></p>
           </div>
           <div class="p-3 rounded-xl bg-[#f9fafb] border border-[#e5e7eb]">
             <p class="text-[10px] font-bold uppercase text-gray-400">Bookings</p>
@@ -875,7 +880,7 @@
               <input type="url" name="policeDocUrl" value="${esc(p.policeDocUrl || '')}" class="mt-1 w-full text-[11px] px-2 py-1 rounded-lg border border-[#e5e7eb] bg-white">
             </div>
           </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#D52A63] text-white text-xs font-bold hover:opacity-95">Save Complete Details</button>
+          <button type="submit" class="hk-portal-pill hk-portal-pill--primary w-full">Save Complete Details</button>
         </form>
 
         <div class="space-y-2">
@@ -976,7 +981,7 @@
             <option value="DISPATCHER" ${a.role === 'DISPATCHER' ? 'selected' : ''}>DISPATCHER</option>
             <option value="CUSTOMER">REVOKE TO CUSTOMER</option>
           </select>
-          <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-[#111827] hover:bg-[#D52A63] text-white text-xs font-bold transition-colors">Save</button>
+          <button type="submit" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--dark">Save</button>
         </div>
       </form>
     `).join('');
