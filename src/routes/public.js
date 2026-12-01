@@ -1,6 +1,6 @@
 const express = require('express');
 const prisma = require('../lib/prisma');
-const { fetchBlobAsset } = require('../lib/blob');
+const { fetchBlobAsset, hasUsableBlobToken } = require('../lib/blob');
 const { isAdminEmail } = require('../lib/auth');
 
 const router = express.Router();
@@ -43,7 +43,7 @@ router.get('/health', async (req, res) => {
     res.json({
       ok: true,
       db: 'connected',
-      blobConfigured: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      blobConfigured: hasUsableBlobToken() || Boolean(process.env.BLOB1_READ_WRITE_TOKEN || process.env.BLOB_READ_WRITE_TOKEN),
       googleAuthConfigured: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
     });
   } catch (err) {

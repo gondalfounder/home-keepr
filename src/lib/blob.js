@@ -2,9 +2,22 @@ const fs = require('fs');
 const path = require('path');
 const { put, get } = require('@vercel/blob');
 
+function getBlobToken() {
+  const candidates = [
+    process.env.BLOB1_READ_WRITE_TOKEN,
+    process.env.BLOB_READ_WRITE_TOKEN,
+  ];
+  for (const raw of candidates) {
+    const token = String(raw || '').trim();
+    if (token.length > 20 && token !== '[SENSITIVE]' && token.startsWith('vercel_blob_rw_')) {
+      return token;
+    }
+  }
+  return null;
+}
+
 function hasUsableBlobToken() {
-  const token = String(process.env.BLOB_READ_WRITE_TOKEN || '').trim();
-  return token.length > 20 && token !== '[SENSITIVE]' && token.startsWith('vercel_blob_rw_');
+  return Boolean(getBlobToken());
 }
 
 async function saveLocalFallback(file, safeFolder, safeName) {
@@ -26,14 +39,14 @@ async function uploadBufferToBlob(file, folder = 'general') {
   const safeFolder = String(folder || 'general').replace(/[^a-zA-Z0-9_-]/g, '') || 'general';
   const safeName = String(file.originalname || 'upload').replace(/[^a-zA-Z0-9._-]/g, '_');
 
-  if (!hasUsableBlobToken()) {
+  const token = getBlobToken();
+  if (!token) {
     if (process.env.VERCEL) {
       throw new Error('Blob storage token is missing or invalid in Vercel environment.');
     }
     return saveLocalFallback(file, safeFolder, safeName);
   }
 
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
   const pathname = `${safeFolder}/${Date.now()}-${safeName}`;
 
   try {
@@ -48,7 +61,6 @@ async function uploadBufferToBlob(file, folder = 'general') {
     if (!msg.includes('private')) {
       throw err;
     }
-    // Store is configured with private access: upload privately and serve through /api/blob proxy
     const blob = await put(pathname, file.buffer, {
       access: 'private',
       contentType: file.mimetype,
@@ -67,14 +79,14 @@ async function fetchBlobAsset(blobPath) {
     return null;
   }
 
-  if (!hasUsableBlobToken()) {
+  const token = getBlobToken();
+  if (!token) {
     const diskPath = path.join(process.cwd(), 'public', cleanPath);
     if (!fs.existsSync(diskPath)) return null;
     const buffer = fs.readFileSync(diskPath);
     return { buffer, contentType: 'application/octet-stream' };
   }
 
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
   try {
     const result = await get(cleanPath, { access: 'private', token });
     if (!result || result.statusCode !== 200 || !result.stream) return null;
@@ -83,7 +95,7 @@ async function fetchBlobAsset(blobPath) {
       buffer,
       contentType: result.blob?.contentType || 'application/octet-stream',
     };
-  } catch (err) {
+  } catch {
     const result = await get(cleanPath, { access: 'public', token }).catch(() => null);
     if (!result || result.statusCode !== 200 || !result.stream) return null;
     const buffer = Buffer.from(await new Response(result.stream).arrayBuffer());
@@ -94,4 +106,4 @@ async function fetchBlobAsset(blobPath) {
   }
 }
 
-module.exports = { uploadBufferToBlob, fetchBlobAsset };
+module.exports = { getBlobToken, hasUsableBlobToken, uploadBufferToBlob, fetchBlobAsset };
