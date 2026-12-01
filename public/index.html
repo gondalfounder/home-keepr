@@ -815,17 +815,20 @@
                     </div>
                 </div>
 
-                <!-- 3. Stack Any of the 20 Chores (with Time Estimates) -->
+                <!-- 3. Stack Any of the 20 Chores (with Time Budget Lock) -->
                 <div>
-                    <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center justify-between mb-1.5">
                         <label class="text-xs font-bold uppercase tracking-wider text-[#111827]">
-                            2. Stack Chores (How long does it take?)
+                            2. Stack Chores
                         </label>
-                        <span class="text-[11px] font-semibold text-[#2AB9D5] bg-[#2AB9D5]/10 px-2 py-0.5 rounded-full">
-                            Included in slot
+                        <span id="modalBudgetBadge" class="text-[11px] font-bold text-[#2AB9D5] bg-[#2AB9D5]/10 px-2.5 py-0.5 rounded-full">
+                            Used 40 / 60m · 20m left
                         </span>
                     </div>
-                    <div id="modalServicesGrid" class="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto pr-1 text-xs">
+                    <div class="w-full h-1.5 rounded-full bg-[#f3f4f6] overflow-hidden mb-2.5">
+                        <div id="modalBudgetBar" class="h-full bg-[#D52A63] transition-all duration-200" style="width: 66%;"></div>
+                    </div>
+                    <div id="modalServicesGrid" class="grid grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pr-1 text-xs">
                         <!-- Dynamically hydrated from /api/catalog -->
                     </div>
                 </div>

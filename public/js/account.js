@@ -455,8 +455,77 @@ document.addEventListener('DOMContentLoaded', () => {
         bkState.durationCode = btn.dataset.code;
         renderAcctDurationPills();
         updateAcctBkPrice();
+        syncAcctChoreBudgetUI(true);
       });
     });
+  }
+
+  function syncAcctChoreBudgetUI(trimExcess) {
+    const grid = document.getElementById('acctServicesGrid');
+    if (!grid) return;
+    const plan = getBkPlan();
+    const budgetMins = Number(plan.minutes) || ({ '30m': 30, '1h': 60, '1.5h': 90, '2h': 120, '3h': 180 }[plan.code] || 60);
+    const checkboxes = Array.from(grid.querySelectorAll('.acct-svc-cb'));
+
+    if (trimExcess) {
+      let running = 0;
+      checkboxes.forEach((cb) => {
+        if (!cb.checked) return;
+        const m = Number(cb.dataset.mins || 20);
+        if (running + m <= budgetMins) {
+          running += m;
+        } else {
+          cb.checked = false;
+          bkState.selectedTasks.delete(cb.value);
+        }
+      });
+    }
+
+    let usedMins = 0;
+    checkboxes.forEach((cb) => {
+      if (cb.checked) usedMins += Number(cb.dataset.mins || 20);
+    });
+    const remainingMins = Math.max(0, budgetMins - usedMins);
+
+    checkboxes.forEach((cb) => {
+      const m = Number(cb.dataset.mins || 20);
+      const label = cb.closest('.acct-svc-label');
+      const pill = label?.querySelector('.acct-svc-mins');
+      const exceeds = !cb.checked && (usedMins + m > budgetMins);
+      cb.disabled = exceeds;
+      if (label) {
+        label.classList.toggle('opacity-45', exceeds);
+        label.classList.toggle('cursor-not-allowed', exceeds);
+        label.classList.toggle('bg-gray-50', exceeds);
+        label.classList.toggle('border-[#D52A63]', cb.checked);
+        label.classList.toggle('bg-[#D52A63]/5', cb.checked);
+      }
+      if (pill) {
+        pill.textContent = `~${m}m`;
+        pill.className = cb.checked
+          ? 'acct-svc-mins text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#D52A63]/15 text-[#D52A63] shrink-0'
+          : 'acct-svc-mins text-[10px] font-semibold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 shrink-0';
+      }
+    });
+
+    const hintEl = document.getElementById('acctEstTimeHint');
+    if (hintEl) hintEl.textContent = `Used ${usedMins} / ${budgetMins} mins (${remainingMins}m left)`;
+
+    const badgeEl = document.getElementById('acctBudgetBadge');
+    if (badgeEl) {
+      badgeEl.textContent = remainingMins === 0
+        ? `${usedMins} / ${budgetMins}m · Slot full`
+        : `Used ${usedMins} / ${budgetMins}m · ${remainingMins}m left`;
+      badgeEl.className = remainingMins === 0
+        ? 'text-[11px] font-bold text-[#D52A63] bg-[#D52A63]/10 px-2.5 py-0.5 rounded-full'
+        : 'text-[11px] font-bold text-[#0f7488] bg-[#2AB9D5]/15 px-2.5 py-0.5 rounded-full';
+    }
+
+    const barEl = document.getElementById('acctBudgetBar');
+    if (barEl) {
+      const pct = Math.min(100, Math.round((usedMins / budgetMins) * 100));
+      barEl.style.width = `${pct}%`;
+    }
   }
 
   function renderAcctServicesCheckboxes() {
@@ -464,25 +533,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const services = catalogCache.services || [];
     grid.innerHTML = services.map((s) => {
       const checked = bkState.selectedTasks.has(s.name);
+      const mins = s.estimatedMinutes || 20;
       return `
-        <label class="flex items-center gap-2 p-2 rounded-lg border border-[#e5e7eb] hover:bg-[#f9fafb] cursor-pointer">
-          <input type="checkbox" value="${esc(s.name)}" data-mins="${s.estimatedMinutes || 25}" class="acct-svc-cb accent-[#D52A63]" ${checked ? 'checked' : ''}>
-          <span class="truncate text-[#111827]">${esc(s.name)}</span>
+        <label class="acct-svc-label flex items-center justify-between gap-2 p-2 rounded-lg border border-[#e5e7eb] hover:bg-[#f9fafb] cursor-pointer transition-opacity">
+          <span class="flex items-center gap-2 min-w-0">
+            <input type="checkbox" value="${esc(s.name)}" data-mins="${mins}" class="acct-svc-cb accent-[#D52A63] shrink-0" ${checked ? 'checked' : ''}>
+            <span class="truncate text-[#111827] font-medium">${esc(s.name)}</span>
+          </span>
+          <span class="acct-svc-mins text-[10px] font-semibold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 shrink-0">~${mins}m</span>
         </label>
       `;
     }).join('');
 
-    const recalcMins = () => {
-      let mins = 0;
-      grid.querySelectorAll('.acct-svc-cb:checked').forEach((cb) => { mins += Number(cb.dataset.mins || 25); });
-      document.getElementById('acctEstTimeHint').textContent = mins ? `Est. tasks: ~${mins} mins` : 'Select tasks';
-    };
-    recalcMins();
+    syncAcctChoreBudgetUI(true);
     grid.querySelectorAll('.acct-svc-cb').forEach((cb) => {
       cb.addEventListener('change', () => {
         if (cb.checked) bkState.selectedTasks.add(cb.value);
         else bkState.selectedTasks.delete(cb.value);
-        recalcMins();
+        syncAcctChoreBudgetUI(false);
       });
     });
   }

@@ -493,6 +493,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (fb) fb.classList.add('hidden');
         renderDurationPlans(plans);
         updatePriceDisplay();
+        updateEstimatedTime(true);
       });
     });
   }
@@ -501,19 +502,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const wrap = document.getElementById('modalServicesGrid');
     if (!wrap || !services.length) return;
     wrap.innerHTML = services.map((s, idx) => `
-      <label class="flex items-center justify-between gap-2 p-2 rounded-xl border border-[#e5e7eb] hover:bg-[#f9fafb] cursor-pointer">
+      <label class="svc-budget-label flex items-center justify-between gap-2 p-2 rounded-xl border border-[#e5e7eb] hover:bg-[#f9fafb] cursor-pointer transition-opacity">
         <span class="flex items-center gap-2 min-w-0">
-          <input type="checkbox" name="tasks" value="${s.name}" data-mins="${s.estimatedMinutes || 25}" class="rounded accent-[#D52A63] w-4 h-4 shrink-0" ${idx === 4 || idx === 7 ? 'checked' : ''}>
+          <input type="checkbox" name="tasks" value="${s.name}" data-mins="${s.estimatedMinutes || 20}" class="rounded accent-[#D52A63] w-4 h-4 shrink-0" ${idx === 4 || idx === 6 ? 'checked' : ''}>
           <span class="font-medium text-[#111827] truncate">${s.name}</span>
         </span>
-        <span class="text-[10px] text-gray-400 shrink-0">~${s.estimatedMinutes || 25}m</span>
+        <span class="svc-mins-pill text-[10px] font-semibold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 shrink-0">~${s.estimatedMinutes || 20}m</span>
       </label>
     `).join('');
 
     wrap.querySelectorAll('input[name="tasks"]').forEach((cb) => {
-      cb.addEventListener('change', updateEstimatedTime);
+      cb.addEventListener('change', () => updateEstimatedTime(false));
     });
-    updateEstimatedTime();
+    updateEstimatedTime(true);
   }
 
   function renderSocietiesSelect(societies) {
@@ -544,13 +545,69 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function updateEstimatedTime() {
-    let mins = 0;
-    document.querySelectorAll('#modalServicesGrid input[name="tasks"]:checked').forEach((cb) => {
-      mins += Number(cb.getAttribute('data-mins') || 25);
+  function updateEstimatedTime(trimExcess) {
+    const plan = getActivePlan();
+    const budgetMins = Number(plan.minutes) || ({ '30m': 30, '1h': 60, '1.5h': 90, '2h': 120, '3h': 180 }[plan.code] || 60);
+    const checkboxes = Array.from(document.querySelectorAll('#modalServicesGrid input[name="tasks"]'));
+
+    if (trimExcess) {
+      let running = 0;
+      checkboxes.forEach((cb) => {
+        if (!cb.checked) return;
+        const m = Number(cb.getAttribute('data-mins') || 20);
+        if (running + m <= budgetMins) {
+          running += m;
+        } else {
+          cb.checked = false;
+        }
+      });
+    }
+
+    let usedMins = 0;
+    checkboxes.forEach((cb) => {
+      if (cb.checked) usedMins += Number(cb.getAttribute('data-mins') || 20);
     });
+    const remainingMins = Math.max(0, budgetMins - usedMins);
+
+    checkboxes.forEach((cb) => {
+      const m = Number(cb.getAttribute('data-mins') || 20);
+      const label = cb.closest('.svc-budget-label');
+      const pill = label?.querySelector('.svc-mins-pill');
+      const exceeds = !cb.checked && (usedMins + m > budgetMins);
+      cb.disabled = exceeds;
+      if (label) {
+        label.classList.toggle('opacity-45', exceeds);
+        label.classList.toggle('cursor-not-allowed', exceeds);
+        label.classList.toggle('bg-gray-50', exceeds);
+        label.classList.toggle('border-[#D52A63]', cb.checked);
+        label.classList.toggle('bg-[#D52A63]/5', cb.checked);
+      }
+      if (pill) {
+        pill.textContent = `~${m}m`;
+        pill.className = cb.checked
+          ? 'svc-mins-pill text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#D52A63]/15 text-[#D52A63] shrink-0'
+          : 'svc-mins-pill text-[10px] font-semibold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 shrink-0';
+      }
+    });
+
     const el = document.getElementById('estTimeHint');
-    if (el) el.textContent = mins > 0 ? `Est. tasks: ~${mins} mins` : 'Select tasks below';
+    if (el) el.textContent = `Used ${usedMins} / ${budgetMins} mins (${remainingMins}m left)`;
+
+    const badgeEl = document.getElementById('modalBudgetBadge');
+    if (badgeEl) {
+      badgeEl.textContent = remainingMins === 0
+        ? `${usedMins} / ${budgetMins}m · Slot full`
+        : `Used ${usedMins} / ${budgetMins}m · ${remainingMins}m left`;
+      badgeEl.className = remainingMins === 0
+        ? 'text-[11px] font-bold text-[#D52A63] bg-[#D52A63]/10 px-2.5 py-0.5 rounded-full'
+        : 'text-[11px] font-bold text-[#0f7488] bg-[#2AB9D5]/15 px-2.5 py-0.5 rounded-full';
+    }
+
+    const barEl = document.getElementById('modalBudgetBar');
+    if (barEl) {
+      const pct = Math.min(100, Math.round((usedMins / budgetMins) * 100));
+      barEl.style.width = `${pct}%`;
+    }
   }
 
   function getSelectedRecurringDays() {
@@ -723,12 +780,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (dispatchView) dispatchView.classList.add('hidden');
     if (serviceName) {
       document.querySelectorAll('#modalServicesGrid input[name="tasks"]').forEach((cb) => {
-        if (cb.value.toLowerCase().includes(serviceName.toLowerCase())) {
-          cb.checked = true;
-        }
+        cb.checked = cb.value.toLowerCase().includes(serviceName.toLowerCase());
       });
-      updateEstimatedTime();
     }
+    updateEstimatedTime(true);
     updatePriceDisplay();
   };
 

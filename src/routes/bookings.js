@@ -129,12 +129,21 @@ router.post('/bookings', async (req, res) => {
 
     const totalPkr = Math.max(0, subtotalPkr - discountPkr);
 
-    // Match tasks with Services table
+    // Match tasks with Services table & enforce duration time budget
     const requestedTaskNames = Array.isArray(tasks) && tasks.length > 0 ? tasks.map(String) : ['Hourly bookings'];
     const dbServices = await prisma.service.findMany({
       where: { name: { in: requestedTaskNames } },
     });
     const serviceByName = new Map(dbServices.map((s) => [s.name, s]));
+    const totalEstimatedMins = requestedTaskNames.reduce((sum, tName) => {
+      const svc = serviceByName.get(tName);
+      return sum + (svc ? Number(svc.estimatedMinutes || 0) : 0);
+    }, 0);
+    if (totalEstimatedMins > plan.minutes) {
+      return res.status(400).json({
+        error: `Selected tasks (~${totalEstimatedMins} mins) exceed the ${plan.minutes}-minute slot budget. Choose a longer duration or fewer chores.`,
+      });
+    }
 
     // Auto-match nearest available Verified Pro (first in society, fallback across Lahore)
     let matchedPro = await prisma.professional.findFirst({

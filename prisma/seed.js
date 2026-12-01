@@ -23,28 +23,28 @@ async function main() {
     });
   }
 
-  // 2. All 20 Home Keepr Services
+  // 2. All 20 Home Keepr Services (tuned realistic estimatedMinutes so 0.5h/1h/1.5h/2h/3h budget stacking works naturally)
   const services = [
-    { name: 'Hourly bookings',            slug: 'hourly-bookings',            iconUrl: '/icons/hourly-bookings.webp',            category: 'General',  estimatedMinutes: 60, sortOrder: 1 },
+    { name: 'Hourly bookings',            slug: 'hourly-bookings',            iconUrl: '/icons/hourly-bookings.webp',            category: 'General',  estimatedMinutes: 30, sortOrder: 1 },
     { name: 'Bathroom Cleaning',          slug: 'bathroom-cleaning',          iconUrl: '/icons/bathroom-surface-cleaning.webp',  category: 'Cleaning', estimatedMinutes: 25, sortOrder: 2 },
-    { name: 'Fridge Cleaning',            slug: 'fridge-cleaning',            iconUrl: '/icons/fridge-surface-cleaning.webp',    category: 'Kitchen',  estimatedMinutes: 25, sortOrder: 3 },
+    { name: 'Fridge Cleaning',            slug: 'fridge-cleaning',            iconUrl: '/icons/fridge-surface-cleaning.webp',    category: 'Kitchen',  estimatedMinutes: 20, sortOrder: 3 },
     { name: 'Packing or Unpacking',       slug: 'packing-unpacking',          iconUrl: '/icons/packing-unpacking.webp',          category: 'Organize', estimatedMinutes: 40, sortOrder: 4 },
     { name: 'Utensils',                   slug: 'utensils',                   iconUrl: '/icons/utensils.webp',                   category: 'Kitchen',  estimatedMinutes: 20, sortOrder: 5 },
-    { name: 'Kitchen Prep',               slug: 'kitchen-prep',               iconUrl: '/icons/kitchen-prep.webp',               category: 'Kitchen',  estimatedMinutes: 25, sortOrder: 6 },
+    { name: 'Kitchen Prep',               slug: 'kitchen-prep',               iconUrl: '/icons/kitchen-prep.webp',               category: 'Kitchen',  estimatedMinutes: 20, sortOrder: 6 },
     { name: 'Dusting & Wiping',           slug: 'dusting-wiping',             iconUrl: '/icons/dusting.webp',                    category: 'Cleaning', estimatedMinutes: 20, sortOrder: 7 },
     { name: 'Sweeping & Mopping',         slug: 'sweeping-mopping',           iconUrl: '/icons/sweeping-mopping.webp',           category: 'Cleaning', estimatedMinutes: 25, sortOrder: 8 },
     { name: 'Pre-Party Express Clean',    slug: 'pre-party-express-clean',    iconUrl: '/icons/pre-party-express-clean.webp',    category: 'Express',  estimatedMinutes: 45, sortOrder: 9 },
     { name: 'Complete Wardrobe Cleaning', slug: 'complete-wardrobe-cleaning', iconUrl: '/icons/complete-wardrobe-cleaning.webp', category: 'Organize', estimatedMinutes: 45, sortOrder: 10 },
     { name: 'After-Party Express Clean',  slug: 'after-party-express-clean',  iconUrl: '/icons/after-party-express-clean.webp',  category: 'Express',  estimatedMinutes: 50, sortOrder: 11 },
     { name: 'Ironing & Folding',          slug: 'ironing-folding',            iconUrl: '/icons/ironing-folding.webp',            category: 'Laundry',  estimatedMinutes: 30, sortOrder: 12 },
-    { name: 'Window Cleaning',            slug: 'window-cleaning',            iconUrl: '/icons/window.webp',                     category: 'Cleaning', estimatedMinutes: 25, sortOrder: 13 },
-    { name: 'Laundry',                    slug: 'laundry',                    iconUrl: '/icons/laundry.webp',                    category: 'Laundry',  estimatedMinutes: 35, sortOrder: 14 },
+    { name: 'Window Cleaning',            slug: 'window-cleaning',            iconUrl: '/icons/window.webp',                     category: 'Cleaning', estimatedMinutes: 20, sortOrder: 13 },
+    { name: 'Laundry',                    slug: 'laundry',                    iconUrl: '/icons/laundry.webp',                    category: 'Laundry',  estimatedMinutes: 30, sortOrder: 14 },
     { name: 'Kitchen Cleaning',           slug: 'kitchen-cleaning',           iconUrl: '/icons/kitchen-cleaning.webp',           category: 'Kitchen',  estimatedMinutes: 35, sortOrder: 15 },
-    { name: 'Balcony Cleaning',           slug: 'balcony-cleaning',           iconUrl: '/icons/balcony.webp',                    category: 'Outdoor',  estimatedMinutes: 20, sortOrder: 16 },
-    { name: 'Fan Cleaning',               slug: 'fan-cleaning',               iconUrl: '/icons/fan-cleaning.webp',               category: 'Cleaning', estimatedMinutes: 15, sortOrder: 17 },
+    { name: 'Balcony Cleaning',           slug: 'balcony-cleaning',           iconUrl: '/icons/balcony.webp',                    category: 'Outdoor',  estimatedMinutes: 15, sortOrder: 16 },
+    { name: 'Fan Cleaning',               slug: 'fan-cleaning',               iconUrl: '/icons/fan-cleaning.webp',               category: 'Cleaning', estimatedMinutes: 10, sortOrder: 17 },
     { name: 'Kitchen Cabinet Cleaning',   slug: 'kitchen-cabinet-cleaning',   iconUrl: '/icons/kitchen-cabinet-cleaning.webp',   category: 'Kitchen',  estimatedMinutes: 35, sortOrder: 18 },
-    { name: 'Plant Care',                 slug: 'plant-care',                 iconUrl: '/icons/plant-care.webp',                 category: 'Outdoor',  estimatedMinutes: 15, sortOrder: 19 },
-    { name: 'Car Surface Cleaning',       slug: 'car-surface-cleaning',       iconUrl: '/icons/car-surface-cleaning.webp',       category: 'Outdoor',  estimatedMinutes: 20, sortOrder: 20 },
+    { name: 'Plant Care',                 slug: 'plant-care',                 iconUrl: '/icons/plant-care.webp',                 category: 'Outdoor',  estimatedMinutes: 10, sortOrder: 19 },
+    { name: 'Car Surface Cleaning',       slug: 'car-surface-cleaning',       iconUrl: '/icons/car-surface-cleaning.webp',       category: 'Outdoor',  estimatedMinutes: 15, sortOrder: 20 },
   ];
 
   for (const s of services) {
