@@ -1,269 +1,51 @@
-// Home Keepr - Editorial Motion & Interactive Booking Engine
+// Home Keepr - Main Interactive Script
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Floating Auto-Hide Capsule Nav & Fullscreen Mobile Menu
-  const nav = document.getElementById('nav');
-  const mobileMenu = document.getElementById('menu');
+  // 1. Mobile Menu Toggle
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  const mobileNav = document.getElementById('mobileNav');
   const closeMobileNav = document.getElementById('closeMobileNav');
 
-  if (nav) {
-    let lastY = window.scrollY;
-    let navTicking = false;
-    const updateNav = () => {
-      const y = window.scrollY;
-      const delta = y - lastY;
-      if (Math.abs(delta) > 3) {
-        const menuClosed = !mobileMenu || mobileMenu.hidden;
-        nav.classList.toggle('is-hidden', delta > 0 && y > 160 && menuClosed);
-        lastY = y;
-      }
-      navTicking = false;
-    };
-    window.addEventListener('scroll', () => {
-      if (!navTicking) {
-        navTicking = true;
-        requestAnimationFrame(updateNav);
-      }
-    }, { passive: true });
-  }
-
-  function setMobileMenu(open) {
-    if (!mobileMenu || !mobileMenuBtn) return;
-    mobileMenu.hidden = !open;
-    mobileMenuBtn.setAttribute('aria-expanded', String(open));
-    document.body.style.overflow = open ? 'hidden' : '';
-    if (open) {
-      window.hkMotionKit?.wheel?.stop();
-      closeMobileNav?.focus();
-    } else {
-      window.hkMotionKit?.wheel?.start();
-      mobileMenuBtn.focus();
-    }
-  }
-
-  if (mobileMenuBtn && mobileMenu) {
+  if (mobileMenuBtn && mobileNav) {
     mobileMenuBtn.addEventListener('click', (e) => {
       e.preventDefault();
-      setMobileMenu(true);
+      mobileNav.classList.remove('hidden');
     });
   }
-  if (closeMobileNav && mobileMenu) {
+  if (closeMobileNav && mobileNav) {
     closeMobileNav.addEventListener('click', (e) => {
       e.preventDefault();
-      setMobileMenu(false);
+      mobileNav.classList.add('hidden');
     });
   }
-  if (mobileMenu) {
-    mobileMenu.addEventListener('click', (e) => {
-      if (e.target.closest('a')) {
-        setMobileMenu(false);
-      }
+
+  // Close mobile nav on link click
+  document.querySelectorAll('.mobile-nav-link').forEach(link => {
+    link.addEventListener('click', () => {
+      if (mobileNav) mobileNav.classList.add('hidden');
     });
-  }
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && mobileMenu && !mobileMenu.hidden) {
-      setMobileMenu(false);
+  });
+
+  // 2. FAQ Accordion
+  const faqItems = document.querySelectorAll('.faq-item');
+  faqItems.forEach(item => {
+    const btn = item.querySelector('.faq-button');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        const isActive = item.classList.contains('active');
+        faqItems.forEach(i => i.classList.remove('active'));
+        if (!isActive) {
+          item.classList.add('active');
+        }
+      });
     }
   });
 
-  // 2. Editorial Motion Kit (CSS Scroll-Driven Measurement, Rise Reveal & Offscreen Pause)
-  initEditorialMotionKit();
-
-  function initEditorialMotionKit() {
-    const live = document.documentElement.hasAttribute('data-hk-live');
-    const measures = new Set();
-    let queued = false;
-
-    const run = (fn) => {
-      try { fn(); } catch (err) { console.error('[hkMotionKit]', err); }
-    };
-
-    const realign = () => {
-      if (!document.getAnimations) return;
-      document.getAnimations().forEach((anim) => {
-        if (anim.timeline && anim.timeline !== document.timeline && anim.playState === 'running') {
-          anim.pause();
-          anim.play();
-        }
-      });
-    };
-
-    const remeasure = () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => {
-        queued = false;
-        measures.forEach(run);
-        realign();
-      });
-    };
-
-    const kit = (window.hkMotionKit = {
-      live,
-      set(el, vars) {
-        if (!el) return;
-        for (const [k, v] of Object.entries(vars)) {
-          el.style.setProperty(k, String(v));
-        }
-      },
-      measure(fn) {
-        if (!live) return;
-        measures.add(fn);
-        run(fn);
-      },
-      remeasure,
-    });
-
-    if (!live) return;
-
-    // 2a. Number [data-hk-items] groups (--i, --n)
-    const numberGroups = () => {
-      document.querySelectorAll('[data-hk-items]').forEach((group) => {
-        let items;
-        try {
-          items = [...group.querySelectorAll(group.getAttribute('data-hk-items'))];
-        } catch {
-          return;
-        }
-        items.forEach((item, index) => {
-          item.style.setProperty('--i', index);
-          item.style.setProperty('--n', items.length);
-        });
-      });
-    };
-    kit.measure(numberGroups);
-
-    // 2b. Services dealt deck horizontal stack offsets
-    const deck = document.querySelector('#services .squads__deck');
-    if (deck) {
-      const cards = [...deck.querySelectorAll('.squads__card')];
-      kit.measure(() => {
-        cards.forEach((card) => {
-          const offset = deck.offsetWidth / 2 - (card.offsetLeft + card.offsetWidth / 2);
-          kit.set(card, { '--squads-x': `${offset}px` });
-        });
-      });
-    }
-
-    // 2c. Closing CTA drifting poster rows (clone before/after for seamless edges)
-    const closingRows = [...document.querySelectorAll('#closing-cta .contact__row')];
-    if (closingRows.length) {
-      const copySpan = (el) => {
-        const c = el.cloneNode(true);
-        c.setAttribute('aria-hidden', 'true');
-        return c;
-      };
-      closingRows.forEach((row) => {
-        const text = row.querySelector('.contact__text');
-        if (!text) return;
-        row.prepend(copySpan(text));
-        row.append(copySpan(text));
-      });
-      kit.measure(() => {
-        closingRows.forEach((row) => {
-          kit.set(row, { '--contact-lead': '0px' });
-          const primary = row.querySelector('.contact__text:not([aria-hidden])');
-          if (primary) {
-            kit.set(row, { '--contact-lead': `${-(primary.offsetLeft - row.offsetLeft)}px` });
-          }
-        });
-      });
-    }
-
-    // 2d. Rise clip-path reveals triggered as elements enter viewport
-    const parseThreshold = (el) => {
-      const m = /^(\d{1,3}(?:\.\d+)?)%$/.exec((el.getAttribute('data-hk-enter') || '').trim());
-      return m && +m[1] <= 100 ? +m[1] / 100 : 0.88;
-    };
-    const riseTargets = [...document.querySelectorAll('[data-hk-motion~="rise"]')].map((el) => ({
-      el,
-      at: parseThreshold(el),
-      y: 0,
-    }));
-
-    let riseQueued = false;
-    const checkRise = () => {
-      riseQueued = false;
-      for (let i = riseTargets.length - 1; i >= 0; i--) {
-        const item = riseTargets[i];
-        const rect = item.el.getBoundingClientRect();
-        if (rect.top <= window.innerHeight * item.at) {
-          item.el.classList.add('is-in');
-          riseTargets.splice(i, 1);
-        }
-      }
-    };
-    const queueRise = () => {
-      if (!riseQueued && riseTargets.length) {
-        riseQueued = true;
-        requestAnimationFrame(checkRise);
-      }
-    };
-    window.addEventListener('scroll', queueRise, { passive: true });
-    requestAnimationFrame(checkRise);
-
-    // 2e. Subtle wheel smoothing on fine pointers (skipped inside modals/scrollable boxes)
-    if (matchMedia('(pointer: fine)').matches) {
-      let target = window.scrollY;
-      let current = window.scrollY;
-      let last = 0;
-      let running = false;
-      let paused = false;
-
-      const hasScrollableParent = (node, dy) => {
-        for (; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
-          const ov = getComputedStyle(node).overflowY;
-          if (!/(auto|scroll)/.test(ov) || node.scrollHeight <= node.clientHeight) continue;
-          if (dy > 0 ? node.scrollTop + node.clientHeight < node.scrollHeight - 1 : node.scrollTop > 0) return true;
-        }
-        return false;
-      };
-
-      const stepWheel = (now) => {
-        current += (target - current) * (1 - Math.exp(-5.6 * Math.min(0.05, (now - last) / 1000)));
-        last = now;
-        if (Math.abs(target - current) < 0.5) current = target;
-        window.scrollTo({ top: current, behavior: 'instant' });
-        if (current !== target) requestAnimationFrame(stepWheel);
-        else running = false;
-      };
-
-      window.addEventListener('wheel', (e) => {
-        if (
-          paused ||
-          document.body.style.overflow === 'hidden' ||
-          e.ctrlKey ||
-          Math.abs(e.deltaX) > Math.abs(e.deltaY) ||
-          hasScrollableParent(e.target, e.deltaY)
-        ) {
-          return;
-        }
-        e.preventDefault();
-        if (!running) target = current = window.scrollY;
-        const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1;
-        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-        target = Math.max(0, Math.min(maxScroll, target + e.deltaY * unit * 0.92));
-        if (!running) {
-          running = true;
-          last = performance.now();
-          requestAnimationFrame(stepWheel);
-        }
-      }, { passive: false });
-
-      kit.wheel = {
-        stop() { paused = true; running = false; },
-        start() { paused = false; target = current = window.scrollY; },
-      };
-    }
-
-    if ('ResizeObserver' in window) {
-      new ResizeObserver(remeasure).observe(document.body);
-    }
-    document.fonts?.ready.then(remeasure);
-    window.addEventListener('load', remeasure);
+  // Open first FAQ by default
+  if (faqItems.length > 0) {
+    faqItems[0].classList.add('active');
   }
 
-  // 3. Featured In Continuous Sideways Logos Strip (Offscreen + Focus/Hover Paused)
+  // 2b. Featured In Continuous Sideways Logos Reveal Strip (4 visible at once on PC)
   initFeaturedLogosMarquee();
 
   function initFeaturedLogosMarquee() {
@@ -275,15 +57,31 @@ document.addEventListener('DOMContentLoaded', () => {
     const origCount = originals.length;
     if (!origCount) return;
 
+    // Clone items once for seamless continuous sideways looping
     originals.forEach((item) => {
       const clone = item.cloneNode(true);
       clone.setAttribute('aria-hidden', 'true');
-      clone.setAttribute('inert', '');
       track.appendChild(clone);
     });
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) return;
+    // Subtle reveal-in entrance when scrolled into view
+    if (typeof Element.prototype.animate === 'function' && 'IntersectionObserver' in window) {
+      viewport.style.opacity = '0';
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          viewport.animate(
+            [
+              { opacity: 0, translate: '24px 0' },
+              { opacity: 1, translate: '0 0' }
+            ],
+            { duration: 750, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }
+          );
+          viewport.style.opacity = '1';
+        }
+      }, { threshold: 0.1 });
+      io.observe(viewport);
+    }
 
     let loopWidth = 0;
     function measureLoopWidth() {
@@ -297,24 +95,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let offset = 0;
     let paused = false;
-    let inView = true;
-    const SPEED_PX_PER_SEC = 52;
+    const SPEED_PX_PER_SEC = 55;
     let lastT = performance.now();
-
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          inView = entry.isIntersecting;
-          if (inView) lastT = performance.now();
-        });
-      });
-      io.observe(viewport);
-    }
 
     viewport.addEventListener('mouseenter', () => { paused = true; });
     viewport.addEventListener('mouseleave', () => { paused = false; lastT = performance.now(); });
-    viewport.addEventListener('focusin', () => { paused = true; });
-    viewport.addEventListener('focusout', () => { paused = false; lastT = performance.now(); });
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) lastT = performance.now();
     });
@@ -323,7 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const dt = Math.min((now - lastT) / 1000, 0.1);
       lastT = now;
       if (!loopWidth) measureLoopWidth();
-      if (inView && !paused && loopWidth > 0) {
+      if (!paused && loopWidth > 0) {
         offset = (offset + SPEED_PX_PER_SEC * dt) % loopWidth;
         track.style.transform = `translate3d(${(-offset).toFixed(2)}px, 0, 0)`;
       }
@@ -332,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
     requestAnimationFrame(step);
   }
 
-  // 4. How It Works — 3D Perspective Service Ring Showcase
+  // 3. How It Works — 3D Perspective Service Ring Showcase
   initHowItWorks3DShowcase();
 
   function initHowItWorks3DShowcase() {
@@ -342,6 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+    // 3a. All 20 Home Keepr Services (screenshot 2 icons & names only) cycling across 37 3D ring cards
     const SERVICES = [
       { name: 'Hourly bookings',            img: '/icons/hourly-bookings.webp' },
       { name: 'Bathroom Cleaning',          img: '/icons/bathroom-surface-cleaning.webp' },
@@ -373,6 +159,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="hk-card-title">${d.name}</div>`;
     }
 
+    // Build 37 cards on the 3D cylinder
     const N = 37;
     const R = 891;
     const STEP = 360 / N;
@@ -422,6 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    // 3b. Responsive design-canvas scaling (continuous across desktop & tablet, flow column on phone)
     function updateScale() {
       const vw = stage.clientWidth || window.innerWidth;
       const vh = window.innerHeight;
@@ -476,17 +264,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     updateScale();
 
+    // 3c. Continuous cylinder rotation with visibilitychange guard
     let isRingPaused = false;
-    let isRingVisible = true;
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          isRingVisible = entry.isIntersecting;
-          if (isRingVisible) lastT = performance.now();
-        });
-      }).observe(stage);
-    }
-
     ringEl.addEventListener('mouseenter', () => { isRingPaused = true; });
     ringEl.addEventListener('mouseleave', () => { isRingPaused = false; lastT = performance.now(); });
 
@@ -498,7 +277,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function tick(now) {
       const dt = Math.min((now - lastT) / 1000, 0.1);
       lastT = now;
-      if (isRingVisible && !isRingPaused && !reducedMotion.matches) {
+      if (!isRingPaused) {
         phase -= SPEED * dt;
         placeCards();
       }
@@ -507,6 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
     placeCards();
     requestAnimationFrame(tick);
 
+    // 3d. Scroll-triggered entrance timeline
     if (!reducedMotion.matches && typeof Element.prototype.animate === 'function') {
       stage.classList.add('hk-intro');
       let animIdx = 0;
@@ -566,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 5. Auth Hydration + Live Catalog + 3-Mode Booking Cart + Coverage & Pricing Hydration
+  // 4. Auth Hydration + Live Catalog + Pronto 3-Mode Booking Cart + Locality Request
   let currentUser = null;
   let catalogData = { services: [], durationPlans: [], societies: [], coupons: [] };
   let selectedDuration = '1h';
@@ -591,15 +371,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const localityModal = document.getElementById('localityModal');
   const closeLocalityModal = document.getElementById('closeLocalityModal');
   const localityForm = document.getElementById('localityForm');
-  const closingLocalityForm = document.getElementById('closingLocalityForm');
-
-  function escHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
 
   function fmtRs(n) {
     return 'Rs. ' + Number(n || 0).toLocaleString('en-PK');
@@ -654,8 +425,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (slot) {
       slot.innerHTML = `
         <a href="/account" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#e5e7eb] hover:border-[#D52A63] text-[13px] font-semibold text-[#111827] bg-white transition-colors">
-          ${user.avatarUrl ? `<img src="${escHtml(user.avatarUrl)}" alt="${escHtml(firstName)}" class="w-5 h-5 rounded-full object-cover">` : ''}
-          <span>${escHtml(firstName)}</span>
+          ${user.avatarUrl ? `<img src="${user.avatarUrl}" alt="${firstName}" class="w-5 h-5 rounded-full object-cover">` : ''}
+          <span>${firstName}</span>
         </a>
         ${isAdmin ? `<a href="/admin" class="px-3 py-1.5 rounded-full bg-[#111827] text-white text-[12px] font-bold hover:bg-[#D52A63] transition-colors">Admin</a>` : ''}
       `;
@@ -664,7 +435,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (mobileSlot) {
       mobileSlot.innerHTML = `
         <div class="flex flex-col gap-2">
-          <a href="/account" class="w-full btn-outline py-2.5 text-sm font-semibold">My Bookings (${escHtml(firstName)})</a>
+          <a href="/account" class="w-full btn-outline py-2.5 text-sm font-semibold">My Bookings (${firstName})</a>
           ${isAdmin ? `<a href="/admin" class="w-full py-2.5 rounded-full bg-[#111827] text-white text-center text-sm font-bold">Open Admin Panel</a>` : ''}
         </div>
       `;
@@ -673,8 +444,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (modalBar) {
       modalBar.innerHTML = `
         <div class="flex items-center gap-2">
-          ${user.avatarUrl ? `<img src="${escHtml(user.avatarUrl)}" alt="" class="w-6 h-6 rounded-full">` : ''}
-          <span class="text-[#111827] font-semibold">Signed in as ${escHtml(user.name)}</span>
+          ${user.avatarUrl ? `<img src="${user.avatarUrl}" alt="" class="w-6 h-6 rounded-full">` : ''}
+          <span class="text-[#111827] font-semibold">Signed in as ${user.name}</span>
         </div>
         <a href="/account" class="text-[#D52A63] font-semibold hover:underline">My Bookings →</a>
       `;
@@ -687,61 +458,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!resp.ok) throw new Error('Catalog fetch failed');
       const data = await resp.json();
       catalogData = data;
-      const plans = data.durationPlans?.length ? data.durationPlans : FALLBACK_PLANS;
-      renderDurationPlans(plans);
-      renderPricingTiers(plans);
+      renderDurationPlans(data.durationPlans?.length ? data.durationPlans : FALLBACK_PLANS);
       renderModalServices(data.services || []);
       renderSocietiesSelect(data.societies || []);
-      renderCoverageTable(data.societies || []);
       renderCouponChips(data.coupons || []);
       updatePriceDisplay();
     } catch (err) {
       console.warn('Catalog fallback mode:', err.message);
       renderDurationPlans(FALLBACK_PLANS);
-      renderPricingTiers(FALLBACK_PLANS);
     }
-  }
-
-  function renderPricingTiers(plans) {
-    const stage = document.getElementById('pricingStage');
-    if (!stage || !plans.length) return;
-    plans.forEach((p) => {
-      const col = stage.querySelector(`[data-tier-code="${CSS.escape(p.code)}"]`);
-      if (!col) return;
-      const priceEl = col.querySelector('[data-tier-price]');
-      const origEl = col.querySelector('[data-tier-orig]');
-      if (priceEl) priceEl.textContent = fmtRs(p.pricePkr);
-      if (origEl) {
-        if (p.originalPricePkr && p.originalPricePkr > p.pricePkr) {
-          origEl.textContent = fmtRs(p.originalPricePkr);
-          origEl.style.display = '';
-        } else {
-          origEl.style.display = 'none';
-        }
-      }
-    });
-  }
-
-  function renderCoverageTable(societies) {
-    const tbody = document.getElementById('coverageTableBody');
-    if (!tbody || !societies.length) return;
-    const displayList = societies.slice(0, 10);
-    tbody.innerHTML = displayList.map((s) => `
-      <tr>
-        <th scope="row" class="m-text-3">${escHtml(s.name)}</th>
-        <td>${escHtml(s.city || 'Lahore')}</td>
-        <td>
-          <span class="hk-eta-badge ${s.isLive ? 'hk-eta-badge--live' : 'hk-eta-badge--sched'}">
-            ${s.isLive ? '15-Min Instant' : 'Scheduled'}
-          </span>
-        </td>
-        <td>
-          <button type="button" class="m-link text-sm text-[#111827]" onclick="window.openBookingWithSociety('${escHtml(s.id)}')">
-            ${s.isLive ? 'Book →' : 'Schedule →'}
-          </button>
-        </td>
-      </tr>
-    `).join('');
   }
 
   function renderDurationPlans(plans) {
@@ -779,8 +504,8 @@ document.addEventListener('DOMContentLoaded', () => {
     wrap.innerHTML = services.map((s, idx) => `
       <label class="svc-budget-label flex items-center justify-between gap-2 p-2 rounded-xl border border-[#e5e7eb] hover:bg-[#f9fafb] cursor-pointer transition-opacity">
         <span class="flex items-center gap-2 min-w-0">
-          <input type="checkbox" name="tasks" value="${escHtml(s.name)}" data-mins="${s.estimatedMinutes || 20}" class="rounded accent-[#D52A63] w-4 h-4 shrink-0" ${idx === 4 || idx === 6 ? 'checked' : ''}>
-          <span class="font-medium text-[#111827] truncate">${escHtml(s.name)}</span>
+          <input type="checkbox" name="tasks" value="${s.name}" data-mins="${s.estimatedMinutes || 20}" class="rounded accent-[#D52A63] w-4 h-4 shrink-0" ${idx === 4 || idx === 6 ? 'checked' : ''}>
+          <span class="font-medium text-[#111827] truncate">${s.name}</span>
         </span>
         <span class="svc-mins-pill text-[10px] font-semibold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 shrink-0">~${s.estimatedMinutes || 20}m</span>
       </label>
@@ -797,7 +522,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!sel) return;
     const current = sel.value;
     sel.innerHTML = '<option value="">Select Lahore Society...</option>' +
-      societies.map((s) => `<option value="${s.id}">${escHtml(s.name)}${s.isLive ? ' (15m ETA)' : ' (Scheduled)'}</option>`).join('');
+      societies.map((s) => `<option value="${s.id}">${s.name}${s.isLive ? ' (15m ETA)' : ' (Scheduled)'}</option>`).join('');
     if (current) sel.value = current;
   }
 
@@ -809,7 +534,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     wrap.innerHTML = '<span class="text-gray-500">Available:</span>' + coupons.map((c) => `
-      <button type="button" data-code="${escHtml(c.code)}" class="coupon-chip px-2 py-0.5 rounded-full bg-[#D52A63]/10 text-[#D52A63] font-bold hover:bg-[#D52A63] hover:text-white transition-colors">${escHtml(c.code)}</button>
+      <button type="button" data-code="${c.code}" class="coupon-chip px-2 py-0.5 rounded-full bg-[#D52A63]/10 text-[#D52A63] font-bold hover:bg-[#D52A63] hover:text-white transition-colors">${c.code}</button>
     `).join('');
     wrap.querySelectorAll('.coupon-chip').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -989,6 +714,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const applyCouponBtn = document.getElementById('applyCouponBtn');
   if (applyCouponBtn) applyCouponBtn.addEventListener('click', validateCoupon);
 
+  // Mode Tabs (Instant / Scheduled / Recurring)
   const modeInstant = document.getElementById('modeInstant');
   const modeSchedule = document.getElementById('modeSchedule');
   const modeRecurring = document.getElementById('modeRecurring');
@@ -1020,6 +746,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (modeSchedule) modeSchedule.addEventListener('click', () => setBookingMode('SCHEDULED'));
   if (modeRecurring) modeRecurring.addEventListener('click', () => setBookingMode('RECURRING'));
 
+  // Init default dates for Scheduled & Recurring
   const todayIso = new Date().toISOString().slice(0, 10);
   const plus30Iso = new Date(Date.now() + 29 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
   const schDateEl = document.getElementById('scheduledDateInput');
@@ -1060,21 +787,6 @@ document.addEventListener('DOMContentLoaded', () => {
     updatePriceDisplay();
   };
 
-  window.openBookingWithDuration = function (durationCode) {
-    selectedDuration = durationCode || '1h';
-    appliedCoupon = null;
-    appliedDiscountPkr = 0;
-    const plans = catalogData.durationPlans?.length ? catalogData.durationPlans : FALLBACK_PLANS;
-    renderDurationPlans(plans);
-    window.openBookingWithService();
-  };
-
-  window.openBookingWithSociety = function (societyId) {
-    window.openBookingWithService();
-    const sel = document.getElementById('localitySelect');
-    if (sel && societyId) sel.value = societyId;
-  };
-
   window.openLocalityModal = function () {
     if (!localityModal) return;
     localityModal.classList.add('active');
@@ -1100,6 +812,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (bookingModal) bookingModal.addEventListener('click', (e) => { if (e.target === bookingModal) closeAllModals(); });
   if (localityModal) localityModal.addEventListener('click', (e) => { if (e.target === localityModal) closeAllModals(); });
 
+  // Handle Booking Form Submit -> Neon DB
   if (bookingForm) {
     bookingForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1219,61 +932,42 @@ document.addEventListener('DOMContentLoaded', () => {
   const closeDispatchBtn = document.getElementById('closeDispatchBtn');
   if (closeDispatchBtn) closeDispatchBtn.addEventListener('click', closeAllModals);
 
-  async function submitLocalityRequest(formEl, ids, fbEl) {
-    try {
-      const resp = await fetch('/api/locality-request', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          city: 'Lahore',
-          areaName: document.getElementById(ids.area)?.value,
-          customerName: document.getElementById(ids.name)?.value,
-          phone: document.getElementById(ids.phone)?.value,
-          email: document.getElementById(ids.email)?.value,
-        }),
-      });
-      const data = await resp.json();
-      if (fbEl) {
-        fbEl.textContent = resp.ok ? data.message : (data.error || 'Submission failed');
-        fbEl.className = `m-text-6 font-semibold ${resp.ok ? 'text-[#2AB9D5]' : 'text-[#D52A63]'}`;
-        fbEl.classList.remove('hidden');
-      }
-      if (resp.ok) formEl.reset();
-    } catch {
-      if (fbEl) {
-        fbEl.textContent = 'Network error. Please try again.';
-        fbEl.className = 'm-text-6 font-semibold text-[#D52A63]';
-        fbEl.classList.remove('hidden');
-      }
-    }
-  }
-
+  // Handle Locality Request Form Submit
   if (localityForm) {
-    localityForm.addEventListener('submit', (e) => {
+    localityForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      submitLocalityRequest(
-        localityForm,
-        { area: 'locAreaInput', name: 'locNameInput', phone: 'locPhoneInput', email: 'locEmailInput' },
-        document.getElementById('localityFeedback')
-      );
-    });
-  }
-
-  if (closingLocalityForm) {
-    closingLocalityForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      submitLocalityRequest(
-        closingLocalityForm,
-        { area: 'closingAreaInput', name: 'closingNameInput', phone: 'closingPhoneInput', email: 'closingEmailInput' },
-        document.getElementById('closingLocalityFeedback')
-      );
+      const fb = document.getElementById('localityFeedback');
+      try {
+        const resp = await fetch('/api/locality-request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            city: 'Lahore',
+            areaName: document.getElementById('locAreaInput')?.value,
+            customerName: document.getElementById('locNameInput')?.value,
+            phone: document.getElementById('locPhoneInput')?.value,
+            email: document.getElementById('locEmailInput')?.value,
+          }),
+        });
+        const data = await resp.json();
+        if (fb) {
+          fb.textContent = resp.ok ? data.message : (data.error || 'Submission failed');
+          fb.className = `text-xs font-semibold ${resp.ok ? 'text-emerald-700' : 'text-red-600'}`;
+        }
+        if (resp.ok) localityForm.reset();
+      } catch {
+        if (fb) {
+          fb.textContent = 'Network error. Please try again.';
+          fb.className = 'text-xs font-semibold text-red-600';
+        }
+      }
     });
   }
 
   hydrateAuth();
   hydrateCatalog();
 
-  // 6. Client Reviews Continuous High-Contrast Marquee
+  // 5. Client Reviews Reference Continuous Reveal Marquee (3-4 visible cards at once)
   hydrateAndStartReviewsMarquee();
 
   async function hydrateAndStartReviewsMarquee() {
@@ -1281,18 +975,35 @@ document.addEventListener('DOMContentLoaded', () => {
     const track = document.getElementById('reviewsTrack');
     if (!viewport || !track) return;
 
+    function escRev(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     try {
       const resp = await fetch('/api/reviews/featured');
       if (resp.ok) {
         const data = await resp.json();
         if (Array.isArray(data.reviews) && data.reviews.length > 0) {
-          track.innerHTML = data.reviews.map((r) => {
+          track.innerHTML = data.reviews.map((r, idx) => {
             const name = String(r.authorName || 'Customer').trim();
+            const initial = name.charAt(0).toUpperCase() || 'H';
+            const altPalette = idx % 2 === 0
+              ? { bg: 'bg-[#D52A63]/10 text-[#D52A63]', loc: 'text-[#D52A63]' }
+              : { bg: 'bg-[#2AB9D5]/15 text-[#0f7488]', loc: 'text-[#2AB9D5]' };
             return `
-              <article class="voices__card">
-                <blockquote class="m-text-7 voices__quote"><p>“${escHtml(r.comment)}”</p></blockquote>
-                <p class="m-text-4 voices__who">${escHtml(name)}</p>
-                <p class="m-text-6 voices__role">${escHtml(r.cityLabel || 'Lahore')}</p>
+              <article class="ref-review-card">
+                <div class="ref-review-avatar ${altPalette.bg}">${escRev(initial)}</div>
+                <p class="text-sm font-extrabold text-[#111827]">${escRev(name)}</p>
+                <p class="text-[11px] font-semibold ${altPalette.loc}">${escRev(r.cityLabel || 'Lahore')}</p>
+                <div class="ref-quote-box">
+                  <span class="ref-quote-mark-open" aria-hidden="true">“</span>
+                  <p class="text-xs sm:text-[13px] text-gray-600 leading-relaxed relative z-10">${escRev(r.comment)}</p>
+                  <span class="ref-quote-mark-close" aria-hidden="true">”</span>
+                </div>
               </article>
             `;
           }).join('');
@@ -1304,15 +1015,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const origCount = originals.length;
     if (!origCount) return;
 
+    // Duplicate slides once for seamless continuous sideways looping (same reveal engine as Featured In)
     originals.forEach((item) => {
       const clone = item.cloneNode(true);
       clone.setAttribute('aria-hidden', 'true');
-      clone.setAttribute('inert', '');
       track.appendChild(clone);
     });
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) return;
+    if (typeof Element.prototype.animate === 'function' && 'IntersectionObserver' in window) {
+      viewport.style.opacity = '0';
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          viewport.animate(
+            [
+              { opacity: 0, translate: '28px 0' },
+              { opacity: 1, translate: '0 0' }
+            ],
+            { duration: 750, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' }
+          );
+          viewport.style.opacity = '1';
+        }
+      }, { threshold: 0.1 });
+      io.observe(viewport);
+    }
 
     let loopWidth = 0;
     function measureLoopWidth() {
@@ -1326,24 +1052,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let offset = 0;
     let paused = false;
-    let inView = true;
     const SPEED_PX_PER_SEC = 42;
     let lastT = performance.now();
 
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          inView = entry.isIntersecting;
-          if (inView) lastT = performance.now();
-        });
-      });
-      io.observe(viewport);
-    }
-
     viewport.addEventListener('mouseenter', () => { paused = true; });
     viewport.addEventListener('mouseleave', () => { paused = false; lastT = performance.now(); });
-    viewport.addEventListener('focusin', () => { paused = true; });
-    viewport.addEventListener('focusout', () => { paused = false; lastT = performance.now(); });
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) lastT = performance.now();
     });
@@ -1352,7 +1065,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const dt = Math.min((now - lastT) / 1000, 0.1);
       lastT = now;
       if (!loopWidth) measureLoopWidth();
-      if (inView && !paused && loopWidth > 0) {
+      if (!paused && loopWidth > 0) {
         offset = (offset + SPEED_PX_PER_SEC * dt) % loopWidth;
         track.style.transform = `translate3d(${(-offset).toFixed(2)}px, 0, 0)`;
       }
@@ -1361,9 +1074,9 @@ document.addEventListener('DOMContentLoaded', () => {
     requestAnimationFrame(step);
   }
 
-  // 7. Smooth anchor scroll accounting for floating nav
-  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-    anchor.addEventListener('click', function (e) {
+  // 6. Smooth scroll for anchor tags
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
       const targetId = this.getAttribute('href').substring(1);
       if (!targetId) return;
       const targetEl = document.getElementById(targetId);
