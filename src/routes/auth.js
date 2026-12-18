@@ -142,6 +142,9 @@ router.get('/google/callback', async (req, res) => {
     const sessionJwt = signSessionToken(user);
     setSessionCookie(req, res, sessionJwt);
 
+    if (isUserAdmin(user) && returnTo === '/account') {
+      return res.redirect('/admin');
+    }
     res.redirect(returnTo);
   } catch (err) {
     console.error('Google OAuth callback error:', err);
@@ -334,7 +337,7 @@ router.post('/login', async (req, res) => {
     await ensureAuthSchema();
     const email = String(req.body.email || '').trim().toLowerCase();
     const password = String(req.body.password || '');
-    const portal = req.body.portal === 'admin' ? 'admin' : 'customer';
+    const portal = req.body.portal === 'admin' ? 'admin' : (req.body.portal === 'account' ? 'account' : 'customer');
 
     if (!EMAIL_REGEX.test(email) || !password) {
       return res.status(400).json({ error: 'Please enter both email and password.' });
@@ -352,6 +355,11 @@ router.post('/login', async (req, res) => {
 
     if (portal === 'admin' && !isUserAdmin(user)) {
       return res.status(403).json({ error: 'This account does not have Admin permissions.' });
+    }
+    if (portal !== 'admin' && isUserAdmin(user)) {
+      return res.status(403).json({
+        error: 'This account is an Admin account and cannot be used as a customer user. Please sign in at the Admin Portal (/admin).',
+      });
     }
 
     const extras = await getUserAuthExtras(user.id);
@@ -397,6 +405,9 @@ router.post('/forgot/start', async (req, res) => {
     }
     if (portal === 'admin' && !isUserAdmin(user)) {
       return res.status(403).json({ error: 'This email does not have Admin access.' });
+    }
+    if (portal !== 'admin' && isUserAdmin(user)) {
+      return res.status(403).json({ error: 'This is an Admin account. Please reset your password from the Admin Portal (/admin).' });
     }
 
     const code = generateOtpCode();

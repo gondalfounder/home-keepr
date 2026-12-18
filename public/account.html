@@ -157,6 +157,21 @@
       </div>
     </div>
 
+    <!-- Admin Account Blocked View (Admins cannot switch into Customer Mode) -->
+    <div id="adminAccountBlockedView" class="hidden max-w-md mx-auto bg-white border border-zinc-200 rounded-3xl p-8 text-center shadow-sm mt-10">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-zinc-100 border border-zinc-200 text-zinc-900 flex items-center justify-center mb-4">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+      </div>
+      <h1 class="text-xl font-bold text-zinc-900">Admin Account Active</h1>
+      <p class="mt-2 text-xs sm:text-sm text-zinc-600">
+        Signed in as <strong id="acctBlockedAdminEmail" class="text-zinc-900"></strong>. Admin accounts cannot be used as customer user accounts.
+      </p>
+      <div class="mt-6 flex flex-col sm:flex-row gap-2.5">
+        <a href="/admin" class="hk-btn-primary flex-1 justify-center">Open Admin Portal</a>
+        <button type="button" id="acctAdminLogoutBtn" class="hk-pill flex-1 justify-center">Sign Out</button>
+      </div>
+    </div>
+
     <!-- Signed In Portal -->
     <div id="accountDashboard" class="hidden space-y-6">
       <!-- Profile Banner -->

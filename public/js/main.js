@@ -342,6 +342,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 4. Auth Hydration + Live Catalog + 4-Step OnboardingStepper Booking Cart
   let currentUser = null;
+  let currentUserIsAdmin = false;
   let catalogData = { services: [], durationPlans: [], societies: [], coupons: [] };
   let selectedDuration = '1h';
   let selectedMode = 'INSTANT';
@@ -527,14 +528,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const data = await resp.json();
       if (data && data.authenticated && data.user) {
         currentUser = data.user;
+        currentUserIsAdmin = Boolean(data.isAdmin);
         renderAuthUI(data.user, data.isAdmin);
         const nameEl = document.getElementById('customerNameInput');
         const phoneEl = document.getElementById('phoneInput');
-        if (nameEl && !nameEl.value) nameEl.value = data.user.name || '';
-        if (phoneEl && !phoneEl.value && data.user.phone) phoneEl.value = data.user.phone;
-        hydrateDefaultAddress();
-        if (!data.user.gender && typeof window.openGenderGate === 'function') {
-          window.openGenderGate();
+        if (!data.isAdmin) {
+          if (nameEl && !nameEl.value) nameEl.value = data.user.name || '';
+          if (phoneEl && !phoneEl.value && data.user.phone) phoneEl.value = data.user.phone;
+          hydrateDefaultAddress();
+          if (!data.user.gender && typeof window.openGenderGate === 'function') {
+            window.openGenderGate();
+          }
         }
       }
     } catch (err) {
@@ -561,40 +565,69 @@ document.addEventListener('DOMContentLoaded', () => {
     const slot = document.getElementById('authHeaderSlot');
     const mobileSlot = document.getElementById('mobileAuthSlot');
     const modalBar = document.getElementById('modalAuthBar');
+    const menuProfileLink = document.getElementById('menuProfileBookingsLink');
     const firstName = (user.name || 'Account').split(' ')[0];
     const stickerUrl = user.avatarUrl || (user.gender === 'FEMALE' ? '/brand/stickers/female.svg' : user.gender === 'MALE' ? '/brand/stickers/male.svg' : '');
 
+    if (menuProfileLink) {
+      if (isAdmin) {
+        menuProfileLink.setAttribute('href', '/admin');
+        const span = menuProfileLink.querySelector('span');
+        if (span) span.textContent = 'Admin Portal';
+      } else {
+        menuProfileLink.setAttribute('href', '/account');
+        const span = menuProfileLink.querySelector('span');
+        if (span) span.textContent = 'Profile & Bookings';
+      }
+    }
+
     if (slot) {
-      slot.innerHTML = `
-        <a href="/account" class="hk-pill hk-pill-sm">
-          ${stickerUrl ? `<img src="${escHtml(stickerUrl)}" alt="${escHtml(firstName)}" class="w-4 h-4 rounded-full object-cover">` : ''}
-          <span>${escHtml(firstName)}</span>
-        </a>
-        ${isAdmin ? `<a href="/admin" class="hk-pill hk-pill-sm">Admin</a>` : ''}
-      `;
+      if (isAdmin) {
+        slot.innerHTML = `
+          <a href="/admin" class="hk-pill hk-pill-sm">
+            ${stickerUrl ? `<img src="${escHtml(stickerUrl)}" alt="${escHtml(firstName)}" class="w-4 h-4 rounded-full object-cover">` : ''}
+            <span>Admin Portal (${escHtml(firstName)})</span>
+          </a>
+        `;
+      } else {
+        slot.innerHTML = `
+          <a href="/account" class="hk-pill hk-pill-sm">
+            ${stickerUrl ? `<img src="${escHtml(stickerUrl)}" alt="${escHtml(firstName)}" class="w-4 h-4 rounded-full object-cover">` : ''}
+            <span>${escHtml(firstName)}</span>
+          </a>
+        `;
+      }
     }
 
     if (mobileSlot) {
-      mobileSlot.innerHTML = `
-        <a href="/account" class="hk-menu-item" role="menuitem">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <span>My Bookings (${escHtml(firstName)})</span>
-        </a>
-        ${isAdmin ? `
-        <a href="/admin" class="hk-menu-item" role="menuitem">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-          <span>Admin Portal</span>
-        </a>` : ''}
-      `;
+      mobileSlot.innerHTML = isAdmin
+        ? `
+          <a href="/admin" class="hk-menu-item" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Admin Portal (${escHtml(firstName)})</span>
+          </a>
+        `
+        : `
+          <a href="/account" class="hk-menu-item" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>My Bookings (${escHtml(firstName)})</span>
+          </a>
+        `;
     }
 
     if (modalBar) {
-      modalBar.innerHTML = `
-        <a href="/account" class="hk-pill hk-pill-xs">
-          ${stickerUrl ? `<img src="${escHtml(stickerUrl)}" alt="" class="w-4 h-4 rounded-full object-cover">` : ''}
-          <span>${escHtml(firstName)}</span>
-        </a>
-      `;
+      modalBar.innerHTML = isAdmin
+        ? `
+          <a href="/admin" class="hk-pill hk-pill-xs">
+            <span>Admin (${escHtml(firstName)})</span>
+          </a>
+        `
+        : `
+          <a href="/account" class="hk-pill hk-pill-xs">
+            ${stickerUrl ? `<img src="${escHtml(stickerUrl)}" alt="" class="w-4 h-4 rounded-full object-cover">` : ''}
+            <span>${escHtml(firstName)}</span>
+          </a>
+        `;
     }
   }
 
@@ -956,6 +989,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const errEl = document.getElementById('bookingError');
       if (errEl) errEl.classList.add('hidden');
+      if (currentUserIsAdmin) {
+        if (errEl) {
+          errEl.textContent = 'Admin accounts cannot place customer bookings. Sign out first to book as a customer.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
 
       const btnLbl = document.getElementById('confirmBookingLabel');
       const prevBtnText = btnLbl ? btnLbl.textContent : '';

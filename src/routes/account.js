@@ -1,7 +1,7 @@
 const express = require('express');
 const multer = require('multer');
 const prisma = require('../lib/prisma');
-const { requireAuth } = require('../middleware/auth');
+const { requireAuth, requireCustomerOnly } = require('../middleware/auth');
 const { isAdminEmail } = require('../lib/auth');
 const { uploadBufferToBlob } = require('../lib/blob');
 
@@ -42,7 +42,7 @@ router.post('/avatar', upload.single('file'), async (req, res) => {
 });
 
 // List Current User Reviews
-router.get('/reviews', async (req, res) => {
+router.get('/reviews', requireCustomerOnly, async (req, res) => {
   try {
     const reviews = await prisma.review.findMany({
       where: { userId: req.user.id },
@@ -57,7 +57,7 @@ router.get('/reviews', async (req, res) => {
 });
 
 // List Saved Addresses
-router.get('/addresses', async (req, res) => {
+router.get('/addresses', requireCustomerOnly, async (req, res) => {
   try {
     const addresses = await prisma.address.findMany({
       where: { userId: req.user.id },
@@ -72,7 +72,7 @@ router.get('/addresses', async (req, res) => {
 });
 
 // Add New Saved Address
-router.post('/addresses', async (req, res) => {
+router.post('/addresses', requireCustomerOnly, async (req, res) => {
   try {
     const { label = 'Home', societyId, houseStreet, landmark, isDefault = false } = req.body;
     if (!societyId || !houseStreet) {
@@ -106,7 +106,7 @@ router.post('/addresses', async (req, res) => {
 });
 
 // Delete Saved Address
-router.delete('/addresses/:id', async (req, res) => {
+router.delete('/addresses/:id', requireCustomerOnly, async (req, res) => {
   try {
     const existing = await prisma.address.findUnique({ where: { id: req.params.id } });
     if (!existing || existing.userId !== req.user.id) {

@@ -1,6 +1,6 @@
 const express = require('express');
 const prisma = require('../lib/prisma');
-const { requireAuth } = require('../middleware/auth');
+const { requireAuth, requireCustomerOnly, isAdminUser } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -40,6 +40,11 @@ function countRecurringVisits(startDate, endDate, daysOfWeek) {
 // 1. Create Booking (Instant / Scheduled / Recurring) — COD
 router.post('/bookings', async (req, res) => {
   try {
+    if (req.user && isAdminUser(req.user)) {
+      return res.status(403).json({
+        error: 'Admin accounts cannot place customer bookings. Please sign out first to book as a customer.',
+      });
+    }
     const {
       durationCode = '1h',
       tasks = [],
@@ -237,8 +242,8 @@ router.post('/bookings', async (req, res) => {
   }
 });
 
-// 2. Get Current User Bookings (Requires Google Auth)
-router.get('/bookings/my', requireAuth, async (req, res) => {
+// 2. Get Current User Bookings (Customer only)
+router.get('/bookings/my', requireCustomerOnly, async (req, res) => {
   try {
     const bookings = await prisma.booking.findMany({
       where: { userId: req.user.id },
@@ -293,7 +298,7 @@ router.get('/bookings/:orderCode', async (req, res) => {
 });
 
 // 4. Cancel Booking
-router.patch('/bookings/:orderCode/cancel', requireAuth, async (req, res) => {
+router.patch('/bookings/:orderCode/cancel', requireCustomerOnly, async (req, res) => {
   try {
     const booking = await prisma.booking.findUnique({
       where: { orderCode: String(req.params.orderCode).toUpperCase() },
@@ -316,7 +321,7 @@ router.patch('/bookings/:orderCode/cancel', requireAuth, async (req, res) => {
 });
 
 // 5. Manage Recurring Plan (Pause / Resume / Cancel)
-router.patch('/recurring/:id', requireAuth, async (req, res) => {
+router.patch('/recurring/:id', requireCustomerOnly, async (req, res) => {
   try {
     const planStatus = String(req.body.planStatus || '').toUpperCase();
     if (!['ACTIVE', 'PAUSED', 'CANCELLED'].includes(planStatus)) {
@@ -338,7 +343,7 @@ router.patch('/recurring/:id', requireAuth, async (req, res) => {
 });
 
 // 6. Submit User Review (for a booking or general service experience)
-router.post('/reviews', requireAuth, async (req, res) => {
+router.post('/reviews', requireCustomerOnly, async (req, res) => {
   try {
     const { bookingId, rating = 5, comment, cityLabel } = req.body;
     const cleanComment = String(comment || '').trim();

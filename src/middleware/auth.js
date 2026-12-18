@@ -64,23 +64,41 @@ function requireAuth(req, res, next) {
   next();
 }
 
+function isAdminUser(user) {
+  if (!user) return false;
+  return (
+    user.role === 'ADMIN' ||
+    user.role === 'DISPATCHER' ||
+    isAdminEmail(user.email)
+  );
+}
+
 function requireAdmin(req, res, next) {
   if (!req.user) {
     return res.status(401).json({ error: 'Please sign in with an authorized Admin account.' });
   }
-  const allowed =
-    req.user.role === 'ADMIN' ||
-    req.user.role === 'DISPATCHER' ||
-    isAdminEmail(req.user.email);
-
-  if (!allowed) {
+  if (!isAdminUser(req.user)) {
     return res.status(403).json({ error: 'Access denied. Admin privileges required.' });
+  }
+  next();
+}
+
+function requireCustomerOnly(req, res, next) {
+  if (!req.user) {
+    return res.status(401).json({ error: 'Authentication required. Please sign in as a customer.' });
+  }
+  if (isAdminUser(req.user)) {
+    return res.status(403).json({
+      error: 'Admin accounts cannot be used as a customer account. Please use the Admin Portal (/admin).',
+    });
   }
   next();
 }
 
 module.exports = {
   attachUser,
+  isAdminUser,
   requireAuth,
   requireAdmin,
+  requireCustomerOnly,
 };

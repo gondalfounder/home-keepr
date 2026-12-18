@@ -120,14 +120,39 @@ document.addEventListener('DOMContentLoaded', () => {
   async function init() {
     const meResp = await fetch('/api/auth/me', { credentials: 'include', cache: 'no-store' });
     const me = await meResp.json();
+    const adminBlockedView = document.getElementById('adminAccountBlockedView');
 
     if (!me.authenticated || !me.user) {
       signedOutView.classList.remove('hidden');
       dashboard.classList.add('hidden');
+      adminBlockedView?.classList.add('hidden');
       return;
     }
 
     signedOutView.classList.add('hidden');
+
+    // Admin accounts cannot access or act as a Customer User account
+    if (me.isAdmin) {
+      dashboard.classList.add('hidden');
+      if (adminBlockedView) {
+        adminBlockedView.classList.remove('hidden');
+        const emailEl = document.getElementById('acctBlockedAdminEmail');
+        if (emailEl) emailEl.textContent = me.user.email || 'Admin';
+      }
+      headerActions.innerHTML = `
+        <a href="/admin" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--dark">Admin Portal</a>
+        <button id="acctLogoutBtn" type="button" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--outline">Sign out</button>
+      `;
+      const doLogout = async () => {
+        await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+        window.location.reload();
+      };
+      document.getElementById('acctLogoutBtn')?.addEventListener('click', doLogout);
+      document.getElementById('acctAdminLogoutBtn')?.addEventListener('click', doLogout);
+      return;
+    }
+
+    adminBlockedView?.classList.add('hidden');
     currentUser = me.user;
     dashboard.classList.remove('hidden');
     renderProfileBanner();
@@ -137,7 +162,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     headerActions.innerHTML = `
-      ${me.isAdmin ? '<a href="/admin" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--dark">Admin</a>' : ''}
       <button id="acctLogoutBtn" type="button" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--outline">Logout</button>
     `;
     document.getElementById('acctLogoutBtn').addEventListener('click', async () => {
@@ -236,7 +260,7 @@ document.addEventListener('DOMContentLoaded', () => {
           body: JSON.stringify({
             email: document.getElementById('acctLoginEmail')?.value.trim(),
             password: document.getElementById('acctLoginPassword')?.value || '',
-            portal: 'customer',
+            portal: 'account',
           }),
         });
         const data = await res.json();
