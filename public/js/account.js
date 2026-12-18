@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   async function init() {
-    const meResp = await fetch('/api/auth/me', { credentials: 'include' });
+    const meResp = await fetch('/api/auth/me', { credentials: 'include', cache: 'no-store' });
     const me = await meResp.json();
 
     if (!me.authenticated || !me.user) {

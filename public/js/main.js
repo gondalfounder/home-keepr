@@ -523,7 +523,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function hydrateAuth() {
     try {
-      const resp = await fetch('/api/auth/me', { credentials: 'include' });
+      const resp = await fetch('/api/auth/me', { credentials: 'include', cache: 'no-store' });
       const data = await resp.json();
       if (data && data.authenticated && data.user) {
         currentUser = data.user;

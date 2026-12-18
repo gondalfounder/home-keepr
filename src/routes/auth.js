@@ -500,6 +500,7 @@ router.post('/forgot/verify', async (req, res) => {
 
 // 3. Get Current Logged-In User
 router.get('/me', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
   await ensureAuthSchema().catch(() => {});
   if (!req.user) {
     return res.json({ authenticated: false, user: null, isAdmin: false });

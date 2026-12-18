@@ -66,6 +66,7 @@
   async function api(url, options) {
     const res = await fetch(url, {
       credentials: 'same-origin',
+      cache: 'no-store',
       headers: { 'Content-Type': 'application/json', ...(options && options.headers ? options.headers : {}) },
       ...options,
     });
@@ -124,10 +125,15 @@
     return String(val || '').replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
   }
 
+  function getAdminAvatar(user) {
+    if (!user) return '/brand/stickers/male.svg';
+    return user.avatarUrl || (user.gender === 'FEMALE' ? '/brand/stickers/female.svg' : '/brand/stickers/male.svg');
+  }
+
   function renderHeaderUser(user, isAdminFlag) {
     const hdr = document.getElementById('adminHeaderUser');
     if (!hdr || !user) return;
-    const avatar = user.avatarUrl || (user.gender === 'MALE' ? '/brand/stickers/male.svg' : '/brand/stickers/female.svg');
+    const avatar = getAdminAvatar(user);
     hdr.innerHTML = `
       <button type="button" id="headerAdminProfileBtn" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--outline hidden sm:inline-flex">
         <img src="${esc(avatar)}" alt="" class="w-5 h-5 rounded-full object-cover">
@@ -141,6 +147,32 @@
     });
   }
 
+  function renderAdminBanner(user) {
+    if (!user) return;
+    const avatar = getAdminAvatar(user);
+    const avEl = document.getElementById('adminBannerAvatar');
+    const nameEl = document.getElementById('adminBannerName');
+    const roleEl = document.getElementById('adminBannerRole');
+    const emailEl = document.getElementById('adminBannerEmail');
+    const phoneEl = document.getElementById('adminBannerPhone');
+    if (avEl) avEl.src = avatar;
+    if (nameEl) nameEl.textContent = user.name || 'Admin';
+    if (roleEl) roleEl.textContent = user.role || 'ADMIN';
+    if (emailEl) emailEl.textContent = user.email || '';
+    if (phoneEl) phoneEl.textContent = user.phone ? `· ${user.phone}` : '· Add phone in Admin Profile';
+
+    const myName = document.getElementById('myAdminName');
+    const myEmail = document.getElementById('myAdminEmail');
+    const myPhone = document.getElementById('myAdminPhone');
+    const myAvUrl = document.getElementById('myAdminAvatarUrl');
+    const myAvPrev = document.getElementById('myAdminAvatarPreview');
+    if (myName) myName.value = user.name || '';
+    if (myEmail) myEmail.value = user.email || '';
+    if (myPhone) myPhone.value = user.phone || '';
+    if (myAvUrl) myAvUrl.value = user.avatarUrl || '';
+    if (myAvPrev) myAvPrev.src = avatar;
+  }
+
   async function init() {
     try {
       const me = await api('/api/auth/me');
@@ -148,6 +180,8 @@
 
       if (!me.authenticated || !me.user) {
         document.getElementById('adminLoginGate').classList.remove('hidden');
+        document.getElementById('adminDashboard').classList.add('hidden');
+        document.getElementById('adminDeniedGate').classList.add('hidden');
         return;
       }
 
@@ -161,7 +195,9 @@
         return;
       }
 
+      document.getElementById('adminDeniedGate').classList.add('hidden');
       STATE.user = me.user;
+      renderAdminBanner(STATE.user);
       document.getElementById('adminDashboard').classList.remove('hidden');
       bindEvents();
       await loadAllCore();
@@ -362,9 +398,13 @@
   })();
 
   function bindEvents() {
+    if (STATE.eventsBound) return;
+    STATE.eventsBound = true;
+
     document.querySelectorAll('.admin-tab').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.adminTab));
     });
+    document.getElementById('adminBannerEditBtn')?.addEventListener('click', () => switchTab('admins'));
 
     document.getElementById('refreshAllBtn')?.addEventListener('click', () => loadAllCore(true));
     document.getElementById('applyBookingFilterBtn')?.addEventListener('click', loadBookings);
@@ -1232,6 +1272,7 @@
           if (STATE.user && res.admin?.id === STATE.user.id) {
             STATE.user = res.admin;
             renderHeaderUser(STATE.user, true);
+            renderAdminBanner(STATE.user);
           }
           showToast('Admin profile updated');
           await loadAdminsTab();
@@ -1258,6 +1299,7 @@
       });
       STATE.user = data.user;
       renderHeaderUser(STATE.user, true);
+      renderAdminBanner(STATE.user);
       if (statusEl) {
         statusEl.textContent = 'Admin profile saved!';
         statusEl.className = 'md:col-span-4 text-xs font-semibold text-emerald-700';
