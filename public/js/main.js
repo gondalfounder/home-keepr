@@ -533,6 +533,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (nameEl && !nameEl.value) nameEl.value = data.user.name || '';
         if (phoneEl && !phoneEl.value && data.user.phone) phoneEl.value = data.user.phone;
         hydrateDefaultAddress();
+        if (!data.user.gender && typeof window.openGenderGate === 'function') {
+          window.openGenderGate();
+        }
       }
     } catch (err) {
       console.warn('Auth check skipped:', err.message);
@@ -559,11 +562,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const mobileSlot = document.getElementById('mobileAuthSlot');
     const modalBar = document.getElementById('modalAuthBar');
     const firstName = (user.name || 'Account').split(' ')[0];
+    const stickerUrl = user.avatarUrl || (user.gender === 'FEMALE' ? '/brand/stickers/female.svg' : user.gender === 'MALE' ? '/brand/stickers/male.svg' : '');
 
     if (slot) {
       slot.innerHTML = `
         <a href="/account" class="hk-pill hk-pill-sm">
-          ${user.avatarUrl ? `<img src="${escHtml(user.avatarUrl)}" alt="${escHtml(firstName)}" class="w-4 h-4 rounded-full object-cover">` : ''}
+          ${stickerUrl ? `<img src="${escHtml(stickerUrl)}" alt="${escHtml(firstName)}" class="w-4 h-4 rounded-full object-cover">` : ''}
           <span>${escHtml(firstName)}</span>
         </a>
         ${isAdmin ? `<a href="/admin" class="hk-pill hk-pill-sm">Admin</a>` : ''}
@@ -587,7 +591,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (modalBar) {
       modalBar.innerHTML = `
         <a href="/account" class="hk-pill hk-pill-xs">
-          ${user.avatarUrl ? `<img src="${escHtml(user.avatarUrl)}" alt="" class="w-4 h-4 rounded-full object-cover">` : ''}
+          ${stickerUrl ? `<img src="${escHtml(stickerUrl)}" alt="" class="w-4 h-4 rounded-full object-cover">` : ''}
           <span>${escHtml(firstName)}</span>
         </a>
       `;
@@ -1200,4 +1204,317 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   });
+
+  // 7. Storefront Auth Modal (Email + Password + Code Verification + Google) & Mandatory Gender Sticker Gate
+  (function initAuthAndGenderModals() {
+    const authModal = document.getElementById('authModal');
+    const closeAuthModalBtn = document.getElementById('closeAuthModal');
+    const tabLogin = document.getElementById('authTabLogin');
+    const tabSignup = document.getElementById('authTabSignup');
+    const modeTabs = document.getElementById('authModeTabs');
+    const loginForm = document.getElementById('authLoginForm');
+    const signupWrap = document.getElementById('authSignupWrap');
+    const signupForm = document.getElementById('authSignupForm');
+    const verifyForm = document.getElementById('authVerifyForm');
+    const forgotWrap = document.getElementById('authForgotWrap');
+    const forgotStartForm = document.getElementById('authForgotStartForm');
+    const forgotVerifyForm = document.getElementById('authForgotVerifyForm');
+
+    let signupGender = 'FEMALE';
+    let pendingVerifyEmail = '';
+    let pendingResetEmail = '';
+    let gateGender = '';
+
+    function showEl(el, on) {
+      if (el) el.classList.toggle('hidden', !on);
+    }
+
+    function setErr(id, msg) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = msg || '';
+      el.classList.toggle('hidden', !msg);
+    }
+
+    function switchAuthPanel(mode) {
+      setErr('authLoginError', '');
+      setErr('authSignupError', '');
+      setErr('authVerifyError', '');
+      setErr('authForgotError', '');
+      setErr('authForgotVerifyError', '');
+
+      if (mode === 'signup') {
+        tabLogin?.classList.remove('is-active');
+        tabSignup?.classList.add('is-active');
+        showEl(modeTabs, true);
+        showEl(loginForm, false);
+        showEl(signupWrap, true);
+        showEl(signupForm, true);
+        showEl(verifyForm, false);
+        showEl(forgotWrap, false);
+      } else if (mode === 'forgot') {
+        showEl(modeTabs, false);
+        showEl(loginForm, false);
+        showEl(signupWrap, false);
+        showEl(forgotWrap, true);
+        showEl(forgotStartForm, true);
+        showEl(forgotVerifyForm, false);
+      } else {
+        tabLogin?.classList.add('is-active');
+        tabSignup?.classList.remove('is-active');
+        showEl(modeTabs, true);
+        showEl(loginForm, true);
+        showEl(signupWrap, false);
+        showEl(forgotWrap, false);
+      }
+    }
+
+    window.openAuthModal = (mode = 'login') => {
+      if (!authModal) return;
+      switchAuthPanel(mode);
+      authModal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    };
+
+    function closeAuth() {
+      if (!authModal) return;
+      authModal.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    closeAuthModalBtn?.addEventListener('click', closeAuth);
+    authModal?.addEventListener('click', (e) => {
+      if (e.target === authModal) closeAuth();
+    });
+
+    tabLogin?.addEventListener('click', () => switchAuthPanel('login'));
+    tabSignup?.addEventListener('click', () => switchAuthPanel('signup'));
+    document.getElementById('showForgotBtn')?.addEventListener('click', () => switchAuthPanel('forgot'));
+    document.getElementById('forgotBackLoginBtn')?.addEventListener('click', () => switchAuthPanel('login'));
+    document.getElementById('verifyBackBtn')?.addEventListener('click', () => {
+      showEl(signupForm, true);
+      showEl(verifyForm, false);
+      setErr('authVerifyError', '');
+    });
+
+    // Signup gender sticker selection
+    const signupGenderBtns = document.querySelectorAll('.signup-gender-btn');
+    function syncSignupGender() {
+      signupGenderBtns.forEach((btn) => {
+        btn.classList.toggle('is-selected', btn.dataset.gender === signupGender);
+      });
+    }
+    syncSignupGender();
+    signupGenderBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        signupGender = btn.dataset.gender || 'FEMALE';
+        syncSignupGender();
+      });
+    });
+
+    // Login Submit
+    loginForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setErr('authLoginError', '');
+      const btn = document.getElementById('authLoginSubmit');
+      const email = document.getElementById('loginEmailInput')?.value.trim();
+      const password = document.getElementById('loginPasswordInput')?.value || '';
+      if (!email || !password) {
+        return setErr('authLoginError', 'Please enter your email and password.');
+      }
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ email, password, portal: 'customer' }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Sign in failed.');
+        closeAuth();
+        await hydrateAuth();
+      } catch (err) {
+        setErr('authLoginError', err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    });
+
+    // Signup Step 1: Send Verification Code
+    signupForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setErr('authSignupError', '');
+      const btn = document.getElementById('authSignupSubmit');
+      const name = document.getElementById('signupNameInput')?.value.trim();
+      const email = document.getElementById('signupEmailInput')?.value.trim();
+      const phone = document.getElementById('signupPhoneInput')?.value.trim();
+      const password = document.getElementById('signupPasswordInput')?.value || '';
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Sending code...';
+      try {
+        const res = await fetch('/api/auth/register/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ name, email, phone, password, gender: signupGender, portal: 'customer' }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not send verification code.');
+        pendingVerifyEmail = data.email || email;
+        const disp = document.getElementById('verifyEmailDisplay');
+        if (disp) disp.textContent = pendingVerifyEmail;
+        showEl(signupForm, false);
+        showEl(verifyForm, true);
+        document.getElementById('verifyCodeInput')?.focus();
+      } catch (err) {
+        setErr('authSignupError', err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    });
+
+    // Signup Step 2: Verify 6-digit code
+    verifyForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setErr('authVerifyError', '');
+      const btn = document.getElementById('authVerifySubmit');
+      const code = document.getElementById('verifyCodeInput')?.value.trim();
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+      try {
+        const res = await fetch('/api/auth/register/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ email: pendingVerifyEmail, code }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Verification failed.');
+        closeAuth();
+        await hydrateAuth();
+      } catch (err) {
+        setErr('authVerifyError', err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    });
+
+    // Forgot Password Step 1
+    forgotStartForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setErr('authForgotError', '');
+      const btn = document.getElementById('forgotStartBtn');
+      const email = document.getElementById('forgotEmailInput')?.value.trim();
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      try {
+        const res = await fetch('/api/auth/forgot/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ email, portal: 'customer' }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not send reset code.');
+        pendingResetEmail = data.email || email;
+        const disp = document.getElementById('forgotEmailDisplay');
+        if (disp) disp.textContent = pendingResetEmail;
+        showEl(forgotStartForm, false);
+        showEl(forgotVerifyForm, true);
+      } catch (err) {
+        setErr('authForgotError', err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    });
+
+    // Forgot Password Step 2
+    forgotVerifyForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setErr('authForgotVerifyError', '');
+      const btn = document.getElementById('forgotVerifyBtn');
+      const code = document.getElementById('forgotCodeInput')?.value.trim();
+      const password = document.getElementById('forgotPasswordInput')?.value || '';
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Updating...';
+      try {
+        const res = await fetch('/api/auth/forgot/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ email: pendingResetEmail, code, password }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Reset failed.');
+        closeAuth();
+        await hydrateAuth();
+      } catch (err) {
+        setErr('authForgotVerifyError', err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    });
+
+    // Mandatory Gender Sticker Gate Modal (cannot dismiss until Male/Female is selected)
+    const genderModal = document.getElementById('genderModal');
+    const gateBtns = document.querySelectorAll('.gate-gender-btn');
+    const saveGenderBtn = document.getElementById('saveGenderGateBtn');
+
+    function syncGateSelection() {
+      gateBtns.forEach((b) => b.classList.toggle('is-selected', b.dataset.gender === gateGender));
+    }
+
+    gateBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        gateGender = b.dataset.gender || '';
+        syncGateSelection();
+        setErr('genderGateError', '');
+      });
+    });
+
+    window.openGenderGate = () => {
+      if (!genderModal) return;
+      genderModal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    };
+
+    saveGenderBtn?.addEventListener('click', async () => {
+      if (!gateGender) {
+        return setErr('genderGateError', 'Please select Male or Female to continue.');
+      }
+      const orig = saveGenderBtn.textContent;
+      saveGenderBtn.disabled = true;
+      saveGenderBtn.textContent = 'Saving...';
+      try {
+        const res = await fetch('/api/auth/profile', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ gender: gateGender }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not save sticker.');
+        genderModal?.classList.remove('open');
+        document.body.style.overflow = '';
+        await hydrateAuth();
+      } catch (err) {
+        setErr('genderGateError', err.message);
+      } finally {
+        saveGenderBtn.disabled = false;
+        saveGenderBtn.textContent = orig;
+      }
+    });
+  })();
 });

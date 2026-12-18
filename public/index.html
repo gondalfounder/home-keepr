@@ -34,13 +34,13 @@
                 </nav>
 
                 <div id="authHeaderSlot" class="hidden sm:flex items-center gap-2 pl-2 border-l border-[#e4e4e7]">
-                    <a href="/api/auth/google?returnTo=/" class="hk-pill hk-pill-sm">
+                    <button type="button" onclick="window.openAuthModal('login')" class="hk-pill hk-pill-sm">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                         <span>Sign in | Sign up</span>
-                    </a>
+                    </button>
                 </div>
 
-                <!-- Minimal "..." Menu Trigger (Screenshot 4 & 5) -->
+                <!-- Minimal "..." Menu Trigger -->
                 <div class="relative" id="moreMenuWrap">
                     <button id="moreMenuBtn" type="button" class="hk-dots-btn" aria-label="Open menu" aria-expanded="false" aria-controls="moreMenuPopover">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -50,7 +50,7 @@
                         </svg>
                     </button>
 
-                    <!-- Clean Minimal Dropdown Popover (Screenshot 5) -->
+                    <!-- Clean Minimal Dropdown Popover -->
                     <div id="moreMenuPopover" class="hk-menu-popover hidden" role="menu" aria-label="Quick navigation">
                         <a href="/account" class="hk-menu-item" role="menuitem">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -62,7 +62,7 @@
                         </a>
                         <a href="#services" class="hk-menu-item" role="menuitem">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-                            <span>Services (20)</span>
+                            <span>Services</span>
                         </a>
                         <button type="button" class="hk-menu-item" role="menuitem" onclick="window.openBookingWithService(); window.closeMoreMenu();">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
@@ -78,10 +78,10 @@
                             <span>Get Help &amp; FAQs</span>
                         </a>
                         <div id="mobileAuthSlot" class="sm:hidden pt-1 mt-1 border-t border-[#f4f4f5]">
-                            <a href="/api/auth/google?returnTo=/" class="hk-menu-item" role="menuitem">
+                            <button type="button" onclick="window.openAuthModal('login'); window.closeMoreMenu();" class="hk-menu-item" role="menuitem">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
                                 <span>Sign in | Sign up</span>
-                            </a>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -596,7 +596,7 @@
             </div>
 
             <!-- Form Body (Steps 1–3, one visible at a time) -->
-            <form id="bookingForm" novalidate>
+            <form id="bookingForm" class="hk-stepper-form" novalidate>
                 <div class="hk-stepper-viewport">
                     <!-- STEP 1: Mode & Duration -->
                     <div class="hk-step-pane" data-step-pane="0">
@@ -607,9 +607,9 @@
                                     <p class="text-xs text-zinc-500">Pick arrival mode and duration in PKR.</p>
                                 </div>
                                 <div id="modalAuthBar" class="shrink-0">
-                                    <a href="/api/auth/google?returnTo=/" class="hk-pill hk-pill-xs">
+                                    <button type="button" onclick="window.openAuthModal('login')" class="hk-pill hk-pill-xs">
                                         <span>Sign in | Sign up</span>
-                                    </a>
+                                    </button>
                                 </div>
                             </div>
 
@@ -916,6 +916,194 @@
                 <p id="localityFeedback" class="hidden text-xs font-medium"></p>
                 <button type="submit" class="w-full hk-btn-primary">Submit Locality Request</button>
             </form>
+        </div>
+    </div>
+
+    <!-- Auth Modal (Email + Password + Email Verification Code + Google) -->
+    <div id="authModal" class="modal-overlay">
+        <div class="modal-card hk-stepper-card max-w-sm">
+            <div class="hk-stepper-head flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-[#f4f4f5] border border-[#e4e4e7] flex items-center justify-center text-[#D52A63]">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </span>
+                    <div>
+                        <h3 id="authModalTitle" class="text-sm font-semibold text-zinc-900 leading-tight">Sign in to Home Keepr</h3>
+                        <p id="authModalSub" class="text-[11px] text-zinc-500">Google or email with code verification</p>
+                    </div>
+                </div>
+                <button id="closeAuthModal" type="button" class="p-1.5 text-zinc-400 hover:text-zinc-900 rounded-full" aria-label="Close sign in modal">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4 overflow-y-auto">
+                <div id="authModeTabs" class="hk-auth-tabs">
+                    <button type="button" id="authTabLogin" class="hk-auth-tab is-active">Sign in</button>
+                    <button type="button" id="authTabSignup" class="hk-auth-tab">Create account</button>
+                </div>
+
+                <!-- Panel 1: Email + Password Login -->
+                <form id="authLoginForm" class="space-y-3" novalidate>
+                    <label class="hk-field-label">
+                        <span class="hk-field-title">Email address</span>
+                        <span class="hk-field-box">
+                            <span class="hk-field-icon">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+                            </span>
+                            <input type="email" id="loginEmailInput" placeholder="you@example.com" required autocomplete="email" class="hk-field-input">
+                        </span>
+                    </label>
+                    <label class="hk-field-label">
+                        <span class="hk-field-title">Password</span>
+                        <span class="hk-field-box">
+                            <span class="hk-field-icon">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            </span>
+                            <input type="password" id="loginPasswordInput" placeholder="Enter your password" required autocomplete="current-password" class="hk-field-input">
+                        </span>
+                    </label>
+                    <div class="flex items-center justify-end">
+                        <button type="button" id="showForgotBtn" class="text-[11px] font-medium text-zinc-500 hover:text-zinc-900">Forgot / set password via code?</button>
+                    </div>
+                    <p id="authLoginError" class="hidden text-xs text-rose-500 font-medium"></p>
+                    <button type="submit" id="authLoginSubmit" class="w-full hk-btn-primary">Sign in</button>
+                </form>
+
+                <!-- Panel 2: Email + Password Signup -> Email Code Verification -->
+                <div id="authSignupWrap" class="hidden space-y-3">
+                    <form id="authSignupForm" class="space-y-3" novalidate>
+                        <label class="hk-field-label">
+                            <span class="hk-field-title">Full name</span>
+                            <span class="hk-field-box">
+                                <span class="hk-field-icon">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                </span>
+                                <input type="text" id="signupNameInput" placeholder="Ayesha Khan" required class="hk-field-input">
+                            </span>
+                        </label>
+                        <label class="hk-field-label">
+                            <span class="hk-field-title">Email address</span>
+                            <span class="hk-field-box">
+                                <span class="hk-field-icon">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+                                </span>
+                                <input type="email" id="signupEmailInput" placeholder="ayesha@example.com" required class="hk-field-input">
+                            </span>
+                        </label>
+                        <label class="hk-field-label">
+                            <span class="hk-field-title">Phone number</span>
+                            <span class="hk-field-box">
+                                <span class="hk-field-icon">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                                </span>
+                                <input type="tel" id="signupPhoneInput" placeholder="+92 300 1234567" class="hk-field-input">
+                            </span>
+                        </label>
+                        <label class="hk-field-label">
+                            <span class="hk-field-title">Create password (min 8 chars)</span>
+                            <span class="hk-field-box">
+                                <span class="hk-field-icon">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                </span>
+                                <input type="password" id="signupPasswordInput" placeholder="At least 8 characters" required class="hk-field-input">
+                            </span>
+                        </label>
+                        <div>
+                            <span class="hk-field-title mb-1.5">Select your sticker profile</span>
+                            <div class="hk-gender-grid">
+                                <button type="button" class="hk-gender-card signup-gender-btn" data-gender="MALE">
+                                    <img src="/brand/stickers/male.svg" alt="Male sticker">
+                                    <span class="text-xs font-semibold text-zinc-900">Male</span>
+                                </button>
+                                <button type="button" class="hk-gender-card signup-gender-btn" data-gender="FEMALE">
+                                    <img src="/brand/stickers/female.svg" alt="Female sticker">
+                                    <span class="text-xs font-semibold text-zinc-900">Female</span>
+                                </button>
+                            </div>
+                        </div>
+                        <p id="authSignupError" class="hidden text-xs text-rose-500 font-medium"></p>
+                        <button type="submit" id="authSignupSubmit" class="w-full hk-btn-primary">Send Verification Code</button>
+                    </form>
+
+                    <!-- Verification Code Step -->
+                    <form id="authVerifyForm" class="hidden space-y-3" novalidate>
+                        <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 text-xs text-zinc-600">
+                            Enter the 6-digit verification code sent to <strong id="verifyEmailDisplay" class="text-zinc-900"></strong>.
+                        </div>
+                        <div>
+                            <label class="hk-field-title mb-1.5">6-Digit Verification Code</label>
+                            <input type="text" id="verifyCodeInput" inputmode="numeric" maxlength="6" placeholder="000000" required class="hk-otp-input">
+                        </div>
+                        <p id="authVerifyError" class="hidden text-xs text-rose-500 font-medium"></p>
+                        <div class="flex gap-2">
+                            <button type="button" id="verifyBackBtn" class="hk-pill flex-1">Back</button>
+                            <button type="submit" id="authVerifySubmit" class="hk-btn-primary flex-1">Verify &amp; Create</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Panel 3: Forgot / Set Password -->
+                <div id="authForgotWrap" class="hidden space-y-3">
+                    <form id="authForgotStartForm" class="space-y-3" novalidate>
+                        <p class="text-xs text-zinc-500">Enter your account email and we will send a 6-digit verification code to set a new password.</p>
+                        <label class="hk-field-label">
+                            <span class="hk-field-title">Account email</span>
+                            <span class="hk-field-box">
+                                <input type="email" id="forgotEmailInput" placeholder="you@example.com" required class="hk-field-input">
+                            </span>
+                        </label>
+                        <p id="authForgotError" class="hidden text-xs text-rose-500 font-medium"></p>
+                        <div class="flex gap-2">
+                            <button type="button" id="forgotBackLoginBtn" class="hk-pill flex-1">Back</button>
+                            <button type="submit" id="forgotStartBtn" class="hk-btn-primary flex-1">Send Code</button>
+                        </div>
+                    </form>
+
+                    <form id="authForgotVerifyForm" class="hidden space-y-3" novalidate>
+                        <p class="text-xs text-zinc-500">Enter the code sent to <strong id="forgotEmailDisplay" class="text-zinc-900"></strong> and your new password.</p>
+                        <input type="text" id="forgotCodeInput" inputmode="numeric" maxlength="6" placeholder="000000" required class="hk-otp-input">
+                        <label class="hk-field-label">
+                            <span class="hk-field-title">New password (min 8 chars)</span>
+                            <span class="hk-field-box">
+                                <input type="password" id="forgotPasswordInput" placeholder="At least 8 characters" required class="hk-field-input">
+                            </span>
+                        </label>
+                        <p id="authForgotVerifyError" class="hidden text-xs text-rose-500 font-medium"></p>
+                        <button type="submit" id="forgotVerifyBtn" class="w-full hk-btn-primary">Update Password &amp; Sign in</button>
+                    </form>
+                </div>
+
+                <div id="authGoogleDivider" class="hk-auth-divider">or</div>
+                <a id="authGoogleBtn" href="/api/auth/google?returnTo=/" class="hk-pill w-full justify-center">
+                    <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
+                    <span>Continue with Google</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mandatory Post-Login Gender Sticker Modal (Users select Male/Female; no custom photo allowed) -->
+    <div id="genderModal" class="modal-overlay">
+        <div class="modal-card hk-stepper-card max-w-sm">
+            <div class="hk-stepper-head">
+                <h3 class="text-base font-semibold text-zinc-900">Choose your profile sticker</h3>
+                <p class="text-xs text-zinc-500 mt-0.5">Select Male or Female to assign your profile avatar. Custom profile uploads are disabled.</p>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="hk-gender-grid">
+                    <button type="button" class="hk-gender-card gate-gender-btn" data-gender="MALE">
+                        <img src="/brand/stickers/male.svg" alt="Male sticker">
+                        <span class="text-xs font-semibold text-zinc-900">Male</span>
+                    </button>
+                    <button type="button" class="hk-gender-card gate-gender-btn" data-gender="FEMALE">
+                        <img src="/brand/stickers/female.svg" alt="Female sticker">
+                        <span class="text-xs font-semibold text-zinc-900">Female</span>
+                    </button>
+                </div>
+                <p id="genderGateError" class="hidden text-xs text-rose-500 font-medium"></p>
+                <button type="button" id="saveGenderGateBtn" class="w-full hk-btn-primary">Confirm Sticker</button>
+            </div>
         </div>
     </div>
 

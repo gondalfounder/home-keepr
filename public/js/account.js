@@ -48,6 +48,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const SVG_STAR = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>';
   const SVG_CHECK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
 
+  function getUserSticker(user) {
+    if (!user) return '/brand/stickers/female.svg';
+    if (user.avatarUrl) return user.avatarUrl;
+    return user.gender === 'MALE' ? '/brand/stickers/male.svg' : '/brand/stickers/female.svg';
+  }
+
   function renderProfileBanner() {
     if (!currentUser) return;
     document.getElementById('acctName').textContent = currentUser.name;
@@ -55,8 +61,61 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('acctPhoneBadge').innerHTML = currentUser.phone
       ? `${SVG_PHONE}<span>${esc(currentUser.phone)}</span>`
       : 'Add phone number in Edit Profile';
-    document.getElementById('acctAvatar').src = currentUser.avatarUrl || '/brand/Character.png';
+    document.getElementById('acctAvatar').src = getUserSticker(currentUser);
+    const tag = document.getElementById('acctGenderStickerTag');
+    if (tag) {
+      if (currentUser.gender === 'MALE') {
+        tag.textContent = '♂';
+        tag.classList.remove('hidden');
+      } else if (currentUser.gender === 'FEMALE') {
+        tag.textContent = '♀';
+        tag.classList.remove('hidden');
+      } else {
+        tag.classList.add('hidden');
+      }
+    }
   }
+
+  let acctGateGender = '';
+  const acctGenderGateModal = document.getElementById('acctGenderGateModal');
+  const acctGateBtns = document.querySelectorAll('.acct-gate-gender-btn');
+  acctGateBtns.forEach((b) => {
+    b.addEventListener('click', () => {
+      acctGateGender = b.dataset.gender || '';
+      acctGateBtns.forEach((x) => x.classList.toggle('is-selected', x.dataset.gender === acctGateGender));
+      document.getElementById('acctGenderGateError')?.classList.add('hidden');
+    });
+  });
+
+  document.getElementById('acctSaveGenderGateBtn')?.addEventListener('click', async () => {
+    const errEl = document.getElementById('acctGenderGateError');
+    if (!acctGateGender) {
+      errEl.textContent = 'Please select Male or Female to continue.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+    const btn = document.getElementById('acctSaveGenderGateBtn');
+    btn.disabled = true;
+    try {
+      const resp = await fetch('/api/auth/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ gender: acctGateGender }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Could not save sticker.');
+      currentUser = data.user;
+      renderProfileBanner();
+      acctGenderGateModal?.classList.remove('open');
+      showToast('Sticker avatar saved!');
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   async function init() {
     const meResp = await fetch('/api/auth/me', { credentials: 'include' });
@@ -64,12 +123,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!me.authenticated || !me.user) {
       signedOutView.classList.remove('hidden');
+      dashboard.classList.add('hidden');
       return;
     }
 
+    signedOutView.classList.add('hidden');
     currentUser = me.user;
     dashboard.classList.remove('hidden');
     renderProfileBanner();
+
+    if (!currentUser.gender && acctGenderGateModal) {
+      acctGenderGateModal.classList.add('open');
+    }
 
     headerActions.innerHTML = `
       ${me.isAdmin ? '<a href="/admin" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--dark">Admin</a>' : ''}
@@ -83,6 +148,217 @@ document.addEventListener('DOMContentLoaded', () => {
     await Promise.all([loadCatalog(), loadBookings(), loadAddresses(), loadMyReviews()]);
     setInterval(loadBookings, 12000);
   }
+
+  // --- Signed-Out Email + Password + Code Verification Auth Gate ---
+  (function initSignedOutAuth() {
+    const tabLogin = document.getElementById('acctTabLogin');
+    const tabSignup = document.getElementById('acctTabSignup');
+    const tabsWrap = document.getElementById('acctAuthTabs');
+    const loginForm = document.getElementById('acctLoginForm');
+    const signupWrap = document.getElementById('acctSignupWrap');
+    const signupForm = document.getElementById('acctSignupForm');
+    const verifyForm = document.getElementById('acctVerifyForm');
+    const forgotWrap = document.getElementById('acctForgotWrap');
+    const forgotStartForm = document.getElementById('acctForgotStartForm');
+    const forgotVerifyForm = document.getElementById('acctForgotVerifyForm');
+
+    let signupGender = 'FEMALE';
+    let pendingVerifyEmail = '';
+    let pendingResetEmail = '';
+
+    function showEl(el, on) {
+      if (el) el.classList.toggle('hidden', !on);
+    }
+    function setErr(id, msg) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = msg || '';
+      el.classList.toggle('hidden', !msg);
+    }
+
+    function switchMode(mode) {
+      ['acctLoginError', 'acctSignupError', 'acctVerifyError', 'acctForgotError', 'acctForgotVerifyError'].forEach((id) => setErr(id, ''));
+      if (mode === 'signup') {
+        tabLogin?.classList.remove('is-active');
+        tabSignup?.classList.add('is-active');
+        showEl(tabsWrap, true);
+        showEl(loginForm, false);
+        showEl(signupWrap, true);
+        showEl(signupForm, true);
+        showEl(verifyForm, false);
+        showEl(forgotWrap, false);
+      } else if (mode === 'forgot') {
+        showEl(tabsWrap, false);
+        showEl(loginForm, false);
+        showEl(signupWrap, false);
+        showEl(forgotWrap, true);
+        showEl(forgotStartForm, true);
+        showEl(forgotVerifyForm, false);
+      } else {
+        tabLogin?.classList.add('is-active');
+        tabSignup?.classList.remove('is-active');
+        showEl(tabsWrap, true);
+        showEl(loginForm, true);
+        showEl(signupWrap, false);
+        showEl(forgotWrap, false);
+      }
+    }
+
+    tabLogin?.addEventListener('click', () => switchMode('login'));
+    tabSignup?.addEventListener('click', () => switchMode('signup'));
+    document.getElementById('acctShowForgotBtn')?.addEventListener('click', () => switchMode('forgot'));
+    document.getElementById('acctForgotBackBtn')?.addEventListener('click', () => switchMode('login'));
+    document.getElementById('acctVerifyBackBtn')?.addEventListener('click', () => {
+      showEl(signupForm, true);
+      showEl(verifyForm, false);
+    });
+
+    const genderBtns = document.querySelectorAll('.acct-signup-gender-btn');
+    function syncGender() {
+      genderBtns.forEach((b) => b.classList.toggle('is-selected', b.dataset.gender === signupGender));
+    }
+    syncGender();
+    genderBtns.forEach((b) => b.addEventListener('click', () => {
+      signupGender = b.dataset.gender || 'FEMALE';
+      syncGender();
+    }));
+
+    loginForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setErr('acctLoginError', '');
+      const btn = document.getElementById('acctLoginSubmit');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            email: document.getElementById('acctLoginEmail')?.value.trim(),
+            password: document.getElementById('acctLoginPassword')?.value || '',
+            portal: 'customer',
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Sign in failed.');
+        await init();
+      } catch (err) {
+        setErr('acctLoginError', err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    signupForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setErr('acctSignupError', '');
+      const btn = document.getElementById('acctSignupSubmit');
+      btn.disabled = true;
+      try {
+        const email = document.getElementById('acctSignupEmail')?.value.trim();
+        const res = await fetch('/api/auth/register/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            name: document.getElementById('acctSignupName')?.value.trim(),
+            email,
+            phone: document.getElementById('acctSignupPhone')?.value.trim(),
+            password: document.getElementById('acctSignupPassword')?.value || '',
+            gender: signupGender,
+            portal: 'customer',
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not send verification code.');
+        pendingVerifyEmail = data.email || email;
+        document.getElementById('acctVerifyEmailDisplay').textContent = pendingVerifyEmail;
+        showEl(signupForm, false);
+        showEl(verifyForm, true);
+      } catch (err) {
+        setErr('acctSignupError', err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    verifyForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setErr('acctVerifyError', '');
+      const btn = document.getElementById('acctVerifySubmit');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/auth/register/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            email: pendingVerifyEmail,
+            code: document.getElementById('acctVerifyCode')?.value.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Verification failed.');
+        await init();
+      } catch (err) {
+        setErr('acctVerifyError', err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    forgotStartForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setErr('acctForgotError', '');
+      const btn = document.getElementById('acctForgotStartBtn');
+      btn.disabled = true;
+      try {
+        const email = document.getElementById('acctForgotEmail')?.value.trim();
+        const res = await fetch('/api/auth/forgot/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ email, portal: 'customer' }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not send reset code.');
+        pendingResetEmail = data.email || email;
+        document.getElementById('acctForgotEmailDisplay').textContent = pendingResetEmail;
+        showEl(forgotStartForm, false);
+        showEl(forgotVerifyForm, true);
+      } catch (err) {
+        setErr('acctForgotError', err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    forgotVerifyForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setErr('acctForgotVerifyError', '');
+      const btn = document.getElementById('acctForgotVerifyBtn');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/auth/forgot/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            email: pendingResetEmail,
+            code: document.getElementById('acctForgotCode')?.value.trim(),
+            password: document.getElementById('acctForgotPassword')?.value || '',
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Password reset failed.');
+        await init();
+      } catch (err) {
+        setErr('acctForgotVerifyError', err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  })();
 
   async function loadCatalog() {
     const r = await fetch('/api/catalog');
@@ -338,40 +614,28 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // --- Edit Profile Modal (Name, Phone, Avatar) ---
+  // --- Edit Profile Modal (Name, Phone, Male/Female Sticker Only) ---
   const profileModal = document.getElementById('acctProfileModal');
+  let editSelectedGender = 'FEMALE';
+  const editGenderBtns = document.querySelectorAll('.acct-edit-gender-btn');
+  function syncEditGender() {
+    editGenderBtns.forEach((b) => b.classList.toggle('is-selected', b.dataset.gender === editSelectedGender));
+  }
+  editGenderBtns.forEach((b) => b.addEventListener('click', () => {
+    editSelectedGender = b.dataset.gender || 'FEMALE';
+    syncEditGender();
+  }));
+
   document.getElementById('openEditProfileBtn')?.addEventListener('click', () => {
     if (!currentUser) return;
     document.getElementById('editProfileName').value = currentUser.name || '';
     document.getElementById('editProfilePhone').value = currentUser.phone || '';
-    document.getElementById('editProfileAvatarUrl').value = currentUser.avatarUrl || '';
-    document.getElementById('editProfilePreview').src = currentUser.avatarUrl || '/brand/Character.png';
-    document.getElementById('editAvatarStatus').textContent = '';
+    editSelectedGender = currentUser.gender || 'FEMALE';
+    syncEditGender();
     profileModal.classList.add('open');
   });
   document.getElementById('closeProfileModal')?.addEventListener('click', () => profileModal.classList.remove('open'));
   profileModal?.addEventListener('click', (e) => { if (e.target === profileModal) profileModal.classList.remove('open'); });
-
-  document.getElementById('editAvatarFile')?.addEventListener('change', async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const statusEl = document.getElementById('editAvatarStatus');
-    statusEl.textContent = 'Uploading photo...';
-    const fd = new FormData();
-    fd.append('file', file);
-    try {
-      const resp = await fetch('/api/account/avatar', { method: 'POST', credentials: 'include', body: fd });
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data.error || 'Upload failed');
-      document.getElementById('editProfileAvatarUrl').value = data.url;
-      document.getElementById('editProfilePreview').src = data.url;
-      currentUser = data.user;
-      renderProfileBanner();
-      statusEl.textContent = 'Photo uploaded!';
-    } catch (err) {
-      statusEl.textContent = err.message;
-    }
-  });
 
   document.getElementById('acctProfileForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -385,7 +649,7 @@ document.addEventListener('DOMContentLoaded', () => {
         body: JSON.stringify({
           name: document.getElementById('editProfileName').value.trim(),
           phone: document.getElementById('editProfilePhone').value.trim(),
-          avatarUrl: document.getElementById('editProfileAvatarUrl').value.trim(),
+          gender: editSelectedGender,
         }),
       });
       const data = await resp.json();

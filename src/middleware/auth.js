@@ -1,5 +1,6 @@
 const prisma = require('../lib/prisma');
 const { COOKIE_NAME, verifySessionToken, isAdminEmail } = require('../lib/auth');
+const { getUserAuthExtras, resolveStickerAvatar } = require('../lib/authSchema');
 
 async function attachUser(req, res, next) {
   req.user = null;
@@ -31,6 +32,23 @@ async function attachUser(req, res, next) {
         });
         user.role = 'ADMIN';
       }
+
+      const extras = await getUserAuthExtras(user.id).catch(() => ({
+        gender: null,
+        passwordHash: null,
+        emailVerified: true,
+      }));
+      user.gender = extras.gender || null;
+      user.hasPassword = Boolean(extras.passwordHash);
+      user.emailVerified = extras.emailVerified !== false;
+
+      if (user.gender) {
+        user.avatarUrl = resolveStickerAvatar(user.gender);
+      } else if (user.role === 'CUSTOMER') {
+        // Customers only use assigned Male/Female stickers, never custom or Google photos
+        user.avatarUrl = null;
+      }
+
       req.user = user;
     }
   } catch (err) {
@@ -41,14 +59,14 @@ async function attachUser(req, res, next) {
 
 function requireAuth(req, res, next) {
   if (!req.user) {
-    return res.status(401).json({ error: 'Authentication required. Please sign in with Google.' });
+    return res.status(401).json({ error: 'Authentication required. Please sign in to continue.' });
   }
   next();
 }
 
 function requireAdmin(req, res, next) {
   if (!req.user) {
-    return res.status(401).json({ error: 'Please sign in with an authorized Google Admin account.' });
+    return res.status(401).json({ error: 'Please sign in with an authorized Admin account.' });
   }
   const allowed =
     req.user.role === 'ADMIN' ||

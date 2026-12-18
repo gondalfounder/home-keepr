@@ -28,17 +28,133 @@
   </header>
 
   <main class="mx-auto max-w-6xl px-5 md:px-8 py-8 sm:py-10">
-    <!-- Signed Out Gate -->
-    <div id="signedOutView" class="hidden max-w-md mx-auto bg-white border border-[#e5e7eb] rounded-3xl p-8 text-center shadow-sm mt-8">
-      <div class="w-14 h-14 mx-auto rounded-2xl bg-[#D52A63]/10 text-[#D52A63] flex items-center justify-center mb-4">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+    <!-- Signed Out Gate (Email + Password + Code Verification + Google) -->
+    <div id="signedOutView" class="hidden max-w-sm mx-auto mt-6">
+      <div class="hk-stepper-card">
+        <div class="hk-stepper-head text-center">
+          <div class="w-11 h-11 mx-auto rounded-2xl bg-[#f4f4f5] border border-[#e4e4e7] text-[#D52A63] flex items-center justify-center mb-2.5">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <h1 class="text-lg font-bold text-zinc-900">Sign in | Sign up</h1>
+          <p class="mt-0.5 text-xs text-zinc-500">Manage bookings, saved addresses, and your sticker profile.</p>
+        </div>
+        <div class="p-5 space-y-4">
+          <div id="acctAuthTabs" class="hk-auth-tabs">
+            <button type="button" id="acctTabLogin" class="hk-auth-tab is-active">Sign in</button>
+            <button type="button" id="acctTabSignup" class="hk-auth-tab">Create account</button>
+          </div>
+
+          <form id="acctLoginForm" class="space-y-3" novalidate>
+            <label class="hk-field-label">
+              <span class="hk-field-title">Email address</span>
+              <span class="hk-field-box">
+                <input type="email" id="acctLoginEmail" placeholder="you@example.com" required autocomplete="email" class="hk-field-input">
+              </span>
+            </label>
+            <label class="hk-field-label">
+              <span class="hk-field-title">Password</span>
+              <span class="hk-field-box">
+                <input type="password" id="acctLoginPassword" placeholder="Enter your password" required autocomplete="current-password" class="hk-field-input">
+              </span>
+            </label>
+            <div class="flex justify-end">
+              <button type="button" id="acctShowForgotBtn" class="text-[11px] font-medium text-zinc-500 hover:text-zinc-900">Forgot / set password via code?</button>
+            </div>
+            <p id="acctLoginError" class="hidden text-xs text-rose-500 font-medium"></p>
+            <button type="submit" id="acctLoginSubmit" class="hk-btn-primary w-full">Sign in</button>
+          </form>
+
+          <div id="acctSignupWrap" class="hidden space-y-3">
+            <form id="acctSignupForm" class="space-y-3" novalidate>
+              <label class="hk-field-label">
+                <span class="hk-field-title">Full name</span>
+                <span class="hk-field-box">
+                  <input type="text" id="acctSignupName" placeholder="Ayesha Khan" required class="hk-field-input">
+                </span>
+              </label>
+              <label class="hk-field-label">
+                <span class="hk-field-title">Email address</span>
+                <span class="hk-field-box">
+                  <input type="email" id="acctSignupEmail" placeholder="ayesha@example.com" required class="hk-field-input">
+                </span>
+              </label>
+              <label class="hk-field-label">
+                <span class="hk-field-title">Phone number</span>
+                <span class="hk-field-box">
+                  <input type="tel" id="acctSignupPhone" placeholder="+92 300 1234567" class="hk-field-input">
+                </span>
+              </label>
+              <label class="hk-field-label">
+                <span class="hk-field-title">Password (min 8 chars)</span>
+                <span class="hk-field-box">
+                  <input type="password" id="acctSignupPassword" placeholder="At least 8 characters" required class="hk-field-input">
+                </span>
+              </label>
+              <div>
+                <span class="hk-field-title mb-1.5">Select your sticker profile</span>
+                <div class="hk-gender-grid">
+                  <button type="button" class="hk-gender-card acct-signup-gender-btn" data-gender="MALE">
+                    <img src="/brand/stickers/male.svg" alt="Male sticker">
+                    <span class="text-xs font-semibold text-zinc-900">Male</span>
+                  </button>
+                  <button type="button" class="hk-gender-card acct-signup-gender-btn" data-gender="FEMALE">
+                    <img src="/brand/stickers/female.svg" alt="Female sticker">
+                    <span class="text-xs font-semibold text-zinc-900">Female</span>
+                  </button>
+                </div>
+              </div>
+              <p id="acctSignupError" class="hidden text-xs text-rose-500 font-medium"></p>
+              <button type="submit" id="acctSignupSubmit" class="hk-btn-primary w-full">Send Verification Code</button>
+            </form>
+
+            <form id="acctVerifyForm" class="hidden space-y-3" novalidate>
+              <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 text-xs text-zinc-600">
+                Enter the 6-digit code sent to <strong id="acctVerifyEmailDisplay" class="text-zinc-900"></strong>.
+              </div>
+              <input type="text" id="acctVerifyCode" inputmode="numeric" maxlength="6" placeholder="000000" required class="hk-otp-input">
+              <p id="acctVerifyError" class="hidden text-xs text-rose-500 font-medium"></p>
+              <div class="flex gap-2">
+                <button type="button" id="acctVerifyBackBtn" class="hk-pill flex-1">Back</button>
+                <button type="submit" id="acctVerifySubmit" class="hk-btn-primary flex-1">Verify &amp; Create</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="acctForgotWrap" class="hidden space-y-3">
+            <form id="acctForgotStartForm" class="space-y-3" novalidate>
+              <label class="hk-field-label">
+                <span class="hk-field-title">Account email</span>
+                <span class="hk-field-box">
+                  <input type="email" id="acctForgotEmail" placeholder="you@example.com" required class="hk-field-input">
+                </span>
+              </label>
+              <p id="acctForgotError" class="hidden text-xs text-rose-500 font-medium"></p>
+              <div class="flex gap-2">
+                <button type="button" id="acctForgotBackBtn" class="hk-pill flex-1">Back</button>
+                <button type="submit" id="acctForgotStartBtn" class="hk-btn-primary flex-1">Send Code</button>
+              </div>
+            </form>
+            <form id="acctForgotVerifyForm" class="hidden space-y-3" novalidate>
+              <p class="text-xs text-zinc-500">Code sent to <strong id="acctForgotEmailDisplay" class="text-zinc-900"></strong>.</p>
+              <input type="text" id="acctForgotCode" inputmode="numeric" maxlength="6" placeholder="000000" required class="hk-otp-input">
+              <label class="hk-field-label">
+                <span class="hk-field-title">New password (min 8 chars)</span>
+                <span class="hk-field-box">
+                  <input type="password" id="acctForgotPassword" placeholder="At least 8 characters" required class="hk-field-input">
+                </span>
+              </label>
+              <p id="acctForgotVerifyError" class="hidden text-xs text-rose-500 font-medium"></p>
+              <button type="submit" id="acctForgotVerifyBtn" class="hk-btn-primary w-full">Update Password &amp; Sign in</button>
+            </form>
+          </div>
+
+          <div class="hk-auth-divider">or</div>
+          <a href="/api/auth/google?returnTo=/account" class="hk-pill w-full justify-center">
+            <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
+            <span>Continue with Google</span>
+          </a>
+        </div>
       </div>
-      <h1 class="text-2xl font-bold text-[#111827]">Sign in to Home Keepr</h1>
-      <p class="mt-2 text-sm text-gray-600">Track active dispatches, book again in one tap, edit your profile, and share verified reviews.</p>
-      <a href="/api/auth/google?returnTo=/account" class="hk-btn-primary mt-6 w-full">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span>Sign in | Sign up</span>
-      </a>
     </div>
 
     <!-- Signed In Portal -->
@@ -46,7 +162,10 @@
       <!-- Profile Banner -->
       <section class="bg-white border border-[#e5e7eb] rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="flex items-center gap-4 min-w-0">
-          <img id="acctAvatar" src="/brand/Character.png" alt="User" class="w-16 h-16 rounded-full object-cover border-2 border-[#D52A63]/20 shrink-0">
+          <div class="relative shrink-0">
+            <img id="acctAvatar" src="/brand/stickers/female.svg" alt="User sticker" class="w-16 h-16 rounded-full object-cover border-2 border-[#e4e4e7] bg-zinc-50">
+            <span id="acctGenderStickerTag" class="hk-sticker-badge hidden"></span>
+          </div>
           <div class="min-w-0">
             <h1 id="acctName" class="text-xl font-bold text-[#111827] truncate">Loading...</h1>
             <p id="acctEmail" class="text-xs text-gray-500 truncate"></p>
@@ -162,13 +281,19 @@
         </button>
       </div>
       <form id="acctProfileForm" class="p-5 space-y-4">
-        <div class="flex items-center gap-4">
-          <img id="editProfilePreview" src="/brand/Character.png" alt="Avatar" class="w-16 h-16 rounded-full object-cover border border-[#e5e7eb]">
-          <div class="flex-1">
-            <label class="block text-[11px] font-semibold text-gray-700 mb-1">Upload Profile Photo</label>
-            <input type="file" id="editAvatarFile" accept="image/*" class="block w-full text-xs text-gray-500">
-            <p id="editAvatarStatus" class="text-[11px] text-gray-400 mt-1"></p>
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-700 mb-1.5">Your Sticker Profile (Male / Female only)</label>
+          <div class="hk-gender-grid">
+            <button type="button" class="hk-gender-card acct-edit-gender-btn" data-gender="MALE">
+              <img src="/brand/stickers/male.svg" alt="Male sticker">
+              <span class="text-xs font-semibold text-zinc-900">Male</span>
+            </button>
+            <button type="button" class="hk-gender-card acct-edit-gender-btn" data-gender="FEMALE">
+              <img src="/brand/stickers/female.svg" alt="Female sticker">
+              <span class="text-xs font-semibold text-zinc-900">Female</span>
+            </button>
           </div>
+          <p class="text-[11px] text-gray-500 mt-1.5">Custom profile photo uploads are disabled. Choose Male or Female sticker.</p>
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-gray-700 mb-1">Full Name *</label>
@@ -178,15 +303,35 @@
           <label class="block text-[11px] font-semibold text-gray-700 mb-1">Phone Number</label>
           <input type="tel" id="editProfilePhone" placeholder="+92 300 1234567" class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
         </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-gray-700 mb-1">Avatar URL (Optional)</label>
-          <input type="url" id="editProfileAvatarUrl" placeholder="https://..." class="w-full text-xs p-2.5 rounded-xl border border-[#e5e7eb] focus:border-[#D52A63] focus:outline-none">
-        </div>
         <button type="submit" id="saveProfileBtn" class="hk-portal-pill hk-portal-pill-lg hk-portal-pill--primary w-full">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
           <span>Save Profile Changes</span>
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL 1b: MANDATORY GENDER STICKER GATE (If user logs in without Male/Female sticker set) -->
+  <div id="acctGenderGateModal" class="modal-overlay">
+    <div class="modal-card hk-stepper-card max-w-sm">
+      <div class="hk-stepper-head">
+        <h3 class="text-base font-semibold text-zinc-900">Choose your profile sticker</h3>
+        <p class="text-xs text-zinc-500 mt-0.5">Select Male or Female to assign your Home Keepr profile sticker.</p>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="hk-gender-grid">
+          <button type="button" class="hk-gender-card acct-gate-gender-btn" data-gender="MALE">
+            <img src="/brand/stickers/male.svg" alt="Male sticker">
+            <span class="text-xs font-semibold text-zinc-900">Male</span>
+          </button>
+          <button type="button" class="hk-gender-card acct-gate-gender-btn" data-gender="FEMALE">
+            <img src="/brand/stickers/female.svg" alt="Female sticker">
+            <span class="text-xs font-semibold text-zinc-900">Female</span>
+          </button>
+        </div>
+        <p id="acctGenderGateError" class="hidden text-xs text-rose-500 font-medium"></p>
+        <button type="button" id="acctSaveGenderGateBtn" class="hk-btn-primary w-full">Confirm Sticker</button>
+      </div>
     </div>
   </div>
 
@@ -237,7 +382,7 @@
         </ol>
       </div>
 
-      <form id="acctBookingForm" novalidate>
+      <form id="acctBookingForm" class="hk-stepper-form" novalidate>
         <div class="hk-stepper-viewport">
           <!-- Step 1: Slot -->
           <div class="hk-step-pane" data-acct-pane="0">

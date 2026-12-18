@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <clipPath id="hkMaleClip">
+      <circle cx="60" cy="60" r="52" />
+    </clipPath>
+  </defs>
+  <!-- Sticker outer halo -->
+  <circle cx="60" cy="60" r="58" fill="#ffffff" />
+  <circle cx="60" cy="60" r="54" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2" />
+  <g clip-path="url(#hkMaleClip)">
+    <!-- Soft ambient circle -->
+    <circle cx="60" cy="54" r="38" fill="#f0f9ff" opacity="0.65" />
+    <!-- Shoulders / collared shirt -->
+    <path d="M22 116c2-21 17-33 38-33s36 12 38 33H22z" fill="#0f172a" />
+    <path d="M46 84l14 13 14-13" fill="#38bdf8" />
+    <path d="M51 82l9 9 9-9v-9H51v9z" fill="#f6c7a8" />
+    <!-- Head & Ears -->
+    <circle cx="38" cy="55" r="5.5" fill="#eeb693" />
+    <circle cx="82" cy="55" r="5.5" fill="#eeb693" />
+    <rect x="40" y="31" width="40" height="47" rx="20" fill="#f6c7a8" />
+    <!-- Hair -->
+    <path d="M38 50c0-17 10-25 22-25 13 0 22 8 22 25-2-9-7-14-15-15-7-1-16 0-22 6-3 3-5 6-7 9z" fill="#1e293b" />
+    <path d="M46 27c4-4 15-5 24-1 5 2 9 7 10 13-5-6-13-9-23-9-6 0-10 1-11-3z" fill="#334155" />
+    <!-- Eyes & Brows -->
+    <path d="M46 47c2.5-1.8 5.5-1.8 8 0" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round" />
+    <path d="M66 47c2.5-1.8 5.5-1.8 8 0" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round" />
+    <circle cx="50" cy="53" r="2.6" fill="#0f172a" />
+    <circle cx="70" cy="53" r="2.6" fill="#0f172a" />
+    <circle cx="51" cy="52" r="0.9" fill="#ffffff" />
+    <circle cx="71" cy="52" r="0.9" fill="#ffffff" />
+    <!-- Cheek & Smile -->
+    <circle cx="46" cy="59" r="3" fill="#f43f5e" opacity="0.16" />
+    <circle cx="74" cy="59" r="3" fill="#f43f5e" opacity="0.16" />
+    <path d="M53 63c3.5 3.5 10.5 3.5 14 0" stroke="#9a3412" stroke-width="2.2" stroke-linecap="round" />
+  </g>
+</svg>

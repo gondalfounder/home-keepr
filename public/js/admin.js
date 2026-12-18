@@ -117,7 +117,7 @@
     if (mode === 'RECURRING') {
       return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
     }
-    return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+    return '';
   }
 
   function formatLabel(val) {
@@ -127,9 +127,10 @@
   function renderHeaderUser(user, isAdminFlag) {
     const hdr = document.getElementById('adminHeaderUser');
     if (!hdr || !user) return;
+    const avatar = user.avatarUrl || (user.gender === 'MALE' ? '/brand/stickers/male.svg' : '/brand/stickers/female.svg');
     hdr.innerHTML = `
       <button type="button" id="headerAdminProfileBtn" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--outline hidden sm:inline-flex">
-        <img src="${esc(user.avatarUrl || '/brand/Character.png')}" alt="" class="w-5 h-5 rounded-full object-cover">
+        <img src="${esc(avatar)}" alt="" class="w-5 h-5 rounded-full object-cover">
         <span>${esc(user.name)}</span>
       </button>
       <button type="button" id="adminLogoutBtn" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--outline">Sign out</button>
@@ -150,6 +151,7 @@
         return;
       }
 
+      document.getElementById('adminLoginGate').classList.add('hidden');
       renderHeaderUser(me.user, me.isAdmin);
 
       if (!me.isAdmin) {
@@ -167,6 +169,197 @@
       document.getElementById('adminLoadingGate').innerHTML = `<p class="text-sm text-red-600 font-semibold">${esc(err.message)}</p>`;
     }
   }
+
+  // --- Admin Login / Signup + Email Code Verification Gate ---
+  (function initAdminAuthGate() {
+    const tabLogin = document.getElementById('adminTabLogin');
+    const tabSignup = document.getElementById('adminTabSignup');
+    const tabsWrap = document.getElementById('adminAuthTabs');
+    const loginForm = document.getElementById('adminLoginForm');
+    const signupWrap = document.getElementById('adminSignupWrap');
+    const signupForm = document.getElementById('adminSignupForm');
+    const verifyForm = document.getElementById('adminVerifyForm');
+    const forgotWrap = document.getElementById('adminForgotWrap');
+    const forgotStartForm = document.getElementById('adminForgotStartForm');
+    const forgotVerifyForm = document.getElementById('adminForgotVerifyForm');
+
+    let signupGender = 'MALE';
+    let pendingVerifyEmail = '';
+    let pendingResetEmail = '';
+
+    function showEl(el, on) {
+      if (el) el.classList.toggle('hidden', !on);
+    }
+    function setErr(id, msg) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = msg || '';
+      el.classList.toggle('hidden', !msg);
+    }
+
+    function switchMode(mode) {
+      ['adminLoginError', 'adminSignupError', 'adminVerifyError', 'adminForgotError', 'adminForgotVerifyError'].forEach((id) => setErr(id, ''));
+      if (mode === 'signup') {
+        tabLogin?.classList.remove('is-active');
+        tabSignup?.classList.add('is-active');
+        showEl(tabsWrap, true);
+        showEl(loginForm, false);
+        showEl(signupWrap, true);
+        showEl(signupForm, true);
+        showEl(verifyForm, false);
+        showEl(forgotWrap, false);
+      } else if (mode === 'forgot') {
+        showEl(tabsWrap, false);
+        showEl(loginForm, false);
+        showEl(signupWrap, false);
+        showEl(forgotWrap, true);
+        showEl(forgotStartForm, true);
+        showEl(forgotVerifyForm, false);
+      } else {
+        tabLogin?.classList.add('is-active');
+        tabSignup?.classList.remove('is-active');
+        showEl(tabsWrap, true);
+        showEl(loginForm, true);
+        showEl(signupWrap, false);
+        showEl(forgotWrap, false);
+      }
+    }
+
+    tabLogin?.addEventListener('click', () => switchMode('login'));
+    tabSignup?.addEventListener('click', () => switchMode('signup'));
+    document.getElementById('adminShowForgotBtn')?.addEventListener('click', () => switchMode('forgot'));
+    document.getElementById('adminForgotBackBtn')?.addEventListener('click', () => switchMode('login'));
+    document.getElementById('adminVerifyBackBtn')?.addEventListener('click', () => {
+      showEl(signupForm, true);
+      showEl(verifyForm, false);
+    });
+
+    const genderBtns = document.querySelectorAll('.admin-signup-gender-btn');
+    function syncGender() {
+      genderBtns.forEach((b) => b.classList.toggle('is-selected', b.dataset.gender === signupGender));
+    }
+    syncGender();
+    genderBtns.forEach((b) => b.addEventListener('click', () => {
+      signupGender = b.dataset.gender || 'MALE';
+      syncGender();
+    }));
+
+    loginForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setErr('adminLoginError', '');
+      const btn = document.getElementById('adminLoginSubmit');
+      btn.disabled = true;
+      try {
+        await api('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: document.getElementById('adminLoginEmail')?.value.trim(),
+            password: document.getElementById('adminLoginPassword')?.value || '',
+            portal: 'admin',
+          }),
+        });
+        await init();
+      } catch (err) {
+        setErr('adminLoginError', err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    signupForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setErr('adminSignupError', '');
+      const btn = document.getElementById('adminSignupSubmit');
+      btn.disabled = true;
+      try {
+        const email = document.getElementById('adminSignupEmail')?.value.trim();
+        const data = await api('/api/auth/register/start', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: document.getElementById('adminSignupName')?.value.trim(),
+            email,
+            phone: document.getElementById('adminSignupPhone')?.value.trim(),
+            password: document.getElementById('adminSignupPassword')?.value || '',
+            gender: signupGender,
+            portal: 'admin',
+          }),
+        });
+        pendingVerifyEmail = data.email || email;
+        document.getElementById('adminVerifyEmailDisplay').textContent = pendingVerifyEmail;
+        showEl(signupForm, false);
+        showEl(verifyForm, true);
+      } catch (err) {
+        setErr('adminSignupError', err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    verifyForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setErr('adminVerifyError', '');
+      const btn = document.getElementById('adminVerifySubmit');
+      btn.disabled = true;
+      try {
+        await api('/api/auth/register/verify', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: pendingVerifyEmail,
+            code: document.getElementById('adminVerifyCode')?.value.trim(),
+          }),
+        });
+        await init();
+      } catch (err) {
+        setErr('adminVerifyError', err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    forgotStartForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setErr('adminForgotError', '');
+      const btn = document.getElementById('adminForgotStartBtn');
+      btn.disabled = true;
+      try {
+        const email = document.getElementById('adminForgotEmail')?.value.trim();
+        const data = await api('/api/auth/forgot/start', {
+          method: 'POST',
+          body: JSON.stringify({ email, portal: 'admin' }),
+        });
+        pendingResetEmail = data.email || email;
+        document.getElementById('adminForgotEmailDisplay').textContent = pendingResetEmail;
+        showEl(forgotStartForm, false);
+        showEl(forgotVerifyForm, true);
+      } catch (err) {
+        setErr('adminForgotError', err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    forgotVerifyForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setErr('adminForgotVerifyError', '');
+      const btn = document.getElementById('adminForgotVerifyBtn');
+      btn.disabled = true;
+      try {
+        await api('/api/auth/forgot/verify', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: pendingResetEmail,
+            code: document.getElementById('adminForgotCode')?.value.trim(),
+            password: document.getElementById('adminForgotPassword')?.value || '',
+          }),
+        });
+        await init();
+      } catch (err) {
+        setErr('adminForgotVerifyError', err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  })();
 
   function bindEvents() {
     document.querySelectorAll('.admin-tab').forEach((btn) => {

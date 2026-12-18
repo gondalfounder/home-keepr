@@ -2,6 +2,7 @@ const express = require('express');
 const multer = require('multer');
 const prisma = require('../lib/prisma');
 const { requireAuth } = require('../middleware/auth');
+const { isAdminEmail } = require('../lib/auth');
 const { uploadBufferToBlob } = require('../lib/blob');
 
 const router = express.Router();
@@ -12,9 +13,18 @@ const upload = multer({
 
 router.use(requireAuth);
 
-// Upload Profile Avatar Image (for both Customers and Admins)
+// Custom profile picture uploads are disabled for customer accounts (use Male/Female sticker avatars)
 router.post('/avatar', upload.single('file'), async (req, res) => {
   try {
+    const isAdmin =
+      req.user.role === 'ADMIN' ||
+      req.user.role === 'DISPATCHER' ||
+      isAdminEmail(req.user.email);
+    if (!isAdmin) {
+      return res.status(403).json({
+        error: 'Custom profile photos are disabled. Please select your Male or Female sticker avatar.',
+      });
+    }
     if (!req.file) {
       return res.status(400).json({ error: 'Please select an image file.' });
     }
