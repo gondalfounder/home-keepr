@@ -1,5 +1,6 @@
 require('dotenv').config();
 const { PrismaClient } = require('@prisma/client');
+const { ensureAuthSchema } = require('../src/lib/authSchema');
 
 const prisma = new PrismaClient();
 
@@ -151,6 +152,8 @@ async function main() {
       })),
     });
   }
+
+  await ensureAuthSchema();
 
   console.log('Seed complete!');
 }

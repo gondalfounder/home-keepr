@@ -6,6 +6,35 @@ const STICKER_BY_GENDER = {
   FEMALE: '/brand/stickers/female.svg',
 };
 
+const DEMO_ACCOUNTS = [
+  {
+    email: 'demo.user@homekeepr.pk',
+    password: 'HomeKeepr@2026',
+    name: 'Ali Raza (Demo Customer)',
+    phone: '+923001234567',
+    gender: 'MALE',
+    role: 'CUSTOMER',
+    sampleAddress: 'House 42-B, Street 7, Phase 5',
+  },
+  {
+    email: 'demo.female@homekeepr.pk',
+    password: 'HomeKeepr@2026',
+    name: 'Ayesha Khan (Demo Customer)',
+    phone: '+923009876543',
+    gender: 'FEMALE',
+    role: 'CUSTOMER',
+    sampleAddress: 'House 18-C, Sector C, Block J',
+  },
+  {
+    email: 'demo.admin@homekeepr.pk',
+    password: 'AdminKeepr@2026',
+    name: 'Home Keepr Demo Admin',
+    phone: '+923214567890',
+    gender: 'MALE',
+    role: 'ADMIN',
+  },
+];
+
 let schemaReadyPromise = null;
 
 function normalizeGender(value) {
@@ -51,12 +80,84 @@ async function ensureAuthSchema() {
       await prisma.$executeRawUnsafe(
         `CREATE INDEX IF NOT EXISTS "EmailVerification_email_idx" ON "EmailVerification" ("email");`
       );
+      await seedDemoAccountsInternal();
     } catch (err) {
       schemaReadyPromise = null;
       throw err;
     }
   })();
   return schemaReadyPromise;
+}
+
+async function seedDemoAccountsInternal() {
+  for (const acc of DEMO_ACCOUNTS) {
+    const sticker = resolveStickerAvatar(acc.gender);
+    let user = await prisma.user.findUnique({ where: { email: acc.email } });
+    if (!user) {
+      user = await prisma.user.create({
+        data: {
+          email: acc.email,
+          name: acc.name,
+          phone: acc.phone,
+          avatarUrl: sticker,
+          role: acc.role,
+        },
+      });
+    } else if (acc.role === 'ADMIN' && user.role !== 'ADMIN') {
+      user = await prisma.user.update({
+        where: { id: user.id },
+        data: { role: 'ADMIN' },
+      });
+    }
+
+    const rows = await prisma.$queryRaw`
+      SELECT "gender", "passwordHash", "emailVerified"
+      FROM "User"
+      WHERE "id" = ${user.id}
+      LIMIT 1
+    `;
+    const cur = rows[0] || {};
+    if (!cur.passwordHash) {
+      const hashed = hashPassword(acc.password);
+      await prisma.$executeRaw`
+        UPDATE "User"
+        SET "passwordHash" = ${hashed},
+            "emailVerified" = true,
+            "updatedAt" = NOW()
+        WHERE "id" = ${user.id}
+      `;
+    }
+    if (!cur.gender) {
+      await prisma.$executeRaw`
+        UPDATE "User"
+        SET "gender" = ${acc.gender},
+            "avatarUrl" = ${sticker},
+            "updatedAt" = NOW()
+        WHERE "id" = ${user.id}
+      `;
+    }
+
+    if (acc.sampleAddress) {
+      const addrCount = await prisma.address.count({ where: { userId: user.id } });
+      if (addrCount === 0) {
+        const liveSoc = await prisma.society.findFirst({
+          where: { isLive: true },
+          orderBy: { sortOrder: 'asc' },
+        });
+        if (liveSoc) {
+          await prisma.address.create({
+            data: {
+              userId: user.id,
+              label: 'Home',
+              societyId: liveSoc.id,
+              houseStreet: acc.sampleAddress,
+              isDefault: true,
+            },
+          });
+        }
+      }
+    }
+  }
 }
 
 function hashPassword(password) {

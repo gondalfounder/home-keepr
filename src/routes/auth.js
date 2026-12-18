@@ -499,7 +499,8 @@ router.post('/forgot/verify', async (req, res) => {
 });
 
 // 3. Get Current Logged-In User
-router.get('/me', (req, res) => {
+router.get('/me', async (req, res) => {
+  await ensureAuthSchema().catch(() => {});
   if (!req.user) {
     return res.json({ authenticated: false, user: null, isAdmin: false });
   }
