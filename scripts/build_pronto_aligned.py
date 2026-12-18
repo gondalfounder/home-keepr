@@ -38,7 +38,11 @@ html = """<!DOCTYPE html>
                 <div id="authHeaderSlot" class="hidden sm:flex items-center gap-2 pl-2 border-l border-[#e4e4e7]">
                     <button type="button" onclick="window.openAuthModal('login')" class="hk-pill hk-pill-sm">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                        <span>Sign in | Sign up</span>
+                        <span>Sign in</span>
+                    </button>
+                    <button type="button" onclick="window.openAuthModal('signup')" class="hk-pill hk-pill-sm">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                        <span>Create Account</span>
                     </button>
                 </div>
 
@@ -82,7 +86,11 @@ html = """<!DOCTYPE html>
                         <div id="mobileAuthSlot" class="sm:hidden pt-1 mt-1 border-t border-[#f4f4f5]">
                             <button type="button" onclick="window.openAuthModal('login'); window.closeMoreMenu();" class="hk-menu-item" role="menuitem">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-                                <span>Sign in | Sign up</span>
+                                <span>Sign in</span>
+                            </button>
+                            <button type="button" onclick="window.openAuthModal('signup'); window.closeMoreMenu();" class="hk-menu-item" role="menuitem">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                                <span>Create Account</span>
                             </button>
                         </div>
                     </div>
