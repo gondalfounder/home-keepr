@@ -1,51 +1,56 @@
-// Home Keepr - Main Interactive Script
+// Home Keepr - Main Interactive Script (with 4-Step OnboardingStepper & Minimal Menu)
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Mobile Menu Toggle
-  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-  const mobileNav = document.getElementById('mobileNav');
-  const closeMobileNav = document.getElementById('closeMobileNav');
+  // 1. Minimal "..." Menu Popover (Screenshot 4 & 5)
+  const moreMenuBtn = document.getElementById('moreMenuBtn');
+  const moreMenuPopover = document.getElementById('moreMenuPopover');
 
-  if (mobileMenuBtn && mobileNav) {
-    mobileMenuBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      mobileNav.classList.remove('hidden');
+  window.closeMoreMenu = function () {
+    if (!moreMenuPopover || !moreMenuBtn) return;
+    moreMenuPopover.classList.add('hidden');
+    moreMenuBtn.setAttribute('aria-expanded', 'false');
+  };
+
+  if (moreMenuBtn && moreMenuPopover) {
+    moreMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = moreMenuPopover.classList.contains('hidden');
+      moreMenuPopover.classList.toggle('hidden', !willOpen);
+      moreMenuBtn.setAttribute('aria-expanded', String(willOpen));
+    });
+
+    moreMenuPopover.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => window.closeMoreMenu());
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!moreMenuPopover.classList.contains('hidden') && !e.target.closest('#moreMenuWrap')) {
+        window.closeMoreMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !moreMenuPopover.classList.contains('hidden')) {
+        window.closeMoreMenu();
+        moreMenuBtn.focus();
+      }
     });
   }
-  if (closeMobileNav && mobileNav) {
-    closeMobileNav.addEventListener('click', (e) => {
-      e.preventDefault();
-      mobileNav.classList.add('hidden');
-    });
-  }
-
-  // Close mobile nav on link click
-  document.querySelectorAll('.mobile-nav-link').forEach(link => {
-    link.addEventListener('click', () => {
-      if (mobileNav) mobileNav.classList.add('hidden');
-    });
-  });
 
   // 2. FAQ Accordion
   const faqItems = document.querySelectorAll('.faq-item');
-  faqItems.forEach(item => {
+  faqItems.forEach((item) => {
     const btn = item.querySelector('.faq-button');
     if (btn) {
       btn.addEventListener('click', () => {
         const isActive = item.classList.contains('active');
-        faqItems.forEach(i => i.classList.remove('active'));
-        if (!isActive) {
-          item.classList.add('active');
-        }
+        faqItems.forEach((i) => i.classList.remove('active'));
+        if (!isActive) item.classList.add('active');
       });
     }
   });
+  if (faqItems.length > 0) faqItems[0].classList.add('active');
 
-  // Open first FAQ by default
-  if (faqItems.length > 0) {
-    faqItems[0].classList.add('active');
-  }
-
-  // 2b. Featured In Continuous Sideways Logos Reveal Strip (4 visible at once on PC)
+  // 2b. Featured In Continuous Sideways Logos Reveal Strip
   initFeaturedLogosMarquee();
 
   function initFeaturedLogosMarquee() {
@@ -57,14 +62,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const origCount = originals.length;
     if (!origCount) return;
 
-    // Clone items once for seamless continuous sideways looping
     originals.forEach((item) => {
       const clone = item.cloneNode(true);
       clone.setAttribute('aria-hidden', 'true');
       track.appendChild(clone);
     });
 
-    // Subtle reveal-in entrance when scrolled into view
     if (typeof Element.prototype.animate === 'function' && 'IntersectionObserver' in window) {
       viewport.style.opacity = '0';
       const io = new IntersectionObserver((entries) => {
@@ -127,7 +130,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    // 3a. All 20 Home Keepr Services (screenshot 2 icons & names only) cycling across 37 3D ring cards
     const SERVICES = [
       { name: 'Hourly bookings',            img: '/icons/hourly-bookings.webp' },
       { name: 'Bathroom Cleaning',          img: '/icons/bathroom-surface-cleaning.webp' },
@@ -159,7 +161,6 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="hk-card-title">${d.name}</div>`;
     }
 
-    // Build 37 cards on the 3D cylinder
     const N = 37;
     const R = 891;
     const STEP = 360 / N;
@@ -175,9 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
       card.innerHTML = buildCardCreative(svc);
 
       const img = card.querySelector('img');
-      if (img) {
-        img.addEventListener('error', () => card.classList.add('broken'));
-      }
+      if (img) img.addEventListener('error', () => card.classList.add('broken'));
       card.addEventListener('click', () => {
         if (typeof window.openBookingWithService === 'function') {
           window.openBookingWithService(svc.name);
@@ -209,7 +208,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // 3b. Responsive design-canvas scaling (continuous across desktop & tablet, flow column on phone)
     function updateScale() {
       const vw = stage.clientWidth || window.innerWidth;
       const vh = window.innerHeight;
@@ -259,12 +257,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     window.addEventListener('resize', updateScale);
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', updateScale);
-    }
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', updateScale);
     updateScale();
 
-    // 3c. Continuous cylinder rotation with visibilitychange guard
     let isRingPaused = false;
     ringEl.addEventListener('mouseenter', () => { isRingPaused = true; });
     ringEl.addEventListener('mouseleave', () => { isRingPaused = false; lastT = performance.now(); });
@@ -286,7 +281,6 @@ document.addEventListener('DOMContentLoaded', () => {
     placeCards();
     requestAnimationFrame(tick);
 
-    // 3d. Scroll-triggered entrance timeline
     if (!reducedMotion.matches && typeof Element.prototype.animate === 'function') {
       stage.classList.add('hk-intro');
       let animIdx = 0;
@@ -346,7 +340,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 4. Auth Hydration + Live Catalog + Pronto 3-Mode Booking Cart + Locality Request
+  // 4. Auth Hydration + Live Catalog + 4-Step OnboardingStepper Booking Cart
   let currentUser = null;
   let catalogData = { services: [], durationPlans: [], societies: [], coupons: [] };
   let selectedDuration = '1h';
@@ -354,6 +348,9 @@ document.addEventListener('DOMContentLoaded', () => {
   let appliedCoupon = null;
   let appliedDiscountPkr = 0;
   let dispatchPollTimer = null;
+  let currentStep = 0;
+
+  const CHECK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
 
   const FALLBACK_PLANS = [
     { code: '30m',  label: '0.5 hr',  minutes: 30,  originalPricePkr: 650,  pricePkr: 450 },
@@ -371,6 +368,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const localityModal = document.getElementById('localityModal');
   const closeLocalityModal = document.getElementById('closeLocalityModal');
   const localityForm = document.getElementById('localityForm');
+  const stepBackBtn = document.getElementById('stepBackBtn');
+  const stepNextBtn = document.getElementById('stepNextBtn');
+  const confirmBookingBtn = document.getElementById('confirmBookingBtn');
+
+  function escHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
   function fmtRs(n) {
     return 'Rs. ' + Number(n || 0).toLocaleString('en-PK');
@@ -381,6 +389,136 @@ document.addEventListener('DOMContentLoaded', () => {
       clearInterval(dispatchPollTimer);
       dispatchPollTimer = null;
     }
+  }
+
+  // Stepper UI Synchronization
+  function setBookingStep(toStep, dir) {
+    const prev = currentStep;
+    currentStep = Math.max(0, Math.min(3, toStep));
+    const direction = dir !== undefined ? dir : (currentStep >= prev ? 1 : -1);
+
+    // Update 4-step header circles, labels, and progress connectors
+    for (let i = 0; i < 4; i++) {
+      const circle = document.querySelector(`[data-step-circle="${i}"]`);
+      const label = document.querySelector(`[data-step-label="${i}"]`);
+      const fill = document.querySelector(`[data-step-fill="${i}"]`);
+      const isComplete = i < currentStep || currentStep === 3;
+      const isCurrent = i === currentStep && currentStep !== 3;
+
+      if (circle) {
+        circle.classList.toggle('is-complete', isComplete);
+        circle.classList.toggle('is-current', isCurrent);
+        circle.innerHTML = isComplete ? CHECK_SVG : String(i + 1);
+      }
+      if (label) {
+        label.classList.toggle('is-active', isCurrent || isComplete);
+      }
+      if (fill) {
+        fill.style.width = i < currentStep ? '100%' : '0%';
+      }
+    }
+
+    // Switch visible step pane or Done view
+    const panes = document.querySelectorAll('[data-step-pane]');
+    if (currentStep === 3) {
+      if (bookingForm) bookingForm.classList.add('hidden');
+      if (dispatchView) {
+        dispatchView.classList.remove('hidden');
+        dispatchView.classList.remove('slide-next', 'slide-prev');
+        void dispatchView.offsetWidth;
+        dispatchView.classList.add('slide-next');
+      }
+      return;
+    }
+
+    if (bookingForm) bookingForm.classList.remove('hidden');
+    if (dispatchView) dispatchView.classList.add('hidden');
+
+    panes.forEach((pane) => {
+      const idx = Number(pane.getAttribute('data-step-pane'));
+      pane.classList.remove('slide-next', 'slide-prev');
+      if (idx === currentStep) {
+        pane.classList.remove('hidden');
+        void pane.offsetWidth;
+        pane.classList.add(direction >= 0 ? 'slide-next' : 'slide-prev');
+      } else {
+        pane.classList.add('hidden');
+      }
+    });
+
+    if (stepBackBtn) {
+      const showBack = currentStep > 0;
+      stepBackBtn.classList.toggle('opacity-0', !showBack);
+      stepBackBtn.classList.toggle('pointer-events-none', !showBack);
+    }
+    if (stepNextBtn) stepNextBtn.classList.toggle('hidden', currentStep >= 2);
+    if (confirmBookingBtn) confirmBookingBtn.classList.toggle('hidden', currentStep !== 2);
+  }
+
+  function setFieldError(boxId, errId, show) {
+    const box = document.getElementById(boxId);
+    const err = document.getElementById(errId);
+    if (box) {
+      box.classList.remove('is-error');
+      if (show) {
+        void box.offsetWidth;
+        box.classList.add('is-error');
+      }
+    }
+    if (err) err.classList.toggle('hidden', !show);
+  }
+
+  function validateStep(stepIdx) {
+    if (stepIdx === 0) return true;
+    if (stepIdx === 1) {
+      const checked = document.querySelectorAll('#modalServicesGrid input[name="tasks"]:checked').length;
+      const errEl = document.getElementById('stepChoresError');
+      if (errEl) errEl.classList.toggle('hidden', checked > 0);
+      return checked > 0;
+    }
+    if (stepIdx === 2) {
+      const soc = document.getElementById('localitySelect')?.value.trim();
+      const addr = document.getElementById('addressInput')?.value.trim();
+      const name = document.getElementById('customerNameInput')?.value.trim();
+      const phone = document.getElementById('phoneInput')?.value.trim();
+
+      const badSoc = !soc;
+      const badAddr = !addr || addr.length < 3;
+      const badName = !name || name.length < 2;
+      const badPhone = !phone || phone.replace(/\D/g, '').length < 7;
+
+      setFieldError('fieldBoxSociety', 'errSociety', badSoc);
+      setFieldError('fieldBoxAddress', 'errAddress', badAddr);
+      setFieldError('fieldBoxName', 'errName', badName);
+      setFieldError('fieldBoxPhone', 'errPhone', badPhone);
+
+      return !(badSoc || badAddr || badName || badPhone);
+    }
+    return true;
+  }
+
+  // Clear inline errors on input
+  [
+    ['localitySelect', 'fieldBoxSociety', 'errSociety', 'change'],
+    ['addressInput', 'fieldBoxAddress', 'errAddress', 'input'],
+    ['customerNameInput', 'fieldBoxName', 'errName', 'input'],
+    ['phoneInput', 'fieldBoxPhone', 'errPhone', 'input'],
+  ].forEach(([inpId, boxId, errId, evt]) => {
+    document.getElementById(inpId)?.addEventListener(evt, () => setFieldError(boxId, errId, false));
+  });
+
+  if (stepBackBtn) {
+    stepBackBtn.addEventListener('click', () => {
+      if (currentStep > 0) setBookingStep(currentStep - 1, -1);
+    });
+  }
+
+  if (stepNextBtn) {
+    stepNextBtn.addEventListener('click', () => {
+      if (validateStep(currentStep) && currentStep < 2) {
+        setBookingStep(currentStep + 1, 1);
+      }
+    });
   }
 
   async function hydrateAuth() {
@@ -424,30 +562,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (slot) {
       slot.innerHTML = `
-        <a href="/account" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#e5e7eb] hover:border-[#D52A63] text-[13px] font-semibold text-[#111827] bg-white transition-colors">
-          ${user.avatarUrl ? `<img src="${user.avatarUrl}" alt="${firstName}" class="w-5 h-5 rounded-full object-cover">` : ''}
-          <span>${firstName}</span>
+        <a href="/account" class="hk-pill hk-pill-sm">
+          ${user.avatarUrl ? `<img src="${escHtml(user.avatarUrl)}" alt="${escHtml(firstName)}" class="w-4 h-4 rounded-full object-cover">` : ''}
+          <span>${escHtml(firstName)}</span>
         </a>
-        ${isAdmin ? `<a href="/admin" class="px-3 py-1.5 rounded-full bg-[#111827] text-white text-[12px] font-bold hover:bg-[#D52A63] transition-colors">Admin</a>` : ''}
+        ${isAdmin ? `<a href="/admin" class="hk-pill hk-pill-sm">Admin</a>` : ''}
       `;
     }
 
     if (mobileSlot) {
       mobileSlot.innerHTML = `
-        <div class="flex flex-col gap-2">
-          <a href="/account" class="w-full btn-outline py-2.5 text-sm font-semibold">My Bookings (${firstName})</a>
-          ${isAdmin ? `<a href="/admin" class="w-full py-2.5 rounded-full bg-[#111827] text-white text-center text-sm font-bold">Open Admin Panel</a>` : ''}
-        </div>
+        <a href="/account" class="hk-menu-item" role="menuitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>My Bookings (${escHtml(firstName)})</span>
+        </a>
+        ${isAdmin ? `
+        <a href="/admin" class="hk-menu-item" role="menuitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Admin Portal</span>
+        </a>` : ''}
       `;
     }
 
     if (modalBar) {
       modalBar.innerHTML = `
-        <div class="flex items-center gap-2">
-          ${user.avatarUrl ? `<img src="${user.avatarUrl}" alt="" class="w-6 h-6 rounded-full">` : ''}
-          <span class="text-[#111827] font-semibold">Signed in as ${user.name}</span>
-        </div>
-        <a href="/account" class="text-[#D52A63] font-semibold hover:underline">My Bookings →</a>
+        <a href="/account" class="hk-pill hk-pill-xs">
+          ${user.avatarUrl ? `<img src="${escHtml(user.avatarUrl)}" alt="" class="w-4 h-4 rounded-full object-cover">` : ''}
+          <span>${escHtml(firstName)}</span>
+        </a>
       `;
     }
   }
@@ -474,12 +616,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!grid || !plans.length) return;
     grid.innerHTML = plans.map((p) => {
       const active = p.code === selectedDuration;
-      const save = Math.max(0, (p.originalPricePkr || 0) - p.pricePkr);
       return `
         <button type="button" class="duration-pill ${active ? 'active-pill' : ''}" data-duration="${p.code}" data-price="${p.pricePkr}" data-orig="${p.originalPricePkr || p.pricePkr}" data-label="${p.label}">
-          <span class="text-xs font-bold ${active ? 'text-[#D52A63]' : 'text-[#111827]'}">${p.label}</span>
-          <span class="pill-price text-[11px] font-bold ${active ? 'text-[#D52A63]' : 'text-[#111827]'}">${fmtRs(p.pricePkr)}</span>
-          ${save > 0 ? `<span class="text-[9px] text-emerald-700 font-semibold">Save ${fmtRs(save)}</span>` : ''}
+          <span class="text-xs font-semibold text-zinc-900">${p.label}</span>
+          <span class="pill-price text-[11px] font-semibold text-zinc-900">${fmtRs(p.pricePkr)}</span>
         </button>
       `;
     }).join('');
@@ -502,17 +642,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const wrap = document.getElementById('modalServicesGrid');
     if (!wrap || !services.length) return;
     wrap.innerHTML = services.map((s, idx) => `
-      <label class="svc-budget-label flex items-center justify-between gap-2 p-2 rounded-xl border border-[#e5e7eb] hover:bg-[#f9fafb] cursor-pointer transition-opacity">
+      <label class="svc-budget-label flex items-center justify-between gap-2 p-2 rounded-xl border border-zinc-200 hover:bg-zinc-50 cursor-pointer transition-opacity">
         <span class="flex items-center gap-2 min-w-0">
-          <input type="checkbox" name="tasks" value="${s.name}" data-mins="${s.estimatedMinutes || 20}" class="rounded accent-[#D52A63] w-4 h-4 shrink-0" ${idx === 4 || idx === 6 ? 'checked' : ''}>
-          <span class="font-medium text-[#111827] truncate">${s.name}</span>
+          <input type="checkbox" name="tasks" value="${escHtml(s.name)}" data-mins="${s.estimatedMinutes || 20}" class="rounded accent-zinc-900 w-4 h-4 shrink-0" ${idx === 4 || idx === 6 ? 'checked' : ''}>
+          <span class="font-medium text-zinc-900 truncate">${escHtml(s.name)}</span>
         </span>
-        <span class="svc-mins-pill text-[10px] font-semibold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 shrink-0">~${s.estimatedMinutes || 20}m</span>
+        <span class="svc-mins-pill text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-zinc-100 text-zinc-600 shrink-0">~${s.estimatedMinutes || 20}m</span>
       </label>
     `).join('');
 
     wrap.querySelectorAll('input[name="tasks"]').forEach((cb) => {
-      cb.addEventListener('change', () => updateEstimatedTime(false));
+      cb.addEventListener('change', () => {
+        const errEl = document.getElementById('stepChoresError');
+        if (errEl) errEl.classList.add('hidden');
+        updateEstimatedTime(false);
+      });
     });
     updateEstimatedTime(true);
   }
@@ -521,8 +665,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const sel = document.getElementById('localitySelect');
     if (!sel) return;
     const current = sel.value;
-    sel.innerHTML = '<option value="">Select Lahore Society...</option>' +
-      societies.map((s) => `<option value="${s.id}">${s.name}${s.isLive ? ' (15m ETA)' : ' (Scheduled)'}</option>`).join('');
+    sel.innerHTML = '<option value="">Select Society...</option>' +
+      societies.map((s) => `<option value="${s.id}">${escHtml(s.name)}${s.isLive ? ' (15m ETA)' : ' (Scheduled)'}</option>`).join('');
     if (current) sel.value = current;
   }
 
@@ -533,8 +677,8 @@ document.addEventListener('DOMContentLoaded', () => {
       wrap.innerHTML = '';
       return;
     }
-    wrap.innerHTML = '<span class="text-gray-500">Available:</span>' + coupons.map((c) => `
-      <button type="button" data-code="${c.code}" class="coupon-chip px-2 py-0.5 rounded-full bg-[#D52A63]/10 text-[#D52A63] font-bold hover:bg-[#D52A63] hover:text-white transition-colors">${c.code}</button>
+    wrap.innerHTML = '<span class="text-zinc-500">Available:</span>' + coupons.map((c) => `
+      <button type="button" data-code="${escHtml(c.code)}" class="coupon-chip hk-pill hk-pill-xs">${escHtml(c.code)}</button>
     `).join('');
     wrap.querySelectorAll('.coupon-chip').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -555,11 +699,8 @@ document.addEventListener('DOMContentLoaded', () => {
       checkboxes.forEach((cb) => {
         if (!cb.checked) return;
         const m = Number(cb.getAttribute('data-mins') || 20);
-        if (running + m <= budgetMins) {
-          running += m;
-        } else {
-          cb.checked = false;
-        }
+        if (running + m <= budgetMins) running += m;
+        else cb.checked = false;
       });
     }
 
@@ -578,15 +719,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (label) {
         label.classList.toggle('opacity-45', exceeds);
         label.classList.toggle('cursor-not-allowed', exceeds);
-        label.classList.toggle('bg-gray-50', exceeds);
-        label.classList.toggle('border-[#D52A63]', cb.checked);
-        label.classList.toggle('bg-[#D52A63]/5', cb.checked);
+        label.classList.toggle('bg-zinc-50', exceeds);
+        label.classList.toggle('border-zinc-900', cb.checked);
+        label.classList.toggle('bg-zinc-100/60', cb.checked);
       }
       if (pill) {
         pill.textContent = `~${m}m`;
         pill.className = cb.checked
-          ? 'svc-mins-pill text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#D52A63]/15 text-[#D52A63] shrink-0'
-          : 'svc-mins-pill text-[10px] font-semibold px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 shrink-0';
+          ? 'svc-mins-pill text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-900 text-white shrink-0'
+          : 'svc-mins-pill text-[10px] font-medium px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600 shrink-0';
       }
     });
 
@@ -596,11 +737,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const badgeEl = document.getElementById('modalBudgetBadge');
     if (badgeEl) {
       badgeEl.textContent = remainingMins === 0
-        ? `${usedMins} / ${budgetMins}m · Slot full`
+        ? `${usedMins} / ${budgetMins}m · Full`
         : `Used ${usedMins} / ${budgetMins}m · ${remainingMins}m left`;
-      badgeEl.className = remainingMins === 0
-        ? 'text-[11px] font-bold text-[#D52A63] bg-[#D52A63]/10 px-2.5 py-0.5 rounded-full'
-        : 'text-[11px] font-bold text-[#0f7488] bg-[#2AB9D5]/15 px-2.5 py-0.5 rounded-full';
     }
 
     const barEl = document.getElementById('modalBudgetBar');
@@ -658,7 +796,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const discRow = document.getElementById('modalDiscountRow');
     const discEl = document.getElementById('modalDiscountPrice');
     const totEl = document.getElementById('modalTotalPrice');
-    const btnEl = document.getElementById('confirmBookingBtn');
+    const btnLbl = document.getElementById('confirmBookingLabel');
 
     if (durEl) durEl.textContent = visits > 1 ? `${plan.label} × ${visits} visits` : plan.label;
     if (subEl) subEl.textContent = fmtRs(subtotal);
@@ -671,7 +809,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
     if (totEl) totEl.textContent = fmtRs(total);
-    if (btnEl) btnEl.textContent = `Confirm Booking · ${fmtRs(total)} (COD)`;
+    if (btnLbl) btnLbl.textContent = `Confirm · ${fmtRs(total)} (COD)`;
   }
 
   async function validateCoupon() {
@@ -687,34 +825,34 @@ document.addEventListener('DOMContentLoaded', () => {
         body: JSON.stringify({ code, subtotalPkr }),
       });
       const d = await r.json();
+      if (fb) fb.classList.remove('hidden');
       if (r.ok && d.valid) {
         appliedCoupon = d.coupon.code;
         appliedDiscountPkr = d.discountPkr;
         if (fb) {
           fb.textContent = `${d.coupon.code} applied! Saving ${fmtRs(d.discountPkr)}.`;
-          fb.className = 'text-[11px] font-semibold text-emerald-700';
+          fb.className = 'text-[11px] font-medium text-emerald-700';
         }
       } else {
         appliedCoupon = null;
         appliedDiscountPkr = 0;
         if (fb) {
           fb.textContent = d.error || 'Invalid coupon.';
-          fb.className = 'text-[11px] font-semibold text-red-600';
+          fb.className = 'text-[11px] font-medium text-rose-500';
         }
       }
       updatePriceDisplay();
     } catch {
       if (fb) {
         fb.textContent = 'Could not validate coupon right now.';
-        fb.className = 'text-[11px] text-red-600';
+        fb.className = 'text-[11px] text-rose-500';
+        fb.classList.remove('hidden');
       }
     }
   }
 
-  const applyCouponBtn = document.getElementById('applyCouponBtn');
-  if (applyCouponBtn) applyCouponBtn.addEventListener('click', validateCoupon);
+  document.getElementById('applyCouponBtn')?.addEventListener('click', validateCoupon);
 
-  // Mode Tabs (Instant / Scheduled / Recurring)
   const modeInstant = document.getElementById('modeInstant');
   const modeSchedule = document.getElementById('modeSchedule');
   const modeRecurring = document.getElementById('modeRecurring');
@@ -729,13 +867,7 @@ document.addEventListener('DOMContentLoaded', () => {
       [modeRecurring, mode === 'RECURRING'],
     ].forEach(([btn, active]) => {
       if (!btn) return;
-      if (active) {
-        btn.classList.add('bg-[#111827]', 'text-white', 'shadow-sm');
-        btn.classList.remove('text-gray-600');
-      } else {
-        btn.classList.remove('bg-[#111827]', 'text-white', 'shadow-sm');
-        btn.classList.add('text-gray-600');
-      }
+      btn.classList.toggle('is-active', active);
     });
     if (scheduleTimeWrapper) scheduleTimeWrapper.classList.toggle('hidden', mode !== 'SCHEDULED');
     if (recurringWrapper) recurringWrapper.classList.toggle('hidden', mode !== 'RECURRING');
@@ -746,7 +878,6 @@ document.addEventListener('DOMContentLoaded', () => {
   if (modeSchedule) modeSchedule.addEventListener('click', () => setBookingMode('SCHEDULED'));
   if (modeRecurring) modeRecurring.addEventListener('click', () => setBookingMode('RECURRING'));
 
-  // Init default dates for Scheduled & Recurring
   const todayIso = new Date().toISOString().slice(0, 10);
   const plus30Iso = new Date(Date.now() + 29 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
   const schDateEl = document.getElementById('scheduledDateInput');
@@ -761,12 +892,9 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => {
       const isOn = btn.getAttribute('data-active') === 'true';
       btn.setAttribute('data-active', isOn ? 'false' : 'true');
-      btn.classList.toggle('bg-[#D52A63]', !isOn);
+      btn.classList.toggle('bg-zinc-900', !isOn);
       btn.classList.toggle('text-white', !isOn);
-      btn.classList.toggle('border-[#D52A63]', !isOn);
-      btn.classList.toggle('bg-white', isOn);
-      btn.classList.toggle('text-gray-600', isOn);
-      btn.classList.toggle('border-[#e5e7eb]', isOn);
+      btn.classList.toggle('border-zinc-900', !isOn);
       updatePriceDisplay();
     });
   });
@@ -776,8 +904,8 @@ document.addEventListener('DOMContentLoaded', () => {
     stopDispatchPolling();
     bookingModal.classList.add('active');
     document.body.style.overflow = 'hidden';
-    if (bookingForm) bookingForm.classList.remove('hidden');
-    if (dispatchView) dispatchView.classList.add('hidden');
+    setBookingStep(0, 1);
+
     if (serviceName) {
       document.querySelectorAll('#modalServicesGrid input[name="tasks"]').forEach((cb) => {
         cb.checked = cb.value.toLowerCase().includes(serviceName.toLowerCase());
@@ -812,19 +940,23 @@ document.addEventListener('DOMContentLoaded', () => {
   if (bookingModal) bookingModal.addEventListener('click', (e) => { if (e.target === bookingModal) closeAllModals(); });
   if (localityModal) localityModal.addEventListener('click', (e) => { if (e.target === localityModal) closeAllModals(); });
 
-  // Handle Booking Form Submit -> Neon DB
+  // Handle Booking Form Submit (Step 3 -> Step 4 Done)
   if (bookingForm) {
     bookingForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (currentStep < 2) {
+        if (validateStep(currentStep)) setBookingStep(currentStep + 1, 1);
+        return;
+      }
+      if (!validateStep(2)) return;
+
       const errEl = document.getElementById('bookingError');
       if (errEl) errEl.classList.add('hidden');
 
-      const submitBtn = document.getElementById('confirmBookingBtn');
-      const prevBtnText = submitBtn ? submitBtn.textContent : '';
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Confirming & Matching Nearest Pro...';
-      }
+      const btnLbl = document.getElementById('confirmBookingLabel');
+      const prevBtnText = btnLbl ? btnLbl.textContent : '';
+      if (confirmBookingBtn) confirmBookingBtn.disabled = true;
+      if (btnLbl) btnLbl.textContent = 'Matching Nearest Pro…';
 
       const checkedTasks = [];
       document.querySelectorAll('#modalServicesGrid input[name="tasks"]:checked').forEach((cb) => {
@@ -876,10 +1008,8 @@ document.addEventListener('DOMContentLoaded', () => {
           errEl.classList.remove('hidden');
         }
       } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          if (prevBtnText) submitBtn.textContent = prevBtnText;
-        }
+        if (confirmBookingBtn) confirmBookingBtn.disabled = false;
+        if (btnLbl && prevBtnText) btnLbl.textContent = prevBtnText;
       }
     });
   }
@@ -898,41 +1028,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (b.pro) {
       safeSetText('dispatchProName', b.pro.fullName);
-      safeSetText('dispatchProRating', `${Number(b.pro.ratingAvg || 4.9).toFixed(2)} ★ (${b.pro.jobsCompleted || 0}+ jobs completed)`);
+      safeSetText('dispatchProRating', `${Number(b.pro.ratingAvg || 4.9).toFixed(2)} ★ (${b.pro.jobsCompleted || 0}+ jobs)`);
       safeSetText('dispatchEtaBadge', b.mode === 'INSTANT' ? '~15 mins ETA' : b.mode);
       const photoEl = document.getElementById('dispatchProPhoto');
       if (photoEl && b.pro.photoUrl) photoEl.src = b.pro.photoUrl;
     } else {
-      safeSetText('dispatchProName', 'Assigning Nearest Pro...');
+      safeSetText('dispatchProName', 'Assigning Nearest Pro…');
       safeSetText('dispatchProRating', 'Matching verified partner in your society');
       safeSetText('dispatchEtaBadge', 'Pending');
     }
   }
 
   function showDispatchScreen(booking) {
-    if (bookingForm && dispatchView) {
-      bookingForm.classList.add('hidden');
-      dispatchView.classList.remove('hidden');
-      renderDispatchData(booking);
+    setBookingStep(3, 1);
+    renderDispatchData(booking);
 
-      stopDispatchPolling();
-      if (booking.orderCode) {
-        dispatchPollTimer = setInterval(async () => {
-          try {
-            const r = await fetch(`/api/bookings/${encodeURIComponent(booking.orderCode)}`);
-            if (!r.ok) return;
-            const d = await r.json();
-            if (d.booking) renderDispatchData(d.booking);
-          } catch {}
-        }, 5000);
-      }
+    stopDispatchPolling();
+    if (booking.orderCode) {
+      dispatchPollTimer = setInterval(async () => {
+        try {
+          const r = await fetch(`/api/bookings/${encodeURIComponent(booking.orderCode)}`);
+          if (!r.ok) return;
+          const d = await r.json();
+          if (d.booking) renderDispatchData(d.booking);
+        } catch {}
+      }, 5000);
     }
   }
 
   const closeDispatchBtn = document.getElementById('closeDispatchBtn');
   if (closeDispatchBtn) closeDispatchBtn.addEventListener('click', closeAllModals);
 
-  // Handle Locality Request Form Submit
   if (localityForm) {
     localityForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -952,13 +1078,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = await resp.json();
         if (fb) {
           fb.textContent = resp.ok ? data.message : (data.error || 'Submission failed');
-          fb.className = `text-xs font-semibold ${resp.ok ? 'text-emerald-700' : 'text-red-600'}`;
+          fb.className = `text-xs font-medium ${resp.ok ? 'text-emerald-700' : 'text-rose-500'}`;
         }
         if (resp.ok) localityForm.reset();
       } catch {
         if (fb) {
           fb.textContent = 'Network error. Please try again.';
-          fb.className = 'text-xs font-semibold text-red-600';
+          fb.className = 'text-xs font-medium text-rose-500';
         }
       }
     });
@@ -967,7 +1093,7 @@ document.addEventListener('DOMContentLoaded', () => {
   hydrateAuth();
   hydrateCatalog();
 
-  // 5. Client Reviews Reference Continuous Reveal Marquee (3-4 visible cards at once)
+  // 5. Client Reviews Continuous Reveal Marquee
   hydrateAndStartReviewsMarquee();
 
   async function hydrateAndStartReviewsMarquee() {
@@ -975,33 +1101,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const track = document.getElementById('reviewsTrack');
     if (!viewport || !track) return;
 
-    function escRev(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
     try {
       const resp = await fetch('/api/reviews/featured');
       if (resp.ok) {
         const data = await resp.json();
         if (Array.isArray(data.reviews) && data.reviews.length > 0) {
-          track.innerHTML = data.reviews.map((r, idx) => {
+          track.innerHTML = data.reviews.map((r) => {
             const name = String(r.authorName || 'Customer').trim();
             const initial = name.charAt(0).toUpperCase() || 'H';
-            const altPalette = idx % 2 === 0
-              ? { bg: 'bg-[#D52A63]/10 text-[#D52A63]', loc: 'text-[#D52A63]' }
-              : { bg: 'bg-[#2AB9D5]/15 text-[#0f7488]', loc: 'text-[#2AB9D5]' };
             return `
               <article class="ref-review-card">
-                <div class="ref-review-avatar ${altPalette.bg}">${escRev(initial)}</div>
-                <p class="text-sm font-extrabold text-[#111827]">${escRev(name)}</p>
-                <p class="text-[11px] font-semibold ${altPalette.loc}">${escRev(r.cityLabel || 'Lahore')}</p>
+                <div class="ref-review-avatar bg-[#f4f4f5] text-[#18181b]">${escHtml(initial)}</div>
+                <p class="text-sm font-semibold text-[#18181b]">${escHtml(name)}</p>
+                <p class="text-[11px] font-medium text-[#71717a]">${escHtml(r.cityLabel || 'Lahore')}</p>
                 <div class="ref-quote-box">
                   <span class="ref-quote-mark-open" aria-hidden="true">“</span>
-                  <p class="text-xs sm:text-[13px] text-gray-600 leading-relaxed relative z-10">${escRev(r.comment)}</p>
+                  <p class="text-xs sm:text-[13px] text-[#52525b] leading-relaxed relative z-10">${escHtml(r.comment)}</p>
                   <span class="ref-quote-mark-close" aria-hidden="true">”</span>
                 </div>
               </article>
@@ -1015,7 +1130,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const origCount = originals.length;
     if (!origCount) return;
 
-    // Duplicate slides once for seamless continuous sideways looping (same reveal engine as Featured In)
     originals.forEach((item) => {
       const clone = item.cloneNode(true);
       clone.setAttribute('aria-hidden', 'true');
@@ -1075,8 +1189,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // 6. Smooth scroll for anchor tags
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function(e) {
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener('click', function (e) {
       const targetId = this.getAttribute('href').substring(1);
       if (!targetId) return;
       const targetEl = document.getElementById(targetId);

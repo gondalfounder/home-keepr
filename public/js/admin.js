@@ -81,10 +81,48 @@
     window.location.href = '/';
   }
 
-  const SVG_STAR = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>';
-  const SVG_CHECK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-  const SVG_UPLOAD = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>';
+  const SVG_STAR = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>';
+  const SVG_CHECK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+  const SVG_UPLOAD = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>';
   const SVG_FILE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>';
+  const SVG_PIN = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+  const SVG_CASH = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>';
+  const SVG_USER_CHECK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>';
+  const SVG_TRUCK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+  const SVG_SPARKLE = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  function statusIcon(status) {
+    if (status === 'COMPLETED' || status === 'PAID' || status === 'VERIFIED' || status === 'ONLINE') {
+      return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+    }
+    if (status === 'ASSIGNED') {
+      return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>';
+    }
+    if (status === 'EN_ROUTE') {
+      return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>';
+    }
+    if (status === 'IN_PROGRESS') {
+      return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#D52A63" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+    }
+    if (status === 'CANCELLED' || status === 'SUSPENDED') {
+      return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+    }
+    return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+  }
+
+  function modeIcon(mode) {
+    if (mode === 'SCHEDULED') {
+      return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+    }
+    if (mode === 'RECURRING') {
+      return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
+    }
+    return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+  }
+
+  function formatLabel(val) {
+    return String(val || '').replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+  }
 
   function renderHeaderUser(user, isAdminFlag) {
     const hdr = document.getElementById('adminHeaderUser');
@@ -280,54 +318,55 @@
     }
 
     container.innerHTML = bookings.map((b) => {
-      const taskPills = (b.tasks || []).map((t) => `<span class="px-2 py-0.5 rounded-full bg-gray-100 text-[11px] text-gray-700">${esc(t.serviceName)}</span>`).join(' ');
+      const taskPills = (b.tasks || []).map((t) => `<span class="hk-pill hk-pill-xs">${SVG_SPARKLE}<span>${esc(t.serviceName)}</span></span>`).join(' ');
       const proOpts = ['<option value="">Unassigned</option>']
-        .concat(STATE.pros.map((p) => `<option value="${esc(p.id)}" ${b.pro && b.pro.id === p.id ? 'selected' : ''}>${esc(p.fullName)} (${esc(p.availability)})</option>`))
+        .concat(STATE.pros.map((p) => `<option value="${esc(p.id)}" ${b.pro && b.pro.id === p.id ? 'selected' : ''}>${esc(p.fullName)} (${esc(formatLabel(p.availability))})</option>`))
         .join('');
-      const statusOpts = STATUS_OPTIONS.map((s) => `<option value="${s}" ${b.status === s ? 'selected' : ''}>${s}</option>`).join('');
+      const statusOpts = STATUS_OPTIONS.map((s) => `<option value="${s}" ${b.status === s ? 'selected' : ''}>${formatLabel(s)}</option>`).join('');
       const payStatus = b.payment ? b.payment.status : 'PENDING';
       const canCollectCod = payStatus !== 'PAID' && b.status !== 'CANCELLED';
 
       return `
-        <article class="bg-white border border-[#e5e7eb] rounded-2xl p-4 sm:p-5 shadow-sm space-y-3" data-booking-id="${esc(b.id)}">
+        <article class="bg-white border border-zinc-200 rounded-2xl p-4 sm:p-5 space-y-3" data-booking-id="${esc(b.id)}">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-sm font-extrabold text-[#111827]">${esc(b.orderCode)}</span>
-                <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${statusBadgeClass(b.status)}">${esc(b.status)}</span>
-                <span class="px-2 py-0.5 rounded-full bg-[#2AB9D5]/10 text-[#0f7488] text-[11px] font-bold">${esc(b.mode)} • ${esc(b.durationCode)}</span>
-                <span class="px-2 py-0.5 rounded-full bg-gray-100 text-[#111827] text-[11px] font-bold">PIN: ${esc(b.safetyPin)}</span>
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="hk-pill hk-pill-xs font-semibold">${esc(b.orderCode)}</span>
+                <span class="hk-pill hk-pill-xs">${statusIcon(b.status)}<span>${esc(formatLabel(b.status))}</span></span>
+                <span class="hk-pill hk-pill-xs">${modeIcon(b.mode)}<span>${esc(formatLabel(b.mode))} · ${esc(b.durationCode)}</span></span>
+                <span class="hk-pill hk-pill-xs font-mono">${SVG_PIN}<span>${esc(b.safetyPin)}</span></span>
               </div>
-              <p class="text-xs text-gray-700">
-                <strong>${esc(b.customerName)}</strong> (${esc(b.customerPhone)}) • ${esc(b.society ? b.society.name : 'Lahore')} — ${esc(b.addressSnapshot)}
+              <p class="text-xs text-zinc-700">
+                <strong class="font-semibold text-zinc-900">${esc(b.customerName)}</strong> (${esc(b.customerPhone)}) · ${esc(b.society ? b.society.name : 'Lahore')} — ${esc(b.addressSnapshot)}
               </p>
-              <p class="text-[11px] text-gray-500">
-                Scheduled: ${b.scheduledFor ? new Date(b.scheduledFor).toLocaleString() : 'Instant 15-min dispatch'} • Created: ${new Date(b.createdAt).toLocaleString()}
+              <p class="text-[11px] text-zinc-500">
+                ${b.scheduledFor ? new Date(b.scheduledFor).toLocaleString() : 'Instant 15-min dispatch'} · ${new Date(b.createdAt).toLocaleString()}
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <div class="text-right mr-2">
-                <p class="text-base font-extrabold text-[#111827]">${formatPkr(b.totalPkr)}</p>
-                <p class="text-[11px] ${payStatus === 'PAID' ? 'text-emerald-600 font-bold' : 'text-amber-600 font-semibold'}">
-                  COD ${esc(payStatus)}${b.couponCode ? ` (${esc(b.couponCode)})` : ''}
-                </p>
+              <div class="text-right space-y-1">
+                <p class="text-base font-bold text-zinc-900">${formatPkr(b.totalPkr)}</p>
+                <span class="hk-pill hk-pill-xs">
+                  ${payStatus === 'PAID' ? statusIcon('PAID') : SVG_CASH}
+                  <span>COD ${esc(formatLabel(payStatus))}${b.couponCode ? ` · ${esc(b.couponCode)}` : ''}</span>
+                </span>
               </div>
-              ${canCollectCod ? `<button type="button" data-action="collect-cod" data-id="${esc(b.id)}" class="hk-portal-pill hk-portal-pill-sm hk-portal-pill--emerald">Mark COD Paid</button>` : ''}
+              ${canCollectCod ? `<button type="button" data-action="collect-cod" data-id="${esc(b.id)}" class="hk-pill hk-pill-sm">${SVG_CASH}<span>Mark COD Paid</span></button>` : ''}
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-1.5">${taskPills || '<span class="text-[11px] text-gray-400">No tasks recorded</span>'}</div>
+          <div class="flex flex-wrap gap-1.5">${taskPills || '<span class="text-[11px] text-zinc-400">No tasks recorded</span>'}</div>
 
-          <div class="pt-3 border-t border-[#e5e7eb] flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
+          <div class="pt-3 border-t border-zinc-100 flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
             <div class="flex flex-wrap items-center gap-2">
-              <label class="text-[11px] font-bold text-gray-500">Assign Pro:</label>
-              <select data-action="assign-pro" data-id="${esc(b.id)}" class="text-xs font-semibold px-3 py-1.5 rounded-xl border border-[#e5e7eb] bg-white focus:border-[#D52A63] focus:outline-none">
+              <span class="hk-pill hk-pill-xs">${SVG_USER_CHECK}<span>Pro</span></span>
+              <select data-action="assign-pro" data-id="${esc(b.id)}" class="text-xs font-medium px-3 py-1.5 rounded-full border border-zinc-200 bg-[#f4f4f5] text-zinc-900 focus:border-zinc-400 focus:outline-none">
                 ${proOpts}
               </select>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <label class="text-[11px] font-bold text-gray-500">Dispatch Status:</label>
-              <select data-action="update-status" data-id="${esc(b.id)}" class="text-xs font-semibold px-3 py-1.5 rounded-xl border border-[#e5e7eb] bg-white focus:border-[#D52A63] focus:outline-none">
+              <span class="hk-pill hk-pill-xs">${SVG_TRUCK}<span>Dispatch</span></span>
+              <select data-action="update-status" data-id="${esc(b.id)}" class="text-xs font-medium px-3 py-1.5 rounded-full border border-zinc-200 bg-[#f4f4f5] text-zinc-900 focus:border-zinc-400 focus:outline-none">
                 ${statusOpts}
               </select>
             </div>
@@ -392,36 +431,36 @@
       const availOpts = AVAIL_OPTIONS.map((a) => `<option value="${a}" ${p.availability === a ? 'selected' : ''}>${a}</option>`).join('');
 
       return `
-        <article class="pro-card bg-white border border-[#e5e7eb] hover:border-[#D52A63] rounded-2xl p-4 shadow-sm space-y-3 transition-colors cursor-pointer" data-pro-card="${esc(p.id)}">
+        <article class="pro-card bg-white border border-zinc-200 hover:border-zinc-400 rounded-2xl p-4 space-y-3 transition-colors cursor-pointer" data-pro-card="${esc(p.id)}">
           <div class="flex items-start gap-3">
-            <img src="${esc(p.photoUrl || '/brand/Character.png')}" alt="${esc(p.fullName)}" class="w-12 h-12 rounded-full object-cover border border-[#e5e7eb] shrink-0">
+            <img src="${esc(p.photoUrl || '/brand/hero-team.png')}" alt="${esc(p.fullName)}" class="w-12 h-12 rounded-full object-cover border border-zinc-200 shrink-0">
             <div class="min-w-0 flex-1">
-              <h3 class="text-sm font-extrabold text-[#111827] truncate">${esc(p.fullName)}</h3>
-              <p class="text-xs text-gray-500">${esc(p.phone)}</p>
-              <p class="text-[11px] text-gray-400">CNIC: ${esc(p.cnicNumber || 'Not added')} • ${esc(p.society ? p.society.name : 'All Lahore')}</p>
+              <h3 class="text-sm font-semibold text-zinc-900 truncate">${esc(p.fullName)}</h3>
+              <p class="text-xs text-zinc-500">${esc(p.phone)}</p>
+              <p class="text-[11px] text-zinc-400">CNIC: ${esc(p.cnicNumber || 'Not added')} · ${esc(p.society ? p.society.name : 'All Lahore')}</p>
             </div>
-            <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${statusBadgeClass(p.availability)}">${esc(p.availability)}</span>
+            <span class="hk-pill hk-pill-xs">${statusIcon(p.availability)}<span>${esc(formatLabel(p.availability))}</span></span>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
             <div class="flex flex-wrap gap-1.5">
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-semibold">${SVG_STAR}<span>${Number(p.ratingAvg || 5).toFixed(1)} (${p.jobsCompleted || 0} jobs)</span></span>
-              ${p.cnicDocUrl ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#2AB9D5]/10 text-[#0f7488] font-semibold">CNIC ${SVG_CHECK}</span>` : '<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700">No CNIC</span>'}
-              ${p.policeDocUrl ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#D52A63]/10 text-[#D52A63] font-semibold">Police ${SVG_CHECK}</span>` : '<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700">No Police</span>'}
+              <span class="hk-pill hk-pill-xs">${SVG_STAR}<span>${Number(p.ratingAvg || 5).toFixed(1)} (${p.jobsCompleted || 0})</span></span>
+              ${p.cnicDocUrl ? `<span class="hk-pill hk-pill-xs">${SVG_CHECK}<span>CNIC</span></span>` : '<span class="hk-pill hk-pill-xs text-zinc-400">No CNIC</span>'}
+              ${p.policeDocUrl ? `<span class="hk-pill hk-pill-xs">${SVG_CHECK}<span>Police</span></span>` : '<span class="hk-pill hk-pill-xs text-zinc-400">No Police</span>'}
             </div>
-            <button type="button" data-open-pro="${esc(p.id)}" class="text-xs font-semibold text-[#D52A63] hover:underline">View Details</button>
+            <button type="button" data-open-pro="${esc(p.id)}" class="hk-pill hk-pill-xs">View Details</button>
           </div>
 
-          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[#e5e7eb]" onclick="event.stopPropagation()">
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-100" onclick="event.stopPropagation()">
             <div>
-              <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Verification</label>
-              <select data-pro-field="verificationStatus" data-id="${esc(p.id)}" class="pro-patch w-full text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-[#e5e7eb] bg-white">
+              <label class="block text-[10px] font-medium text-zinc-400 uppercase mb-1">Verification</label>
+              <select data-pro-field="verificationStatus" data-id="${esc(p.id)}" class="pro-patch w-full text-xs font-medium px-2.5 py-1.5 rounded-full border border-zinc-200 bg-[#f4f4f5]">
                 ${verifOpts}
               </select>
             </div>
             <div>
-              <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Availability</label>
-              <select data-pro-field="availability" data-id="${esc(p.id)}" class="pro-patch w-full text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-[#e5e7eb] bg-white">
+              <label class="block text-[10px] font-medium text-zinc-400 uppercase mb-1">Availability</label>
+              <select data-pro-field="availability" data-id="${esc(p.id)}" class="pro-patch w-full text-xs font-medium px-2.5 py-1.5 rounded-full border border-zinc-200 bg-[#f4f4f5]">
                 ${availOpts}
               </select>
             </div>
@@ -583,8 +622,9 @@
           <p class="text-xs font-semibold text-[#111827]">${esc(c.title)}</p>
           <p class="text-[11px] text-gray-500">${esc(c.discountType)} ${esc(c.value)} • Min ${formatPkr(c.minOrderPkr)}${c.maxDiscountPkr ? ` • Max ${formatPkr(c.maxDiscountPkr)}` : ''}</p>
         </div>
-        <button type="button" data-id="${esc(c.id)}" data-active="${!c.isActive}" class="coupon-toggle hk-portal-pill hk-portal-pill-sm ${c.isActive ? 'hk-portal-pill--emerald' : 'hk-portal-pill--outline'}">
-          ${c.isActive ? 'Active' : 'Paused'}
+        <button type="button" data-id="${esc(c.id)}" data-active="${!c.isActive}" class="coupon-toggle hk-pill hk-pill-sm">
+          ${c.isActive ? statusIcon('PAID') : statusIcon('PENDING')}
+          <span>${c.isActive ? 'Active' : 'Paused'}</span>
         </button>
       </div>
     `).join('');
@@ -647,8 +687,9 @@
           <p class="text-[11px] text-gray-500">${esc(s.zone || 'Lahore')} • ${esc(s.city)}</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button type="button" data-id="${esc(s.id)}" data-live="${!s.isLive}" class="soc-live-toggle hk-portal-pill hk-portal-pill-sm ${s.isLive ? 'hk-portal-pill--emerald' : 'hk-portal-pill--outline'}">
-            ${s.isLive ? 'Live' : 'Paused'}
+          <button type="button" data-id="${esc(s.id)}" data-live="${!s.isLive}" class="soc-live-toggle hk-pill hk-pill-sm">
+            ${s.isLive ? statusIcon('PAID') : statusIcon('PENDING')}
+            <span>${s.isLive ? 'Live' : 'Paused'}</span>
           </button>
         </div>
       </div>
@@ -932,7 +973,7 @@
             <p class="text-sm font-extrabold text-[#111827] truncate">${esc(a.name)}</p>
             <p class="text-[11px] text-gray-500 truncate">${esc(a.email)}</p>
           </div>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${a.role === 'ADMIN' ? 'bg-[#D52A63]/10 text-[#D52A63]' : 'bg-[#2AB9D5]/10 text-[#0f7488]'}">${esc(a.role)}</span>
+          <span class="hk-pill hk-pill-xs">${SVG_USER_CHECK}<span>${esc(formatLabel(a.role))}</span></span>
         </div>
         <div>
           <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Update Photo</label>

@@ -181,10 +181,10 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="bg-white border border-[#e5e7eb] rounded-2xl p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <div class="flex items-center gap-2">
-                <span class="font-mono text-sm font-semibold text-[#111827]">${esc(b.orderCode)}</span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${statusBadgeColor(b.status)}">${esc(b.status)}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-700">${esc(b.mode)}</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="hk-pill hk-pill-xs font-mono font-semibold">${esc(b.orderCode)}</span>
+                <span class="hk-pill hk-pill-xs">${esc(b.status)}</span>
+                <span class="hk-pill hk-pill-xs">${esc(b.mode)}</span>
               </div>
               <p class="text-xs text-gray-500 mt-1">${esc(b.addressSnapshot)}</p>
               <p class="text-xs text-gray-700 mt-1"><b>Tasks:</b> ${esc(tasksList)} (${esc(b.durationCode)})</p>
@@ -280,8 +280,8 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="bg-white border border-[#e5e7eb] rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
           <div>
             <div class="flex items-center gap-2">
-              <span class="font-bold text-sm text-[#111827]">${esc(b.orderCode)} · ${esc(b.durationCode)}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#2AB9D5]/10 text-[#0f7488]">${esc(rp.planStatus)}</span>
+              <span class="hk-pill hk-pill-xs font-mono font-semibold">${esc(b.orderCode)} · ${esc(b.durationCode)}</span>
+              <span class="hk-pill hk-pill-xs">${esc(rp.planStatus)}</span>
             </div>
             <p class="text-xs text-gray-600 mt-1">Days: ${esc((rp.daysOfWeek || []).join(', '))} at ${esc(rp.startTime)} · ${rp.visitsCompleted}/${rp.totalVisits} visits</p>
             <p class="text-xs text-gray-500 mt-0.5">${esc(b.addressSnapshot)}</p>
@@ -448,14 +448,71 @@ document.addEventListener('DOMContentLoaded', () => {
     bkState.mode = mode;
     document.querySelectorAll('.acct-bk-mode').forEach((btn) => {
       const active = btn.dataset.bkMode === mode;
-      btn.className = active
-        ? 'acct-bk-mode hk-portal-pill hk-portal-pill-sm hk-portal-pill--dark'
-        : 'acct-bk-mode hk-portal-pill hk-portal-pill-sm hk-portal-pill--outline border-0 bg-transparent text-gray-600';
+      btn.classList.toggle('is-active', active);
     });
     document.getElementById('acctScheduleWrap').classList.toggle('hidden', mode !== 'SCHEDULED');
     document.getElementById('acctRecurringWrap').classList.toggle('hidden', mode !== 'RECURRING');
     updateAcctBkPrice();
   }
+
+  let acctStep = 0;
+  const ACCT_CHECK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+  function setAcctStep(toStep, dir) {
+    const prev = acctStep;
+    acctStep = Math.max(0, Math.min(2, toStep));
+    const direction = dir !== undefined ? dir : (acctStep >= prev ? 1 : -1);
+
+    for (let i = 0; i < 4; i++) {
+      const circle = document.querySelector(`[data-acct-circle="${i}"]`);
+      const label = document.querySelector(`[data-acct-label="${i}"]`);
+      const fill = document.querySelector(`[data-acct-fill="${i}"]`);
+      const isComplete = i < acctStep;
+      const isCurrent = i === acctStep;
+      if (circle) {
+        circle.classList.toggle('is-complete', isComplete);
+        circle.classList.toggle('is-current', isCurrent);
+        circle.innerHTML = isComplete ? ACCT_CHECK_SVG : String(i + 1);
+      }
+      if (label) label.classList.toggle('is-active', isCurrent || isComplete);
+      if (fill) fill.style.width = i < acctStep ? '100%' : '0%';
+    }
+
+    document.querySelectorAll('[data-acct-pane]').forEach((pane) => {
+      const idx = Number(pane.getAttribute('data-acct-pane'));
+      pane.classList.remove('slide-next', 'slide-prev');
+      if (idx === acctStep) {
+        pane.classList.remove('hidden');
+        void pane.offsetWidth;
+        pane.classList.add(direction >= 0 ? 'slide-next' : 'slide-prev');
+      } else {
+        pane.classList.add('hidden');
+      }
+    });
+
+    const backBtn = document.getElementById('acctStepBackBtn');
+    const nextBtn = document.getElementById('acctStepNextBtn');
+    const confirmBtn = document.getElementById('acctBkConfirmBtn');
+    if (backBtn) {
+      const showBack = acctStep > 0;
+      backBtn.classList.toggle('opacity-0', !showBack);
+      backBtn.classList.toggle('pointer-events-none', !showBack);
+    }
+    if (nextBtn) nextBtn.classList.toggle('hidden', acctStep >= 2);
+    if (confirmBtn) confirmBtn.classList.toggle('hidden', acctStep !== 2);
+  }
+
+  document.getElementById('acctStepBackBtn')?.addEventListener('click', () => {
+    if (acctStep > 0) setAcctStep(acctStep - 1, -1);
+  });
+
+  document.getElementById('acctStepNextBtn')?.addEventListener('click', () => {
+    if (acctStep === 1 && bkState.selectedTasks.size === 0) {
+      showToast('Select at least one chore to continue', true);
+      return;
+    }
+    if (acctStep < 2) setAcctStep(acctStep + 1, 1);
+  });
 
   function renderAcctDurationPills() {
     const grid = document.getElementById('acctDurationGrid');
@@ -613,6 +670,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderAcctDurationPills();
     renderAcctServicesCheckboxes();
     updateAcctBkPrice();
+    setAcctStep(0, 1);
     bkModal.classList.add('open');
   }
 
@@ -623,10 +681,9 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => {
       const on = btn.dataset.active === 'true';
       btn.dataset.active = on ? 'false' : 'true';
-      btn.classList.toggle('bg-[#D52A63]', !on);
+      btn.classList.toggle('bg-zinc-900', !on);
       btn.classList.toggle('text-white', !on);
-      btn.classList.toggle('border-[#D52A63]', !on);
-      btn.classList.toggle('bg-white', on);
+      btn.classList.toggle('border-zinc-900', !on);
       updateAcctBkPrice();
     });
   });
@@ -659,6 +716,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('acctBookingForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (acctStep < 2) {
+      document.getElementById('acctStepNextBtn')?.click();
+      return;
+    }
     const errEl = document.getElementById('acctBkError');
     errEl.classList.add('hidden');
     const tasks = Array.from(bkState.selectedTasks);
